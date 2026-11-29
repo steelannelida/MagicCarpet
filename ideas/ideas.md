@@ -3,8 +3,6 @@
 ## Model (aka grid: logical & saveable state)
 
 * Cube on/bypass can have different meaning depending on cube
-* Feedback: if detected on portal insertion, this portal becomes delayed; if on regular adjacent connection, the first portal(s) upstream.
-  * The status of feedback portal is visible; we can add delay to a portal, or remove but only if the graph invariant allows it.
 * Multiple planes, talking through portals
   * Short-circuit portals (single-sample delays) allowed only within 1 plane
   * Planes can run on different CPU cores
@@ -114,15 +112,15 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
 
 ### Local routing & Mixing
 
-* All combinations of through-routing: WE, WS, NE, NS, WS+NE, WE+NS, "Connected": E=S=(N+W). 
+* All combinations of through-routing: WE, WS, NE, NS & combinations.
   * Bypass means breaking of connections
-* Threshold-based multiplexors: 1xN cube with N-1 knobs, in which W0=E0 if N < knob0 else E1 if N <= knob1 else ... EN
+* Threshold-based multiplexors: 1xK cube with K-1 knobs, in which W0=E0 if N < knob0 else E1 if N <= knob1 else ... EN
   * Same but 1input-Noutputs: activate 1 output based on the control signal, others are 0
 * A similar idea as ^ but with linear interpolation
-* 1xN broadcast: repeats the same signal from W0 to all E
+* 1xK broadcast: repeats the same signal from W0 to all E
 * 1x1 mixer cube as we devised
-* 1xN mixer cube with 1 knob/channel
-* 2xN stereomixer (with mono channels), pan & volume knobs/channel, outputs to E0,E1
+* 1xK mixer cube with 1 knob/channel
+* 2xK stereomixer (with mono channels), pan & volume knobs/channel, outputs to E0,E1
 * A/B mixer: `E=knob*N + (1-knob)*W` (good for dry/wet and generic manual)
 
 
@@ -150,27 +148,109 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
   * DC remover
   * more?
 * Envelope:
-  * Nx1 Phase timer. W is interpeted as real-time ramp from the start of the trigger. Knob + attenuated(N) is phase length. For each phase a ramp `(0,1]` is send to respective N for the length of the phase. Last stage (without a knob) is sustan, sending (0,oo) at realtime speed (same ramping speed as E input). E starts a realtime ramp when the signal is OFF. This way when we put 2 those blocks in sequence, one will work as attack&sustain, the other as release stages
+  * Kx1 Phase timer. W is interpeted as real-time ramp from the start of the trigger. Knob + attenuated(N) is phase length. For each phase a ramp `(0,1]` is send to respective N for the length of the phase. Last stage (without a knob) is sustan, sending (0,oo) at realtime speed (same ramping speed as E input). E starts a realtime ramp when the signal is OFF. This way when we put 2 those blocks in sequence, one will work as attack&sustain, the other as release stages
   * Linear stage. When N=0, W=E. When N>0, does linear interpolation from the last signal from W to the knob value
   * Exponential stage. Similar behavior, but uses exponential (geometric) interpolation. IDK how to handle sign change.
 * White noise
 * Sample and hold
 * Slope limiter
 * Envelope follower 2x1 with attack & release rates
+* Delays:
+  * Single-tap delay: knob sets the delay, N input modulates. no feedback
+  * Sync delay (also single-tap): N input is a timed ramp; autodetects the delay period from that.
+* Convolution reverb: colvolves input signal with a given sample
+* Pitch shifter (not finished the concept yet)
+* Analyses: threshold-based trigger, pitch detector etc. 
 
 ### Sampling
 
-### Audio processing
+RAW ideas, not fully formed yet
+
+There can be 2 main types of sample players or at least the playhead control:
+* Plays the whole sound as input goes from 0 to 1 ()
+* Plays with real time, input playhead is number of seconds in
+
+* Also an idea: Kx1 sampler, each N input plays 1 part of the sample w. internal markers.
+
+In all cases we need some sort of simple sample viewer and editor so that we can set start&end times within the sample and see the playhead. This can be in the inspector.
+
+Also, sample cubes could be self-sufficient sequencer steps.
+
+Obviously, cubes for repeated sample should share the sample memory
+Need to think how sample warping is gonna work
+
+Sample blocks need to be convertible to one-another, without changing the sample
+Also need to figure out, how to do audio recording, including in-sync, comping, etc. 
 
 ### Sequencing, time manipulation
 
+Sequencer building blocks:
+* Multistep sequencer: Kx1: as E goes 0 to 1, each of the steps sends its `(0,1]` ramp S
+  * knobs & N control signals per-step specifying relative lengths of the step. turning down to 0 means skipping the step
+  * different version of control signals: Nk nonzero signal triggers kth step, immediately or grid-synced to the E input
+* Note step: when N makes a ramp, sends a note signal to E, otherwise patches W to E. Can be stretched to Kx1 for node length (note ramp doesn't reset during the run)
+  * double, triple, quadruple notes, repeated within step (so we can play repeated shorter notes within the same grid)
+* Ramp step: also stretchable to N steps; does 1 ramp over its full duration
+  * cube for multiple ramps per step, configurable multiplier
+  * annother variation of the above: nonlinear ramps that go from 0 to 1 but with configurable convex/concave curve
+* Real-time step (for things like sampled drums): for its duration it outputs real-time step; possibly with configurable multiplier
+  * also stretched and multiplied configurations
+* Possibly: special portal step: when the step is active, sends a ramp through a portal (usually to activate a subsequence). Named, non-low latency portals only.
+
+Time&note signal manipulation:
+* Ramp multiplier (gets 1 ramp, returns it repeated K times , K times faster)
+* Ramp divider: for each K ramped steps returns 1 step (like converting beats to bars)
+* RT to ramp: each K seconds of the realtime signal are converted to 0..1 ramp
+* Ramp to RT: whenever there's a non-zero signal, a RT ramp is output
+* Note to RT: Converts a pitched note to a scaled RT with scale being 1 at root note. For pitched sample playback
+* RT to Note, with root note (inverse of the above)
+* beat clock from given BPM
+* repeated Ramp to monotonous (but resets on 0, oposite of phasor)
+
 ### Communication/Portals
+
+* Bus portals (feedback not allowed, work across planes): 
+  * send to named & color-coded bus (multiple sends to the same one add)
+  * return from a named/color-coded bus
+* Bus portals with allowed feedback. Delay exactly 1 buffer. Can be part of otherwise 0-delay loop
+* Local delay compensation: delays exactly 1 buffer (so that we can build circuits that adapt to buffer size & SR change)
+* Patch points within the same plane, more like wires (only connect 1 to 1, no feedback)
+* Patch points for tight feedback: configurable number of samples of delay
+* Local per-sample delay, can be part of otherwise 0-delay loop
 
 ### IO
 
+* Audio input (1xK, per channel)
+* Audio output (1xK, per channel)
+* Midi input (selectable device)
+* Midi output (selectable device)
+
+
+### Utility
+
+* Preset manager
+* Automation manager
+* Midi/key mapping (idk, if solve it with cubes or layers)
+
 ### Interface/visualisation
 
+* Sample player needs a display
+* Oscioloscope, XY, with triggered reset
+  * Interesting also when X is some sort of ramp
+* Synchronous multichannel timeline analyzer
+* Spectrum analyzer, spectrogram
+* Frequency response analysis (for things like graphic EQ). Between 2 inputs (before and after processing) I can see variations
+  * Static graph analysis, for cases where all nodes between B and A are linear
+  * Dynamic: measure spectrum on input & output, display momentary ratio per freq bin
+  * Possibly also phase response analysis
+* Some sort of display for envelopes? not sure how t will work. 
+
+
+### Audio per-frame analysis (like STFT)
+
 ### MIDI
+
+
 
 ### Note operations
 
