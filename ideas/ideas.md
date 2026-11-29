@@ -93,7 +93,7 @@ Edges:
 Cubes that take arbitrary signal types.
 
 Visual: If there's 1 input or 2 input with matching types, output is colored the same as input.
-
+* Constant: gives the knob value to W, irrespective of inputs
 * Binary ops. knob gives the constant term. We need a knob UI that makes it easy to encode an exact number; maybe not a knob at all.
 I'm thinking, N is off by default, knob is either in the neutral state (that equates W to E) or directly queried on insertion.
   * plus: E=W+attenuate(N)+knob
@@ -101,14 +101,16 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
   * multiply: E=W * (attenuate(N)+knob)
   * divide: E=W / (attenuate(N)+knob)
   * rem: E=W % (attenuate(N)+knob) (float remainder, when knob+attenuate(N) is 1, acts as a frac)
-
   * power:  E=W ^ (attenuate(N)+knob)
   * exponent:  E= (attenuate(N)+knob) ^ W; knob=e by default
   * log:  E= log baseof(attenuate(N)+knob)  (W); knob=e by default
+  * min, max E=min/max(W,N)
+  * Comparator, 6 modes
+  * boolean ops
 
 * 2-port or  ^ (W0 = Bin(E0, E1))
-* Multiport versions for + and *: W0 = Reduce_{sum|prod}(E0..En-1) with variable ports.
-* Unary ops: simple E=f(W) for all trig functions, including inverse and hyperbolic; maybe for simple exp and ln as well; abs value, sign, trunc and frac
+* Multiport versions for + and *: W0 = Reduce_{sum|prod|min|max|and|or}(E0..En-1) with variable ports.
+* Unary ops: simple E=f(W) for all trig functions, including inverse and hyperbolic; maybe for simple exp and ln as well; abs value, sign, trunc and frac, binary not
 
 ### Local routing & Mixing
 
@@ -130,19 +132,31 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
 * Oscillator parts
   * phazor: note in, wrapped phaze out; N gives sync
   * oscilator: frequency in HZ in or knob, wrapped phaze out (can act as a free LFO, but not limited to go to audio freq)
-  * waveshapers: sine, triangle, saw, square (N gives pulsewidth mod)
+  * waveshapers: sine, triangle (N can give ), saw, square (N gives pulsewidth mod)
     * antialliasing
+  * 2D wavetable
 * Nonlinear:
   * hard limit at +-1
   * soft limit at +-1
   * wavefolding at +-1
   * wavewarping at +-1
   * softplus
+  * more?
 * Filters:
   * 1pole lp, hp
   * 2pole, 4pole hp, lp, bp, notch, allpass, loshelf, hishelf (2 knobs & modulation signals from North: cutoff & resonanse)
+  * differentiator
+  * integrator
+  * DC remover
+  * more?
 * Envelope:
-  * Phase timer. W is interpeted as real-time ramp from the start of the trigger. Knob + attenuated(N) is phase length. 
+  * Nx1 Phase timer. W is interpeted as real-time ramp from the start of the trigger. Knob + attenuated(N) is phase length. For each phase a ramp `(0,1]` is send to respective N for the length of the phase. Last stage (without a knob) is sustan, sending (0,oo) at realtime speed (same ramping speed as E input). E starts a realtime ramp when the signal is OFF. This way when we put 2 those blocks in sequence, one will work as attack&sustain, the other as release stages
+  * Linear stage. When N=0, W=E. When N>0, does linear interpolation from the last signal from W to the knob value
+  * Exponential stage. Similar behavior, but uses exponential (geometric) interpolation. IDK how to handle sign change.
+* White noise
+* Sample and hold
+* Slope limiter
+* Envelope follower 2x1 with attack & release rates
 
 ### Sampling
 
