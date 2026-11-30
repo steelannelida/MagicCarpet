@@ -16,7 +16,7 @@
   * Application after layout/routing changes?
   * Or the cubes/routing within the region is also remembered
   * Preset manager is another cube. Its state is the current preset number
- 
+
 
 
 ### Where do the projects live
@@ -49,7 +49,7 @@
 
 * Ramp
 * Real-time
-* Note: off = 0, on = unwrapped phase, starting above 1
+* Note: off = 0, on = unwrapped phase, starting above 1 (OR should we make note signals wrapped by default?)
 * Gate + velocity: 0 = off, `(0:1]` - on with velocity
 * Audio
 * Chord/: bitmap of on notes
@@ -110,6 +110,11 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
 * Multiport versions for + and *: W0 = Reduce_{sum|prod|min|max|and|or}(E0..En-1) with variable ports.
 * Unary ops: simple E=f(W) for all trig functions, including inverse and hyperbolic; maybe for simple exp and ln as well; abs value, sign, trunc and frac, binary not
 
+* Kx2: linear interpolation with x/y points set by knobs.
+  * Better yet, editable on an X-Y graph
+* Kx3: same thing with
+
+
 ### Local routing & Mixing
 
 * All combinations of through-routing: WE, WS, NE, NS & combinations.
@@ -160,7 +165,7 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
   * Sync delay (also single-tap): N input is a timed ramp; autodetects the delay period from that.
 * Convolution reverb: colvolves input signal with a given sample
 * Pitch shifter (not finished the concept yet)
-* Analyses: threshold-based trigger, pitch detector etc. 
+* Analyses: threshold-based trigger, pitch detector etc.
 
 ### Sampling
 
@@ -180,7 +185,7 @@ Obviously, cubes for repeated sample should share the sample memory
 Need to think how sample warping is gonna work
 
 Sample blocks need to be convertible to one-another, without changing the sample
-Also need to figure out, how to do audio recording, including in-sync, comping, etc. 
+Also need to figure out, how to do audio recording, including in-sync, comping, etc.
 
 ### Sequencing, time manipulation
 
@@ -196,6 +201,8 @@ Sequencer building blocks:
 * Real-time step (for things like sampled drums): for its duration it outputs real-time step; possibly with configurable multiplier
   * also stretched and multiplied configurations
 * Possibly: special portal step: when the step is active, sends a ramp through a portal (usually to activate a subsequence). Named, non-low latency portals only.
+* Another thing: notes need an offset within the sequenced
+
 
 Time&note signal manipulation:
 * Ramp multiplier (gets 1 ramp, returns it repeated K times , K times faster)
@@ -209,7 +216,7 @@ Time&note signal manipulation:
 
 ### Communication/Portals
 
-* Bus portals (feedback not allowed, work across planes): 
+* Bus portals (feedback not allowed, work across planes):
   * send to named & color-coded bus (multiple sends to the same one add)
   * return from a named/color-coded bus
 * Bus portals with allowed feedback. Delay exactly 1 buffer. Can be part of otherwise 0-delay loop
@@ -224,7 +231,6 @@ Time&note signal manipulation:
 * Audio output (1xK, per channel)
 * Midi input (selectable device)
 * Midi output (selectable device)
-
 
 ### Utility
 
@@ -243,16 +249,45 @@ Time&note signal manipulation:
   * Static graph analysis, for cases where all nodes between B and A are linear
   * Dynamic: measure spectrum on input & output, display momentary ratio per freq bin
   * Possibly also phase response analysis
-* Some sort of display for envelopes? not sure how t will work. 
-
+* Some sort of display for envelopes? not sure how t will work.
 
 ### Audio per-frame analysis (like STFT)
+TODO
 
 ### MIDI
 
+MIDI -> internal signals:
+* Channel splitter: Input from N, selected channel goes to E, rest to S (the rest are omni model, ignoring channel). Learn function
+* Voice splitter: 1xK cube. Input from W, voices to E_j. Note & aftertouch are split by voice, the rest is broadcasted
+* Voice splitter for polyphinic regions
+* Note decoder, midi on W, E=note (pitch + on/off), S=velocity scaled 0 to 1 (monophonic)
+* Poly aftertouch decoder, 0..1; note is auxilary output
+* Control value decoder, 0..1, learnable
+* Pitch bend decoder, -1..1
+* Program change decoder
+* Midi sync: outputs beat ramp and a continuous song position
+
+internal signals -> MIDI - analogous. For continuous signal converters, we can ratelimit messages, for instance 1/audio engine iteration:
+* Note: get note from W, velocity from N (or default value when not connected)
+* Control: maps W to a given CC whenever the signal changes
+* Poly aftertouch: value from E
+* Pitch bend
+* Program change (integer input)
+* Channel assigner (by default generators output chan 0)
+* Sync out: from a beat ramp; maybe an additional position cube
+* Mixer: either 1x1 (mix E and N, output S) or 1xK. Actually sequences messages from multiple inputs, with a round-robin priority (mixer can output > 1 message per engine step; actually, up to 1 for every sample. On overflow, keep the queue)
+* Midi panic button
 
 
-### Note operations
+### Notes, Scales & chords
+
+* Note to MIDI note number
+* Note to frequency
+* Frequency to Note (continuously running. At 0 or negative frequency - off & reset)
+* Multiple notes to chord
+* Midi to chord
+* Chord to scale (heuristically, 1-note -> major, minor third -> minor etc.)
+
 
 ### Conversion
 
