@@ -21,13 +21,13 @@ export const CONTROL_OPS = new Set(['>', '≥', '<', '≤', '=', '≠', 'and', '
 export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // 1x1 cube E0 = fn(W0, N0 + knob). N0 starts disabled; output takes W0's type unless `control`.
-export function binaryCube({ type, name, synonyms, symbol, help, fn, def, knobName, control = false, params, variants }) {
+export function binaryCube({ type, name, synonyms, symbol, help, fn, fnOf, def, knobName, control = false, params, variants }) {
   return {
     type, name, category: 'math', synonyms, symbol, help, params, variants,
     ports: () => ({ W: ['any'], N: [off('any')], E: [control ? 'control' : same('W0')] }),
     knobs: () => [knob(0, 0, { name: knobName, min: -10, max: 10, def, step: 0.01, ui: 'number', soft: true, fmt: v => (v === Infinity ? '∞' : v === -Infinity ? '-∞' : +v.toFixed(3) + '') })],
     process(c, n) {
-      const f = typeof fn === 'function' ? fn : fn(c), W = c.W[0], N = c.N[0], E = c.E[0], k0 = c.k0[0], k1 = c.k[0];
+      const f = fnOf ? fnOf(c) : fn, W = c.W[0], N = c.N[0], E = c.E[0], k0 = c.k0[0], k1 = c.k[0];
       for (let i = 0; i < n; i++) E[i] = finite(f(W[i], N[i] + kv(k0, k1, i / n)));
     },
   };

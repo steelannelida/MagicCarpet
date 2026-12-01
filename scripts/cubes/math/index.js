@@ -16,7 +16,7 @@ import or from './or.js';
 import xor from './xor.js';
 import binary from './binary.js';
 import reduce from './reduce.js';
-import function from './function.js';
+import fnCube from './function.js';
 
 export default [
   plus,
@@ -36,5 +36,5 @@ export default [
   xor,
   binary,
   reduce,
-  function,
+  fnCube,
 ];
