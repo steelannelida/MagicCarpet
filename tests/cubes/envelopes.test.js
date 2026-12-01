@@ -1,3 +1,35 @@
 // Tests for the 'envelopes' cubes.
 import { test, assert, approx, eqArr, finiteAll } from '../harness.js';
 import { runCube, constant, ramp } from '../helpers.js';
+
+const sr = 48000;
+const rtOn = (a, b) => i => (i >= a && i < b ? (i - a + 1) / sr : 0);
+
+test('envelopes/timer: phases play in order, then sustain counts seconds', () => {
+  const r = runCube('envelopes/timer', { w: 3, knobs: [0.01, 0.02], inputs: { W0: rtOn(10, 3000) }, n: 3200 });
+  approx(r.S[0][10 + 239], 0.5, 1e-9, 'phase 0 halfway');
+  approx(r.S[0][10 + 479], 1, 1e-9, 'phase 0 ends at 1');
+  assert(r.S[1][10 + 479] === 0 && r.S[0][10 + 480] === 0, 'exactly one phase at a time');
+  approx(r.S[1][10 + 479 + 480], 0.5, 1e-9, 'phase 1 halfway');
+  approx(r.S[2][10 + 1439 + 481], 0.01, 1e-9, 'sustain counts seconds since it started');
+  assert(r.S[2][10 + 1000] === 0 && r.S[0][5] === 0 && r.S[2][5] === 0, 'sustain 0 before it starts, all 0 while idle');
+  assert(r.S[0][3100] === 0 && r.S[2][3100] === 0, 'all 0 after release');
+});
+
+test('envelopes/timer: E0 is the time since release, 0 before and after re-trigger', () => {
+  const r = runCube('envelopes/timer', { knobs: [0.01, 0.01], inputs: { W0: i => (i >= 10 && i < 300) || i >= 1000 ? 1e-3 : 0 }, n: 1200 });
+  assert(r.E[0][299] === 0 && r.E[0][5] === 0, 'no release yet');
+  approx(r.E[0][300], 1 / sr, 1e-12, 'first release sample');
+  approx(r.E[0][399], 100 / sr, 1e-12, 'counts up');
+  approx(r.E[0][999], 700 / sr, 1e-12, 'keeps counting while off');
+  assert(r.E[0][1000] === 0, 'turns off when W comes back');
+});
+
+test('envelopes/timer: N adds seconds, zero-length phases never play', () => {
+  const r = runCube('envelopes/timer', { w: 3, knobs: [0, 0.02], inputs: { W0: rtOn(0, 2000), N1: constant(0.01) }, settings: { N1: { gain: 1, enabled: true } }, n: 2000 });
+  assert(r.S[0].every(v => v === 0), 'zero-length phase silent');
+  approx(r.S[1][719], 1, 1e-9, 'phase 1 lasts 0.03 s with N1');
+  const neg = runCube('envelopes/timer', { w: 2, knobs: [0.01], inputs: { W0: rtOn(0, 600), N0: constant(-1) }, settings: { N0: { gain: 1, enabled: true } }, n: 600 });
+  assert(neg.S[0].every(v => v === 0), 'negative total clamps to 0');
+  approx(neg.S[1][99], 100 / sr, 1e-12, 'sustain starts at once');
+});
