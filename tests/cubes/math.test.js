@@ -8,3 +8,10 @@ test('math/plus: E = W + N + knob, N off by default', () => {
   const r2 = runCube('math/plus', { knobs: [0.5], inputs: { W0: constant(1), N0: constant(10) }, settings: { N0: { gain: 0.5, enabled: true } } });
   approx(r2.E[0][600], 6.5, 1e-9, 'N enabled with gain');
 });
+
+const at = (r, i = 0, k = 600) => r.E[i][k];
+
+test('math/constant: E = value regardless of input', () => {
+  approx(at(runCube('math/constant', { knobs: [3.5], inputs: { W0: constant(9) } })), 3.5, 1e-9);
+  approx(at(runCube('math/constant', {})), 0, 1e-9, 'default 0');
+});

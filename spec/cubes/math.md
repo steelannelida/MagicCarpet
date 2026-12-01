@@ -6,3 +6,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `add`, default 0.
 - `E0 = W0 + N0 + add`.
+
+## Constant · `math/constant` · 1×1
+
+- Knob `value`, -10..10 (soft), default 0.
+- `E0 = value`, whatever arrives at W0; type `control`. N is undeclared (passes to S).
