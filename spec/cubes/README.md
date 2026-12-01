@@ -27,4 +27,5 @@ Categories are not fixed: move cubes between files freely. Each file lists its c
 | Category | File |
 | --- | --- |
 | Sequencing | [sequencing.md](sequencing.md) |
+| Oscillators | [oscillators.md](oscillators.md) |
 | Math | [math.md](math.md) |
