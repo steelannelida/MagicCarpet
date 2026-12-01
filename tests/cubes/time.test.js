@@ -40,3 +40,11 @@ test('time/divide: counts restarts, resets on 0', () => {
   approx(q.E[0][199], 1, 1e-12, 'K = 2 wraps');
   approx(q.E[0][200], 0.5 / 50, 1e-12, 'count back to 0');
 });
+
+test('time/rt2ramp: wraps time by the period', () => {
+  const r = runCube('time/rt2ramp', { knobs: [0.5], inputs: { W0: i => (i < 10 ? 0 : (i - 9) / 48000) }, n: 512 });
+  assert(r.E[0][5] === 0, 'off');
+  approx(r.E[0][19], 10 / 48000 / 0.5, 1e-9, 'ramp');
+  const r2 = runCube('time/rt2ramp', { knobs: [0.001 * 20], inputs: { W0: i => (i + 1) / 48000 }, n: 1000 });
+  assert(r2.E[0].every(v => v > 0 && v <= 1), 'in (0,1]');
+});

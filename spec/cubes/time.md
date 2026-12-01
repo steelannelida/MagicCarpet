@@ -18,3 +18,8 @@ Cubes that make, scale and convert ramps and real time.
 - Knob `K` int 1..64, default 4.
 - Each restart of `W0` (a drop while `W0 > 0`) sets `count = (count + 1) mod K`. `E0 = (count + W0) / K`.
 - `W0 = 0` gives `E0 = 0` and resets `count` to 0. A run starting from 0 begins at `count = 0`.
+
+## Time → ramp · `time/rt2ramp` · 1×1
+
+- Knob `period` 0.01..60 s (log), default 1.
+- `E0 = wrap01(W0 / period)` while `W0 > 0`, else 0.
