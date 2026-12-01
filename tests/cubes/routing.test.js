@@ -23,3 +23,19 @@ test('routing/through: off breaks all connections; variants are well formed', ()
   for (const v of def.variants) assert(['we', 'ws', 'ne', 'ns'].every(k => typeof v.params[k] === 'boolean'), v.name + ' params');
   assert(typeof def.symbol === 'function' && def.symbol({ params: P(0, 1, 1, 0) }).includes('<svg'), 'symbol draws the routes');
 });
+
+const ins3 = { W0: constant(1), W1: constant(2), W2: constant(3) };
+
+test('routing/mux: N selects an input by threshold count', () => {
+  const run = x => runCube('routing/mux', { h: 3, inputs: { ...ins3, N0: constant(x) }, n: 256 });
+  approx(run(0.2).E[0][50], 1, 1e-12, 'below all thresholds');
+  approx(run(1 / 3).E[0][50], 2, 1e-12, 'a threshold counts when N >= t');
+  approx(run(0.5).E[0][50], 2, 1e-12, 'middle');
+  approx(run(0.9).E[0][50], 3, 1e-12, 'top');
+  approx(run(-5).E[0][50], 1, 1e-12, 'clamped low');
+  const r = run(0.9);
+  assert(r.E[1].every(v => v === 0) && r.E[2].every(v => v === 0), 'other E are 0');
+  const k = runCube('routing/mux', { h: 3, knobs: [0.1, 0.2], inputs: { ...ins3, N0: constant(0.15) }, n: 64 });
+  approx(k.E[0][10], 2, 1e-12, 'knob thresholds');
+  assert(runCube('routing/mux', { h: 3, on: false, inputs: ins3 }).E[0][10] === 0, 'off is 0');
+});
