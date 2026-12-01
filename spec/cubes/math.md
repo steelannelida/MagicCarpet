@@ -77,3 +77,9 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `with`, default 0 (number, soft).
 - Truth = value > 0. `E0 = 1` if exactly one of `W0 > 0` and `N0 + with > 0`, else 0; type `control`.
+
+## Binary · `math/binary` · 1×2
+
+- Size 1×2: inputs W0, W1; no knob. Param `op`: `+ − × ÷ mod pow min max > < = and or xor` (default `+`); one library variant per op. Symbol shows the op.
+- `E0 = W0 op W1` with the same rules as the single-operand cubes (÷0 and mod 0 give 0, invalid results 0; comparisons and logic give 1/0 as `control`, others take the type of W0).
+- `E1` is declared and always 0.

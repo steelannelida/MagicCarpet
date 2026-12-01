@@ -14,6 +14,7 @@ import compare from './compare.js';
 import and from './and.js';
 import or from './or.js';
 import xor from './xor.js';
+import binary from './binary.js';
 
 export default [
   plus,
@@ -31,4 +32,5 @@ export default [
   and,
   or,
   xor,
+  binary,
 ];

@@ -109,3 +109,11 @@ test('math/xor: truth table', () => {
   t(1, 1, 0); t(1, 0, 1); t(0, 1, 1); t(0, 0, 0);
   approx(bin('math/xor', 1, 0, 1), 0, 1e-9, 'N + knob');
 });
+
+test('math/binary: every op, E1 silent', () => {
+  const r = (op, a, b) => { const x = runCube('math/binary', { params: { op }, inputs: { W0: constant(a), W1: constant(b) } }); assert(x.E[1][600] === 0, 'E1 silent'); return at(x); };
+  const cases = [['+', 5, 2, 7], ['−', 5, 2, 3], ['×', 5, 2, 10], ['÷', 5, 2, 2.5], ['÷', 5, 0, 0], ['mod', 5.5, 2, 1.5], ['mod', 5, 0, 0], ['pow', 2, 3, 8], ['pow', -8, 0.5, 0],
+    ['min', 5, 2, 2], ['max', 5, 2, 5], ['>', 5, 2, 1], ['>', 2, 5, 0], ['<', 2, 5, 1], ['=', 2, 2, 1], ['=', 2, 3, 0], ['and', 1, 1, 1], ['and', 1, 0, 0], ['or', 0, 1, 1], ['or', 0, 0, 0], ['xor', 1, 1, 0], ['xor', 1, 0, 1]];
+  for (const [op, a, b, e] of cases) approx(r(op, a, b), e, 1e-9, a + ' ' + op + ' ' + b);
+  approx(r(undefined, 1, 2), 3, 1e-9, 'default +');
+});
