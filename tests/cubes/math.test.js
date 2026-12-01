@@ -141,3 +141,16 @@ test('math/function: every function, invalid = 0', () => {
   for (const [fn, x] of [['sqrt', -1], ['asin', 2], ['acos', 2], ['acosh', 0.5], ['atanh', 1], ['atanh', 2], ['ln', 0], ['ln', -1], ['log2', 0], ['log10', -5]]) approx(f(fn, x), 0, 1e-9, 'invalid ' + fn + '(' + x + ')');
   approx(f(undefined, Math.PI / 2), 1, 1e-9, 'default sin');
 });
+
+test('math/breakpoints: identity, sorting, ends hold', () => {
+  const f = (x, k, w = 3) => at(runCube('math/breakpoints', { w, h: 2, knobs: k, inputs: { W0: constant(x) } }));
+  approx(f(0.3, [0, 0.5, 1, 0, 0.5, 1]), 0.3, 1e-9, 'identity');
+  approx(f(0.25, [0, 0.5, 1, 0, 1, 0]), 0.5, 1e-9, 'segment 1');
+  approx(f(0.75, [0, 0.5, 1, 0, 1, 0]), 0.5, 1e-9, 'segment 2');
+  approx(f(-3, [0, 0.5, 1, 2, 1, 0]), 2, 1e-9, 'below first');
+  approx(f(9, [0, 0.5, 1, 2, 1, 0]), 0, 1e-9, 'above last');
+  approx(f(0.25, [1, 0, 0.5, 0, 10, 4]), 7, 1e-9, 'x sorted: points (0,10) (0.5,4) (1,0)');
+  approx(f(0.5, [0, 1, 0.2, 0.8], 2), 0.5, 1e-9, 'two points');
+  approx(runCube('math/breakpoints', { inputs: { W0: constant(0.4) } }).E[1][600], 0, 1e-12, 'E1 silent');
+  approx(at(runCube('math/breakpoints', { inputs: { W0: constant(0.4) } })), 0.4, 1e-9, 'default identity');
+});

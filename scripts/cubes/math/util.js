@@ -32,3 +32,28 @@ export function binaryCube({ type, name, synonyms, symbol, help, fn, fnOf, def, 
     },
   };
 }
+
+// ---- piecewise maps (breakpoints, curve). Knobs are laid out as x_0..x_{K-1}, y_0..y_{K-1}[, curve_0..curve_{K-2}].
+export const pointKnobs = (K, curve) => {
+  const nm = (p, j) => p + (j + 1), num = { ui: 'number', soft: true, step: 0.01, min: -10, max: 10 };
+  const out = [];
+  for (let j = 0; j < K; j++) out.push(knob(j, 0, { ...num, name: nm('x', j), def: j / (K - 1) }));
+  for (let j = 0; j < K; j++) out.push(knob(j, 1, { ...num, name: nm('y', j), def: j / (K - 1) }));
+  if (curve) for (let j = 0; j < K - 1; j++) out.push(knob(j, 2, { name: nm('curve', j), min: -1, max: 1, def: 0, step: 0.01 }));
+  return out;
+};
+// Points sorted by x (ties keep order); cs[j] shapes the segment from point j to j+1 (0 for the last point).
+export function sortedPoints(k, K, curve) {
+  const idx = Array.from({ length: K }, (_, j) => j).sort((a, b) => k[a] - k[b] || a - b);
+  return { xs: idx.map(j => k[j]), ys: idx.map(j => k[K + j]), cs: idx.map(j => (curve && j < K - 1 ? k[2 * K + j] : 0)) };
+}
+export const shape = (t, c) => (c >= 0 ? Math.pow(t, 1 + 4 * c) : 1 - Math.pow(1 - t, 1 - 4 * c));
+export function mapPoints(p, x) {
+  const { xs, ys, cs } = p, K = xs.length;
+  if (!(x > xs[0])) return ys[0];
+  if (x >= xs[K - 1]) return ys[K - 1];
+  let j = 0;
+  while (xs[j + 1] <= x) j++;
+  const t = (x - xs[j]) / (xs[j + 1] - xs[j]);
+  return ys[j] + (ys[j + 1] - ys[j]) * shape(t, cs[j]);
+}

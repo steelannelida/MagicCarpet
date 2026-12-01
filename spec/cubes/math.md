@@ -94,3 +94,9 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Param `fn`: `sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh exp ln log2 log10 sqrt abs sign floor ceil trunc frac neg not` (default `sin`); one library variant per function. Symbol shows the name.
 - `E0 = fn(W0)`; `frac(x) = x − floor(x)`, `not(x) = 1` if `x ≤ 0` else 0. Invalid results (sqrt of a negative, acos(2), ln(0), …) give 0. Type of W0, except `not` which is `control`.
+
+## Breakpoints · `math/breakpoints` · 3×2
+
+- Size 3×2, stretchable to 2..16 columns (2 rows). Row 0 knobs `x_j`, row 1 knobs `y_j` (number, soft, -10..10), default `j/(K−1)` for both (identity).
+- `E0 = f(W0)`: piecewise-linear through the points sorted by x (ties keep column order); below the first / above the last point the output holds the end y. Type of W0. Knobs are read at the end of each block (no per-sample interpolation).
+- `E1` is declared and always 0. N is undeclared (passes to S).

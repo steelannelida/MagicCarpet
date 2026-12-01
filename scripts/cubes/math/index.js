@@ -17,6 +17,7 @@ import xor from './xor.js';
 import binary from './binary.js';
 import reduce from './reduce.js';
 import fnCube from './function.js';
+import breakpoints from './breakpoints.js';
 
 export default [
   plus,
@@ -37,4 +38,5 @@ export default [
   binary,
   reduce,
   fnCube,
+  breakpoints,
 ];
