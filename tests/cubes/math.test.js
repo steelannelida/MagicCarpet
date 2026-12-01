@@ -154,3 +154,15 @@ test('math/breakpoints: identity, sorting, ends hold', () => {
   approx(runCube('math/breakpoints', { inputs: { W0: constant(0.4) } }).E[1][600], 0, 1e-12, 'E1 silent');
   approx(at(runCube('math/breakpoints', { inputs: { W0: constant(0.4) } })), 0.4, 1e-9, 'default identity');
 });
+
+test('math/curve: segment shaping, identity default, silent extra outputs', () => {
+  const f = (x, c) => at(runCube('math/curve', { w: 2, h: 3, knobs: [0, 1, 0, 1, c], inputs: { W0: constant(x) } }));
+  approx(f(0.5, 0), 0.5, 1e-9, 'straight');
+  approx(f(0.5, 0.5), 0.125, 1e-9, 'c > 0: t^3');
+  approx(f(0.5, -0.5), 0.875, 1e-9, 'c < 0');
+  approx(f(0.5, 1), Math.pow(0.5, 5), 1e-9, 'c = 1');
+  approx(f(2, 0.5), 1, 1e-9, 'above last');
+  const r = runCube('math/curve', { inputs: { W0: constant(0.3) } });
+  approx(at(r), 0.3, 1e-9, 'default identity');
+  assert(r.E[1][600] === 0 && r.E[2][600] === 0, 'E1, E2 silent');
+});

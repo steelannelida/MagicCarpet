@@ -100,3 +100,9 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 - Size 3×2, stretchable to 2..16 columns (2 rows). Row 0 knobs `x_j`, row 1 knobs `y_j` (number, soft, -10..10), default `j/(K−1)` for both (identity).
 - `E0 = f(W0)`: piecewise-linear through the points sorted by x (ties keep column order); below the first / above the last point the output holds the end y. Type of W0. Knobs are read at the end of each block (no per-sample interpolation).
 - `E1` is declared and always 0. N is undeclared (passes to S).
+
+## Curve · `math/curve` · 3×3
+
+- Size 3×3, stretchable to 2..16 columns (3 rows). Rows 0 and 1 are `x_j` and `y_j` as in Breakpoints (identity by default). Row 2 knobs `curve_j` (arc, -1..1, default 0) for each segment j→j+1; the last column has none.
+- `E0 = f(W0)` through the points sorted by x; within a segment `t' = t^(1+4c)` for c ≥ 0 (slow start) and `t' = 1 − (1−t)^(1−4c)` for c < 0 (fast start), with c the left point's curve; ends hold the end y. Type of W0.
+- `E1`, `E2` are declared and always 0. N is undeclared (passes to S).

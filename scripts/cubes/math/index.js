@@ -18,6 +18,7 @@ import binary from './binary.js';
 import reduce from './reduce.js';
 import fnCube from './function.js';
 import breakpoints from './breakpoints.js';
+import curve from './curve.js';
 
 export default [
   plus,
@@ -39,4 +40,5 @@ export default [
   reduce,
   fnCube,
   breakpoints,
+  curve,
 ];
