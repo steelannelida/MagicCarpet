@@ -67,3 +67,15 @@ test('routing/broadcast: every E copies W', () => {
   approx(r.E[2][50], 0.5, 1e-12, 'copy');
   assert(runCube('routing/broadcast', { inputs: { W0: constant(1) } }).E.length === 2, 'default h = 2');
 });
+
+test('routing/mixer: E passes W, S adds the gained W to N', () => {
+  const ins = { W0: constant(0.5), N0: constant(0.25) };
+  const r = runCube('routing/mixer', { inputs: ins, n: 256 });
+  approx(r.E[0][10], 0.5, 1e-12, 'E = W');
+  approx(r.S[0][10], 0.75, 1e-12, '0 dB');
+  approx(runCube('routing/mixer', { knobs: [-6.020599913], inputs: ins }).S[0][200], 0.25 + 0.25, 1e-6, '-6 dB');
+  approx(runCube('routing/mixer', { knobs: [-60], inputs: ins }).S[0][200], 0.25, 1e-12, '-60 dB is silent');
+  approx(runCube('routing/mixer', { knobs: [12], inputs: ins }).S[0][200], 0.25 + 0.5 * Math.pow(10, 0.6), 1e-9, '+12 dB');
+  const off = runCube('routing/mixer', { on: false, inputs: ins });
+  approx(off.S[0][10], 0.25, 1e-12, 'off: N passes to S');
+});

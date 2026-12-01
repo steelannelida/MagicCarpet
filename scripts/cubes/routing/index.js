@@ -4,6 +4,7 @@ import mux from './mux.js';
 import demux from './demux.js';
 import xfade from './xfade.js';
 import broadcast from './broadcast.js';
+import mixer from './mixer.js';
 
 export default [
   through,
@@ -11,4 +12,5 @@ export default [
   demux,
   xfade,
   broadcast,
+  mixer,
 ];

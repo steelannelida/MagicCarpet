@@ -28,3 +28,9 @@
 
 - Every `E_i = W0`.
 - Off: `E_i = W_i` (default bypass).
+
+## Mixer · `routing/mixer` · 1×1
+
+- Knob `gain` in dB, −60..+12, default 0 (−60 = −∞), interpolated per sample.
+- `E0 = W0` (type of `W0`). `S0 = N0 + W0·gain` (audio). Stack mixers vertically to sum.
+- Off: `E0 = W0`, `S0 = N0`.
