@@ -11,3 +11,9 @@ Cubes that convert or reshape notes (a note is a wrapped phase in `(0,1]`; its f
 
 - `E0` (freq) = `phaseInc(prev, W0)·sr` in Hz while `W0 > 0`, else 0.
 - Off: `E0 = W0` (default bypass).
+
+## Portamento · `notes/glide` · 1×1
+
+- Knob `rate` in semitones per second, log 1..2000, default 48.
+- `E0` (note) is its own wrapped phase. Target pitch = pitch of `W0` (from its increment). When `W0` turns on from 0: the pitch jumps to the target and the phase restarts (first sample = one increment). While `W0 > 0`: the pitch moves toward the target by at most `rate/sr` semitones per sample and the phase advances at that pitch. `W0 = 0` → `E0 = 0`.
+- Off: `E0 = W0`.

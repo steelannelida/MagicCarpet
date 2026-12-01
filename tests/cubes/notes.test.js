@@ -22,3 +22,21 @@ test('notes/tofreq: frequency in Hz while a note plays, 0 otherwise', () => {
   approx(r.E[0][10], 440, 1e-6, 'first sample');
   approx(r.E[0][300], 440, 1e-6, 'steady, across wraps');
 });
+
+// Build a note signal from a per-sample frequency function (0 = off).
+const noteFrom = (freqAt, n) => { const a = new Float64Array(n); let ph = 0; for (let i = 0; i < n; i++) { const f = freqAt(i); ph = f > 0 ? wrap01(ph + f / sr) : 0; a[i] = ph; } return a; };
+const incOf2 = (E, i) => { const d = E[i] - E[i - 1]; return d < 0 ? d + 1 : d; };
+
+test('notes/glide: glides between pitches at the rate, jumps on a fresh note', () => {
+  const W0 = noteFrom(i => (i >= 100 && i < 3000 ? (i < 1000 ? 440 : 880) : i >= 3500 && i < 4500 ? 220 : 0), 5000);
+  const r = runCube('notes/glide', { knobs: [1200], inputs: { W0 }, n: 5000 });
+  assert(r.E[0][50] === 0, '0 while off');
+  approx(r.E[0][100], 440 / sr, 1e-12, 'a fresh note starts at its own pitch');
+  approx(incOf2(r.E[0], 900), 440 / sr, 1e-9, 'steady pitch');
+  approx(incOf2(r.E[0], 1100), 440 * Math.pow(2, (0.025 * 101) / 12) / sr, 1e-9, 'gliding up 1200 st/s');
+  approx(incOf2(r.E[0], 2500), 880 / sr, 1e-9, 'arrived');
+  assert(r.E[0][3200] === 0, '0 between notes');
+  approx(r.E[0][3500], 220 / sr, 1e-12, 'new note jumps to its pitch and restarts the phase');
+  assert(r.E[0].every(v => v >= 0 && v <= 1), 'in range');
+  assert(runCube('notes/glide', { knobs: [1200], inputs: { W0 }, n: 5000, on: false }).E[0][1000] === W0[1000], 'off passes W');
+});
