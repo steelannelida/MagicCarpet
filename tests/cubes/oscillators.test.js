@@ -50,3 +50,16 @@ test('oscillators/oscillator: N trigger resets; off gives 0 and resets', () => {
   const o = runCube('oscillators/oscillator', { on: false, knobs: [480], n: 256 });
   approx(o.E[0][50], 0, 0, 'off');
 });
+
+test('oscillators/triangle: skew shapes the peak, 0 stays 0', () => {
+  const W = i => [0, 0.25, 0.5, 0.75, 1][i % 5];
+  const r = runCube('oscillators/triangle', { inputs: { W0: W }, n: 5 });
+  eqArr(Array.from(r.E[0]), [0, 0, 1, 0, -1], 1e-9);
+  const k = runCube('oscillators/triangle', { knobs: [0.25], inputs: { W0: W }, n: 5 });
+  eqArr(Array.from(k.E[0]), [0, 1, 1 - 2 * 0.25 / 0.75, 1 - 2 * 0.5 / 0.75, -1], 1e-9);
+});
+
+test('oscillators/triangle: N adds to skew, clamped', () => {
+  const r = runCube('oscillators/triangle', { knobs: [0.5], inputs: { W0: constant(0.5), N0: constant(5) }, n: 8 });
+  approx(r.E[0][7], -1 + 2 * 0.5 / 0.999, 1e-9, 'clamped to 0.999');
+});

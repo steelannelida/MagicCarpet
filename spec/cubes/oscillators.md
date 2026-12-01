@@ -26,3 +26,9 @@ Waveshapers read a phase on `W0` (a note or any `(0,1]` ramp) and give 0 when th
 - `E0` = wrapped phase in `(0,1]`, never 0 while running.
 - `N0` trigger resets the phase to 0 (next value = first increment).
 - Off: `E0 = 0` and the phase resets.
+
+## Triangle · `oscillators/triangle` · 1×1
+
+- Waveshaper with skew; `W0` note, `N0` control, `E0` audio.
+- Knob `skew`, 0..1, default 0.5. Skew `s` = knob + `N0` (attenuated), clamped to 0.001..0.999.
+- Phase `x < s`: `E0 = −1 + 2x/s`, else `E0 = 1 − 2(x − s)/(1 − s)`. `x = 0` gives 0.
