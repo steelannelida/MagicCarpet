@@ -36,3 +36,9 @@ Waveshapers read a phase on `W0` (a note or any `(0,1]` ramp) and give 0 when th
 ## Saw · `oscillators/saw` · 1×1
 
 - `E0 = 2·W0 − 1`, audio. `W0 = 0` gives 0. No knob.
+
+## Square · `oscillators/square` · 1×1
+
+- Pulse waveshaper; `W0` note, `N0` control, `E0` audio.
+- Knob `width`, 0..1, default 0.5. Width = knob + `N0` (attenuated), clamped to 0..1.
+- `E0 = x ≤ width ? 1 : −1`. `x = 0` gives 0.

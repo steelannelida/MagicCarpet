@@ -4,6 +4,7 @@ import phasor from './phasor.js';
 import oscillator from './oscillator.js';
 import triangle from './triangle.js';
 import saw from './saw.js';
+import square from './square.js';
 
 export default [
   sine,
@@ -11,4 +12,5 @@ export default [
   oscillator,
   triangle,
   saw,
+  square,
 ];

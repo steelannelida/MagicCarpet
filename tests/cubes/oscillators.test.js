@@ -68,3 +68,11 @@ test('oscillators/saw: 2x-1, 0 stays 0', () => {
   const r = runCube('oscillators/saw', { inputs: { W0: i => [0, 0.25, 0.5, 1][i % 4] }, n: 4 });
   eqArr(Array.from(r.E[0]), [0, -0.5, 0, 1], 1e-12);
 });
+
+test('oscillators/square: pulse width from knob and N, 0 stays 0', () => {
+  const W = i => [0, 0.25, 0.5, 0.75][i % 4];
+  eqArr(Array.from(runCube('oscillators/square', { inputs: { W0: W }, n: 4 }).E[0]), [0, 1, 1, -1], 0);
+  eqArr(Array.from(runCube('oscillators/square', { knobs: [0.3], inputs: { W0: W }, n: 4 }).E[0]), [0, 1, -1, -1], 0);
+  eqArr(Array.from(runCube('oscillators/square', { knobs: [0.3], inputs: { W0: W, N0: constant(0.3) }, n: 4 }).E[0]), [0, 1, 1, -1], 0);
+  eqArr(Array.from(runCube('oscillators/square', { knobs: [0], inputs: { W0: W, N0: constant(-1) }, n: 4 }).E[0]), [0, -1, -1, -1], 0);
+});
