@@ -23,3 +23,10 @@
 - Step 0 is selected initially. A trigger on `N_j` selects step j: with `now` immediately; with `next` at the next restart or start of `W0` (the latest trigger wins). While `W0 = 0` a trigger selects at once.
 - `S_sel = W0` while `W0 > 0`; every other `S` is 0. `E0 = W0`. The selected step is highlighted.
 - Off: every `S` is 0, `E0 = W0`.
+
+## Ramp step · `sequencing/ramp` · K×1, K = 1..16 (default 1)
+
+- Knob `K` int 1..32, default 1: ramps per run.
+- The step plays while any `N_j > 0`; the first such column j (value x) is the playing one. Run position `p = (j + x) / w`; `E0 = wrap01(p · K)`. Otherwise `E0 = W0`.
+- `S` is undeclared: `N` passes through.
+- Off: `E0 = W0`.

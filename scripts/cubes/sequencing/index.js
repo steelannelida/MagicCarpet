@@ -2,9 +2,11 @@
 import sequencer from './sequencer.js';
 import note from './note.js';
 import triggered from './triggered.js';
+import ramp from './ramp.js';
 
 export default [
   sequencer,
   note,
   triggered,
+  ramp,
 ];

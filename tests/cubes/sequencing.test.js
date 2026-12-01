@@ -79,3 +79,19 @@ test('sequencing/triggered: now switches immediately; idle when W is 0', () => {
   const off = runCube('sequencing/triggered', { on: false, inputs: { W0: ramp(100) } });
   for (const s of off.S) assert(s.every(v => v === 0), 'off');
 });
+
+test('sequencing/ramp: K ramps over the run, W passes otherwise', () => {
+  const N0 = i => (i >= 100 && i < 500 ? (i - 99) / 400 : 0);
+  const r = runCube('sequencing/ramp', { knobs: [2], inputs: { W0: constant(0.3), N0 }, n: 600 });
+  approx(r.E[0][50], 0.3, 1e-12, 'W passes before');
+  approx(r.E[0][100], 2 / 400, 1e-12, 'first sample');
+  approx(r.E[0][299], 1, 1e-9, 'first of two ramps ends');
+  approx(r.E[0][499], 1, 1e-9, 'second ends');
+  approx(r.E[0][550], 0.3, 1e-12, 'W passes after');
+  approx(r.S[0][300], (300 - 99) / 400, 1e-12, 'N passes to S');
+});
+
+test('sequencing/ramp: position runs across columns', () => {
+  const r = runCube('sequencing/ramp', { w: 2, knobs: [1], inputs: { N1: i => (i < 100 ? (i + 1) / 100 : 0) }, n: 128 });
+  approx(r.E[0][49], (1 + 0.5) / 2, 1e-12, 'second column is the second half');
+});
