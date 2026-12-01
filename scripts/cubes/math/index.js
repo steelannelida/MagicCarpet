@@ -9,6 +9,7 @@ import power from './power.js';
 import exp from './exp.js';
 import log from './log.js';
 import min from './min.js';
+import max from './max.js';
 
 export default [
   plus,
@@ -21,4 +22,5 @@ export default [
   exp,
   log,
   min,
+  max,
 ];

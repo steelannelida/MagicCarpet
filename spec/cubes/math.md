@@ -51,3 +51,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `cap`, default +∞ (number, soft, shows ∞).
 - `E0 = min(W0, N0 + cap)`; type of W0. The neutral default passes W0 through.
+
+## Max · `math/max` · 1×1
+
+- Knob `floor`, default −∞ (number, soft, shows -∞).
+- `E0 = max(W0, N0 + floor)`; type of W0. The neutral default passes W0 through.

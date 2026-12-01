@@ -75,3 +75,10 @@ test('math/min: E = min(W, N + knob)', () => {
   approx(bin('math/min', 1, 2), 1, 1e-9);
   approx(bin('math/min', 5, 1, 3), 4, 1e-9, 'N + knob');
 });
+
+test('math/max: E = max(W, N + knob)', () => {
+  approx(bin('math/max', -5, -Infinity), -5, 1e-9, 'neutral');
+  approx(bin('math/max', 5, 7), 7, 1e-9);
+  approx(bin('math/max', 5, 2), 5, 1e-9);
+  approx(bin('math/max', 5, 1, 3), 5, 1e-9, 'N + knob');
+});
