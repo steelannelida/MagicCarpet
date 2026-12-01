@@ -58,3 +58,24 @@ test('sequencing/note: off is bypass', () => {
   const r = runCube('sequencing/note', { on: false, inputs: { W0: constant(0.3), N0: constant(0.5) } });
   approx(r.E[0][300], 0.3, 1e-12);
 });
+
+test('sequencing/triggered: step 0 first; next-switch waits for the restart', () => {
+  const trig = i => (i >= 150 && i < 152 ? 1 : 0);   // trigger on N2 mid-run
+  const r = runCube('sequencing/triggered', { w: 4, inputs: { W0: ramp(100), N2: trig }, n: 400 });
+  approx(r.S[0][50], 51 / 100, 1e-12, 'step 0 plays');
+  approx(r.S[0][199], 1, 1e-12, 'still step 0 until the restart');
+  assert(r.S[2][199] === 0, 'step 2 not yet');
+  approx(r.S[2][200], 1 / 100, 1e-12, 'step 2 from the restart');
+  assert(r.S[0][250] === 0, 'step 0 silent');
+  approx(r.E[0][250], 51 / 100, 1e-12, 'E = W');
+});
+
+test('sequencing/triggered: now switches immediately; idle when W is 0', () => {
+  const r = runCube('sequencing/triggered', { w: 4, params: { sync: 'now' }, inputs: { W0: ramp(100), N1: i => (i === 150 ? 1 : 0) }, n: 300 });
+  assert(r.S[0][149] > 0 && r.S[1][149] === 0, 'before');
+  approx(r.S[1][150], 51 / 100, 1e-12, 'immediately');
+  const z = runCube('sequencing/triggered', { inputs: { W0: constant(0) } });
+  for (const s of z.S) assert(s.every(v => v === 0), 'idle');
+  const off = runCube('sequencing/triggered', { on: false, inputs: { W0: ramp(100) } });
+  for (const s of off.S) assert(s.every(v => v === 0), 'off');
+});

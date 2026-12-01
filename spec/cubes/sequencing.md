@@ -16,3 +16,10 @@
 - With repeats ×r each column's step is split into r equal parts; each part restarts the note, which sounds for the first `gate length` of the part. In the gaps `E0 = 0`.
 - `S_j = N_j` always.
 - Off: `E0 = W0`.
+
+## Triggered sequencer · `sequencing/triggered` · K×1, K = 1..32 (default 4)
+
+- Param `switch`: `next` (default) or `now`.
+- Step 0 is selected initially. A trigger on `N_j` selects step j: with `now` immediately; with `next` at the next restart or start of `W0` (the latest trigger wins). While `W0 = 0` a trigger selects at once.
+- `S_sel = W0` while `W0 > 0`; every other `S` is 0. `E0 = W0`. The selected step is highlighted.
+- Off: every `S` is 0, `E0 = W0`.
