@@ -23,3 +23,7 @@ Cubes that make, scale and convert ramps and real time.
 
 - Knob `period` 0.01..60 s (log), default 1.
 - `E0 = wrap01(W0 / period)` while `W0 > 0`, else 0.
+
+## Ramp → time · `time/ramp2rt` · 1×1
+
+- `E0` = seconds since `W0` became positive (first sample `1/sr`); 0 while `W0 = 0`. Restarts of a running ramp do not reset it.

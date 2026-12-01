@@ -48,3 +48,11 @@ test('time/rt2ramp: wraps time by the period', () => {
   const r2 = runCube('time/rt2ramp', { knobs: [0.001 * 20], inputs: { W0: i => (i + 1) / 48000 }, n: 1000 });
   assert(r2.E[0].every(v => v > 0 && v <= 1), 'in (0,1]');
 });
+
+test('time/ramp2rt: seconds since W turned on', () => {
+  const r = runCube('time/ramp2rt', { inputs: { W0: i => (i >= 100 && i < 300 ? 0.5 : 0) }, n: 512 });
+  assert(r.E[0][99] === 0, 'off');
+  approx(r.E[0][100], 1 / 48000, 1e-12, 'first sample 1/sr');
+  approx(r.E[0][299], 200 / 48000, 1e-12, 'counts');
+  assert(r.E[0][300] === 0, 'off again');
+});
