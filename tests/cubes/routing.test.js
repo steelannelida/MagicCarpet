@@ -60,3 +60,10 @@ test('routing/xfade: interpolates between neighbouring inputs, clamps outside', 
   const k = runCube('routing/xfade', { h: 2, knobs: [0.2, 0.2], inputs: { W0: constant(1), W1: constant(3), N0: constant(0.2) }, n: 64 });
   assert(Number.isFinite(k.E[0][10]), 'equal positions stay finite');
 });
+
+test('routing/broadcast: every E copies W', () => {
+  const r = runCube('routing/broadcast', { h: 3, inputs: { W0: i => i / 100 }, n: 256 });
+  for (const e of r.E) eqArr(e, r.E[0]);
+  approx(r.E[2][50], 0.5, 1e-12, 'copy');
+  assert(runCube('routing/broadcast', { inputs: { W0: constant(1) } }).E.length === 2, 'default h = 2');
+});

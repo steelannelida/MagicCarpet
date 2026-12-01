@@ -3,10 +3,12 @@ import through from './through.js';
 import mux from './mux.js';
 import demux from './demux.js';
 import xfade from './xfade.js';
+import broadcast from './broadcast.js';
 
 export default [
   through,
   mux,
   demux,
   xfade,
+  broadcast,
 ];

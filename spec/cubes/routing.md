@@ -23,3 +23,8 @@
 - Knobs `p_i` on every row: positions (number, soft), default `i/(K−1)`.
 - `E0` interpolates linearly between `W_i` and `W_{i+1}` where `N0` lies between `p_i` and `p_{i+1}`; below `p_0` it is `W_0`, above `p_{K−1}` it is `W_{K−1}`. `E_i` (i ≥ 1) are declared and 0.
 - Off: all `E` are 0.
+
+## Broadcast · `routing/broadcast` · 1×K, K = 1..16 (default 2)
+
+- Every `E_i = W0`.
+- Off: `E_i = W_i` (default bypass).
