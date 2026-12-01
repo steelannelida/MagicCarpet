@@ -35,3 +35,16 @@ test('utility/slew: moves at most rate per second toward W', () => {
   const f = runCube('utility/slew', { knobs: [100000], inputs: { W0: constant(0.5) }, n: 50 });
   approx(f.E[0][3], 0.5, 1e-12, 'fast rate is immediate');
 });
+
+test('utility/delay: delays by the time knob, interpolates, N adds seconds', () => {
+  const imp = i => (i === 100 ? 1 : 0);
+  const r = runCube('utility/delay', { knobs: [0.01], inputs: { W0: imp }, n: 1024 });
+  approx(r.E[0][580], 1, 1e-12, 'impulse 480 samples later');
+  assert(r.E[0].every((v, i) => i === 580 || v === 0), 'single tap, no feedback');
+  const f = runCube('utility/delay', { knobs: [0.01], inputs: { W0: imp, N0: constant(0.5 / 48000) }, settings: { N0: { gain: 1, enabled: true } }, n: 1024 });
+  approx(f.E[0][580], 0.5, 1e-9, 'fractional delay interpolates');
+  approx(f.E[0][581], 0.5, 1e-9, 'fractional delay interpolates');
+  const l = runCube('utility/delay', { knobs: [4], inputs: { W0: imp }, n: 200000 });
+  approx(l.E[0][100 + 192000], 1, 1e-12, 'long delay');
+  assert(runCube('utility/delay', { on: false, inputs: { W0: constant(0.7) }, n: 100 }).E[0][50] === 0.7, 'off passes W');
+});

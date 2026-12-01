@@ -16,3 +16,9 @@
 - Knob `rate` in units per second, log 0.01..100000, default 10.
 - `E0` follows `W0`, moving at most `rate/sr` per sample (starts at 0). Type of `W0`.
 - Off: `E0 = W0`.
+
+## Delay · `utility/delay` · 1×1
+
+- Knob `time` in seconds, log 0.001..4, default 0.25. `N0` (disabled by default, attenuated) adds seconds; total clamped to 0..~4.4 s.
+- `E0` = `W0` delayed by that time, linear interpolation, no feedback. Type of `W0`. Buffer ≈ 4.5 s, allocated in `init`.
+- Off: `E0 = W0`.
