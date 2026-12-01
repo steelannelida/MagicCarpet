@@ -27,3 +27,8 @@ Cubes that make, scale and convert ramps and real time.
 ## Ramp → time · `time/ramp2rt` · 1×1
 
 - `E0` = seconds since `W0` became positive (first sample `1/sr`); 0 while `W0 = 0`. Restarts of a running ramp do not reset it.
+
+## Note → time · `time/note2rt` · 1×1
+
+- Knob `root` MIDI note 0..127, default 60.
+- While `W0 > 0`, `E0` accumulates `1/sr · f / f_root`, with `f = increment of W0 · sr`; it restarts at 0 when `W0` turns on and is 0 when off. At the root note it runs at real speed (for pitched sample playback).

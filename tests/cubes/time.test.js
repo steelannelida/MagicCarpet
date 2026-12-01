@@ -56,3 +56,14 @@ test('time/ramp2rt: seconds since W turned on', () => {
   approx(r.E[0][299], 200 / 48000, 1e-12, 'counts');
   assert(r.E[0][300] === 0, 'off again');
 });
+
+test('time/note2rt: real speed at the root, double an octave up', () => {
+  const at = (m, root) => {
+    const f = 440 * Math.pow(2, (m - 69) / 12);
+    return runCube('time/note2rt', { knobs: [root], inputs: { W0: i => { const x = (i + 1) * f / 48000; return x - Math.ceil(x) + 1; } }, n: 4800 });
+  };
+  approx(at(60, 60).E[0][4799], 4800 / 48000, 1e-6, 'root: real time');
+  approx(at(72, 60).E[0][4799], 2 * 4800 / 48000, 1e-4, 'octave up: twice as fast');
+  const off = runCube('time/note2rt', { inputs: { W0: constant(0) }, n: 256 });
+  assert(off.E[0].every(v => v === 0), 'off');
+});

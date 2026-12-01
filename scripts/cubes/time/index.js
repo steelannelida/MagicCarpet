@@ -4,6 +4,7 @@ import multiply from './multiply.js';
 import divide from './divide.js';
 import rt2ramp from './rt2ramp.js';
 import ramp2rt from './ramp2rt.js';
+import note2rt from './note2rt.js';
 
 export default [
   clock,
@@ -11,4 +12,5 @@ export default [
   divide,
   rt2ramp,
   ramp2rt,
+  note2rt,
 ];
