@@ -16,3 +16,9 @@ Envelopes are built from a phase timer plus stage cubes under it: each timer col
 - `N0 = 0`: `E0 = W0`.
 - When `N0` triggers, the start level is captured from `W0` of the previous sample (kept across blocks; the stage to the left has already switched to passing 0). While `N0 > 0`: `E0 = start + (target − start)·min(N0, 1)`.
 - Off: `E0 = W0`.
+
+## Exponential stage · `envelopes/exp` · 1×1
+
+- Same ports and knob as the linear stage, but geometric: `E0 = start·(target/start)^t`, `t = min(N0, 1)`.
+- A zero start or target is replaced by ±0.0001 (the sign of the other end, + if both are 0). If start and target have different signs, it glides linearly instead.
+- Off: `E0 = W0`.

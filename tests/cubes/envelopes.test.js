@@ -51,3 +51,20 @@ test('envelopes/linear: decays to a lower target, restarts on a new trigger', ()
   approx(r.E[0][401], 0, 1e-12, 'back to W');
   assert(r.E[0].every(Number.isFinite), 'finite');
 });
+
+test('envelopes/exp: geometric glide between start and target', () => {
+  const run = (start, target) => runCube('envelopes/exp', { knobs: [target], inputs: { W0: i => (i < 128 ? start : 0), N0: i => (i >= 128 && i < 228 ? (i - 127) / 100 : 0) }, n: 300 });
+  const a = run(0.5, 0.125);
+  approx(a.E[0][50], 0.5, 1e-12, 'W passes while idle');
+  approx(a.E[0][177], 0.25, 1e-9, 'halfway is the geometric mean');
+  approx(a.E[0][227], 0.125, 1e-9, 'reaches the target');
+  const z = run(0, 1);
+  approx(z.E[0][177], 0.0001 * Math.pow(1e4, 0.5), 1e-9, 'zero start becomes 0.0001');
+  const d = run(0.5, 0);
+  approx(d.E[0][227], 0.0001, 1e-12, 'zero target becomes 0.0001');
+  const m = run(-0.5, -0.125);
+  approx(m.E[0][177], -0.25, 1e-9, 'negative levels work');
+  const s = run(0.5, -0.5);
+  approx(s.E[0][177], 0, 1e-9, 'opposite signs fall back to linear');
+  assert(a.E[0][228] === 0, 'W passes after the stage');
+});
