@@ -74,3 +74,11 @@ test('time/rt2note: wraps time at the root frequency', () => {
   approx(r.E[0][5], 2 * 440 / 48000, 1e-9, 'phase');
   assert(r.E[0].slice(5).every(v => v > 0 && v <= 1), 'in (0,1]');
 });
+
+test('time/unwrap: adds the restart count to the ramp', () => {
+  const r = runCube('time/unwrap', { inputs: { W0: i => (i < 300 ? (i % 100 + 1) / 100 : 0) }, n: 400 });
+  approx(r.E[0][49], 0.5, 1e-12, 'first run');
+  approx(r.E[0][149], 1.5, 1e-12, 'second run');
+  approx(r.E[0][299], 3, 1e-12, 'third ends');
+  assert(r.E[0][300] === 0, 'off');
+});

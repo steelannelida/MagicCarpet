@@ -37,3 +37,7 @@ Cubes that make, scale and convert ramps and real time.
 
 - Knob `root` MIDI note 0..127, default 60.
 - `E0 = wrap01(W0 · mtof(root))` while `W0 > 0`, else 0. Output is a note.
+
+## Ramp → count · `time/unwrap` · 1×1
+
+- `E0 = count + W0`, where `count` increments at each restart of `W0`; `W0 = 0` gives 0 and resets `count`. Output is control.
