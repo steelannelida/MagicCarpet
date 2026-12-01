@@ -1,0 +1,173 @@
+// UI tests: drive the real app in an iframe with synthetic pointer and key events.
+const out = [], fails = [];
+const log = s => out.push(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const frame = document.getElementById('app');
+await new Promise(r => frame.addEventListener('load', r, { once: true }));
+const win = frame.contentWindow, doc = frame.contentDocument;
+for (let i = 0; i < 200 && !(win.cubeGrid && win.cubeGrid.ready); i++) await sleep(50);
+const app = win.cubeGrid, cv = doc.getElementById('grid');
+
+function at(cx, cy, fx = 0.5, fy = 0.5) {           // client coords of a point inside grid cell (cx, cy)
+  const b = cv.getBoundingClientRect(), v = app.view;
+  return { clientX: b.left + v.sx(cx + fx), clientY: b.top + v.sy(cy + fy) };
+}
+const ptr = (type, p, o = {}) => cv.dispatchEvent(new win.PointerEvent(type, { bubbles: true, pointerId: 1, button: 0, buttons: type === 'pointerup' ? 0 : 1, ...p, ...o }));
+async function click(cx, cy, fx, fy, o) { const p = at(cx, cy, fx, fy); ptr('pointermove', p, { buttons: 0 }); ptr('pointerdown', p, o); ptr('pointerup', p, o); await sleep(10); }
+async function dragCells(from, to, o = {}) {
+  const a = at(...from), b = at(...to);
+  ptr('pointerdown', a, o);
+  for (let t = 1; t <= 6; t++) ptr('pointermove', { clientX: a.clientX + (b.clientX - a.clientX) * t / 6, clientY: a.clientY + (b.clientY - a.clientY) * t / 6 }, o);
+  ptr('pointerup', b, o); await sleep(10);
+}
+const key = (k, o = {}) => win.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, code: o.code || '', bubbles: true, ...o }));
+async function test(name, fn) { try { await fn(); log('ok   ' + name); } catch (e) { fails.push(name); log('FAIL ' + name + '\n     ' + e.message); } }
+const assert = (c, m) => { if (!c) throw new Error(m || 'assertion failed'); };
+const cubeAt = (x, y) => { const o = app.project.at(x, y); return o && o.c; };
+
+app.newProject = app.newProject;            // (kept: no confirm dialog when called directly)
+app.newProject();
+app.view.s = 72; app.view.ox = 20; app.view.oy = 20;
+
+await test('library click picks a brush and the paint tool', async () => {
+  const item = [...doc.querySelectorAll('#library .item')].find(n => n.textContent.startsWith('Note step'));
+  assert(item, 'library has Note step');
+  const r = item.getBoundingClientRect(), p = { clientX: r.left + 5, clientY: r.top + 5 };
+  item.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, ...p }));
+  win.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true, ...p }));
+  assert(app.tool === 'paint' && app.brush && app.brush.type === 'sequencing/note', 'brush ' + JSON.stringify(app.brush));
+});
+
+await test('paint places cubes along a drag, one history step', async () => {
+  const before = app.history.entries.length;
+  await dragCells([1, 1], [4, 1]);
+  for (let x = 1; x <= 4; x++) assert(cubeAt(x, 1) && cubeAt(x, 1).type === 'sequencing/note', 'note at ' + x);
+  assert(app.history.entries.length === before + 1, 'one entry');
+});
+
+await test('library drag places one cube', async () => {
+  const item = [...doc.querySelectorAll('#library .item')].find(n => n.textContent.startsWith('Sequencer'));
+  const r = item.getBoundingClientRect(), dest = at(1, 0, 0.3, 0.5);
+  item.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 5, clientY: r.top + 5 }));
+  win.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true, ...dest }));
+  win.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true, ...dest }));
+  const c = cubeAt(1, 0);
+  assert(c && c.type === 'sequencing/sequencer' && c.w === 8, 'sequencer at (1,0)');
+  assert(app.edges.some(e => e.from === c.id && e.to === cubeAt(2, 1).id && e.inp === 'N0'), 'edge S1 -> note N0');
+});
+
+await test('select tool: click selects, rectangle selects, move', async () => {
+  app.setTool('select');
+  await click(2, 1);
+  assert(app.selection.size === 1 && app.selection.has(cubeAt(2, 1).id), 'click selects');
+  await dragCells([0, 3], [5, 0], {});   // from empty cell (0,3)
+  assert(app.selection.size === 5, 'rect selects 5, got ' + app.selection.size);
+  await click(3, 1, 0.5, 0.9);  // select single note (avoid knob/staff: bottom strip)
+  const id = cubeAt(3, 1).id;
+  await dragCells([3, 1, 0.5, 0.9], [3, 4, 0.5, 0.9]);
+  assert(cubeAt(3, 4) && cubeAt(3, 4).id === id, 'moved to (3,4)');
+  app.undo();
+  assert(cubeAt(3, 1) && cubeAt(3, 1).id === id, 'undo move');
+});
+
+await test('knob drag changes the value as one step', async () => {
+  const seq = cubeAt(1, 0), before = app.history.index;
+  const a = at(1, 0, 0.5, 0.54);
+  ptr('pointerdown', a);
+  for (let i = 1; i <= 5; i++) ptr('pointermove', { clientX: a.clientX, clientY: a.clientY - i * 10 });
+  ptr('pointerup', { clientX: a.clientX, clientY: a.clientY - 50 });
+  await sleep(10);
+  assert(seq.knobs[0] > 1, 'length increased: ' + seq.knobs[0]);
+  assert(app.history.index === before + 1, 'one entry');
+  app.undo(); assert(seq.knobs[0] === 1 || app.project.cubes.get(seq.id).knobs[0] === 1, 'undo knob');
+});
+
+await test('staff click toggles bypass, LED toggles on', async () => {
+  const c = cubeAt(1, 1);
+  await click(1, 1, 0.5, 0.6);
+  assert(app.project.cubes.get(c.id).on === false, 'bypassed by click on staff');
+  await click(1, 1, 0.9, 0.1);
+  assert(app.project.cubes.get(c.id).on === true, 'LED turns on');
+});
+
+await test('copy, paste ghost, place', async () => {
+  app.selection = new Set([cubeAt(1, 1).id, cubeAt(2, 1).id]);
+  app.actions.copy(); app.actions.paste();
+  assert(app.placing, 'placing');
+  const p = at(6, 5); ptr('pointermove', p, { buttons: 0 }); ptr('pointerdown', p); ptr('pointerup', p); await sleep(10);
+  assert(cubeAt(6, 5) && cubeAt(7, 5) && !app.placing, 'pasted at (6,5),(7,5)');
+  assert(cubeAt(6, 5).id !== cubeAt(1, 1).id, 'new ids');
+});
+
+await test('delete key and undo', async () => {
+  app.selection = new Set([cubeAt(6, 5).id]);
+  cv.focus(); key('Delete');
+  assert(!cubeAt(6, 5), 'deleted'); app.undo(); assert(cubeAt(6, 5), 'restored');
+});
+
+await test('erase tool drag', async () => {
+  app.setTool('erase');
+  await dragCells([6, 5], [7, 5]);
+  assert(!cubeAt(6, 5) && !cubeAt(7, 5), 'erased');
+  app.setTool('select');
+});
+
+await test('tile fills a rectangle with copies of the selection', async () => {
+  app.selection = new Set([cubeAt(2, 1).id]);
+  app.setTool('tile');
+  await dragCells([0, 6], [3, 7]);
+  let n = 0; for (let x = 0; x <= 3; x++) for (let y = 6; y <= 7; y++) if (cubeAt(x, y)) n++;
+  assert(n === 8, 'tiled 8, got ' + n);
+  app.setTool('select');
+});
+
+await test('resize a variable-size cube', async () => {
+  const seq = cubeAt(1, 0);
+  app.selection = new Set([seq.id]); app.emit('select');
+  await dragCells([8, 0, 0.92, 0.92], [10, 0, 0.5, 0.5]);
+  assert(app.project.cubes.get(seq.id).w === 10, 'width 10, got ' + app.project.cubes.get(seq.id).w);
+  assert(app.project.cubes.get(seq.id).knobs.length === 10, 'knobs follow');
+});
+
+await test('input triangle: click mutes, double-click resets', async () => {
+  const c = cubeAt(2, 1);
+  await click(2, 1, 0.5, 0.05);
+  assert(app.project.cubes.get(c.id).inputs.N0.enabled === false, 'muted');
+  const p = at(2, 1, 0.5, 0.05); cv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, ...p })); await sleep(5);
+  assert(app.project.cubes.get(c.id).inputs.N0.enabled === true, 'reset');
+});
+
+await test('history panel jump', async () => {
+  const n = app.history.index;
+  const items = doc.querySelectorAll('#history li');
+  items[1].click();
+  assert(app.history.index === 1, 'jumped to 1');
+  doc.querySelectorAll('#history li')[n].click();
+  assert(app.history.index === n, 'back');
+});
+
+await test('search filters the library', async () => {
+  const s = doc.getElementById('search');
+  s.value = 'sine'; s.dispatchEvent(new win.Event('input'));
+  const vis = [...doc.querySelectorAll('#library .item')].filter(n => !n.classList.contains('hidden'));
+  assert(vis.length >= 1 && vis.every(n => n.search.includes('sine')), 'only matching items');
+  s.value = ''; s.dispatchEvent(new win.Event('input'));
+});
+
+await test('autosave and reload keep the project', async () => {
+  await sleep(600);
+  const saved = JSON.parse(win.localStorage.getItem('cubegrid:autosave'));
+  assert(saved && saved.cubes.length === app.project.cubes.size, 'autosaved ' + (saved && saved.cubes.length));
+});
+
+await test('inspector shows params and edits them', async () => {
+  const c = cubeAt(2, 1);
+  app.selection = new Set([c.id]); app.emit('change');
+  const sel = doc.querySelector('#inspector select');
+  assert(sel, 'repeats select present');
+  sel.value = '3'; sel.dispatchEvent(new win.Event('change'));
+  assert(app.project.cubes.get(c.id).params.repeats === 3, 'repeats = 3');
+});
+
+out.push(`\n${out.length - fails.length}/${out.length} passed`, fails.length ? 'RESULT: FAIL' : 'RESULT: PASS');
+document.getElementById('out').textContent = out.join('\n');

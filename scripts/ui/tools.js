@@ -89,7 +89,7 @@ export function initTools(app) {
       } else if (app.tool === 'erase') { drag = { kind: 'erase', cmds: [], invs: [] }; eraseAt(cell); }
       else if (app.tool === 'tile') drag = { kind: 'tile', x0: cell.x, y0: cell.y };
     }
-    if (drag) cv.setPointerCapture(ev.pointerId);
+    if (drag) try { cv.setPointerCapture(ev.pointerId); } catch {}
   });
 
   function startSelect(h, ev, px, py) {

@@ -51,7 +51,7 @@ export class View {
       if (i >= 0) {
         const k = ks[i];
         const r = { x: 0, y: 0, s: 1 }, kg = knobGeom(r);
-        const inKnob = k.ui === 'arc' ? Math.hypot(fx - kg.x, fy - kg.y) < kg.R * 1.45 : fy > 0.2;
+        const inKnob = k.ui === 'arc' ? Math.hypot(fx - kg.x, fy - kg.y) < kg.R * 1.45 : fy > 0.2 && fy < 0.86;
         if (inKnob) return { ...base, kind: 'knob', i, k };
       }
     }

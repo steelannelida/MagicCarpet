@@ -39,6 +39,7 @@
 ## Direct manipulation
 
 - Knob: drag vertically (full range in 200 px; Shift = 1/10), Alt+scroll steps, double-click types a value (numbers, `inf`, note names like `Eb3`).
+- Staff knob: drag the staff vertically for pitch (6 px per semitone); a click toggles on/off. The title and readout strips move the cube like its body.
 - Input triangle: click mutes/unmutes, drag sets gain (−2..2), double-click resets.
 - LED: click toggles on/off; O toggles the selection.
 - Edits never reset sound; every edit is an undoable step (see [storage.md](storage.md)).
@@ -54,7 +55,7 @@ For one selected cube: on/off, size, params, knob values, and gain/enabled of co
 ## Notation
 
 - A `staff` knob shows its pitch as a quarter note on a five-line staff running edge to edge, with its own clef. Pitch is rounded to the nearest semitone and spelled with flats; the readout below adds cents.
-- Clefs: bass 15mb, bass 8vb, bass, treble, treble 8va, treble 15ma. A note keeps its clef while it lies from five staff positions below to thirteen above the bottom line; outside that it takes the clef whose staff centre is nearest. Octave clefs print an "8" or "15".
+- Clefs: bass 15mb, bass 8vb, bass, treble, treble 8va, treble 15ma. A note keeps its clef while it lies from five staff positions below to thirteen above the bottom line; outside that it takes the clef whose staff centre is nearest (ties go to the higher clef). Octave clefs print an "8" or "15".
 - Off: hollow, dim note. Playing: lit, with a playhead line.
 
 ## Open

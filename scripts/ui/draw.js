@@ -100,7 +100,7 @@ function clefFor(id, dsi) {
   let k = clefState.get(id);
   if (k && inWindow(k, dsi)) return k;
   let best = 'treble', bd = Infinity;
-  for (const key in CLEFS) if (inWindow(key, dsi)) { const d = Math.abs(dsi - (CLEFS[key].bottom + 4)); if (d < bd) { bd = d; best = key; } }
+  for (const key in CLEFS) if (inWindow(key, dsi)) { const d = Math.abs(dsi - (CLEFS[key].bottom + 4)); if (d <= bd) { bd = d; best = key; } }   // ties go to the higher clef
   clefState.set(id, best);
   return best;
 }

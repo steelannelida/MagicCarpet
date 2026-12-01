@@ -115,6 +115,7 @@ async function boot() {
   }
   const frame = () => { app.view.render(); requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
+  app.ready = true;
 }
 boot();
 
