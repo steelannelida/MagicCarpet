@@ -67,3 +67,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `with`, default 1 (number, soft).
 - Truth = value > 0. `E0 = 1` if `W0 > 0` and `N0 + with > 0`, else 0; type `control`.
+
+## Or · `math/or` · 1×1
+
+- Knob `with`, default 0 (number, soft).
+- Truth = value > 0. `E0 = 1` if `W0 > 0` or `N0 + with > 0`, else 0; type `control`.

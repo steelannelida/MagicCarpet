@@ -97,3 +97,9 @@ test('math/and: truth table', () => {
   t(1, 1, 1); t(1, 0, 0); t(0, 1, 0); t(0, 0, 0); t(-1, 1, 0); t(0.2, 0.2, 1);
   approx(bin('math/and', 1, 0, 1), 1, 1e-9, 'N + knob');
 });
+
+test('math/or: truth table', () => {
+  const t = (w, k, r) => approx(bin('math/or', w, k), r, 1e-9, w + ' or ' + k);
+  t(1, 1, 1); t(1, 0, 1); t(0, 1, 1); t(0, 0, 0); t(-1, -1, 0);
+  approx(bin('math/or', 0, 0, 1), 1, 1e-9, 'N + knob');
+});

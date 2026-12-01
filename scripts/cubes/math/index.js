@@ -12,6 +12,7 @@ import min from './min.js';
 import max from './max.js';
 import compare from './compare.js';
 import and from './and.js';
+import or from './or.js';
 
 export default [
   plus,
@@ -27,4 +28,5 @@ export default [
   max,
   compare,
   and,
+  or,
 ];
