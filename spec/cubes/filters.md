@@ -22,3 +22,9 @@ Topology-preserving (trapezoidal) designs. Cutoff knobs are log 10..20000 Hz, de
 
 - Knob `scale`, log 1e-5..10, default 0.001. `W0` any, `E0` control.
 - `E0 = (W0 − previous W0) · sr · scale`. The first sample after loading has previous = its own value (no spike).
+
+## Integrator · `filters/integrator` · 1×1
+
+- Knob `gain`, log 0.001..1000, default 1. `W0` any, `N0` control (reset), `E0` control.
+- Each sample `E0 += W0 · gain / sr`; the state is clamped to ±1e6.
+- A trigger on `N0` resets the state to 0 (that sample then accumulates normally). Off: state resets, `E0 = W0`.

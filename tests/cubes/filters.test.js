@@ -90,3 +90,13 @@ test('filters/differentiator: slope of a ramp, scaled', () => {
   approx(runCube('filters/differentiator', { inputs: { W0: i => i * 0.001 }, n: 256 }).E[0][200], 0.001 * SR * 0.001, 1e-6, 'default scale');
   approx(runCube('filters/differentiator', { inputs: { W0: constant(3) }, n: 256 }).E[0][200], 0, 0, 'constant');
 });
+
+test('filters/integrator: accumulates W·gain/sr, trigger resets, clamps', () => {
+  const r = runCube('filters/integrator', { knobs: [2], inputs: { W0: constant(1), N0: i => (i === 1000 ? 1 : 0) }, n: 2048 });
+  approx(r.E[0][99], 100 * 2 / SR, 1e-12, 'ramp');
+  approx(r.E[0][1000], 1 * 2 / SR, 1e-12, 'reset by trigger');
+  approx(r.E[0][1001], 2 * 2 / SR, 1e-12, 'continues');
+  const big = runCube('filters/integrator', { knobs: [1000], inputs: { W0: constant(1e9) }, n: 256 });
+  approx(big.E[0][255], 1e6, 0, 'clamped');
+  finiteAll(runCube('filters/integrator', { inputs: { W0: constant(-1e300) }, n: 256 }).E[0]);
+});
