@@ -1,6 +1,6 @@
 // The grid view: world<->screen transforms, rendering with level of detail, hit testing.
 import { defOf, portsOf, knobsOf, inputOf } from '../model/cube.js';
-import { hsl, catHue, typeColor, text, fitText, drawSymbol, symbolOf, drawArcKnob, drawNumberKnob, drawStaff, knobGeom } from './draw.js';
+import { hsl, catHue, typeColor, text, fitText, drawSymbol, symbolOf, nameOf, drawArcKnob, drawNumberKnob, drawStaff, knobGeom } from './draw.js';
 
 export const LOD = { tiny: 14, symbol: 24, full: 48 };
 
@@ -132,7 +132,7 @@ export class View {
     if (def.draw) def.draw(g, c, ui);
     // title strip: symbol + name, LED
     drawSymbol(g, symbolOf(def, c), x + s * 0.12, y + s * 0.11, s * 0.15, symColor);
-    fitText(g, def.name.toUpperCase(), x + s * 0.22, y + s * 0.11, s * 0.095, (w - s * 0.36), hsl(hue, 35, c.on ? 72 : 40), 'left');
+    fitText(g, nameOf(def, c).toUpperCase(), x + s * 0.22, y + s * 0.11, s * 0.095, (w - s * 0.36), hsl(hue, 35, c.on ? 72 : 40), 'left');
     const lx = x + w - s * 0.1, ly = y + s * 0.1;
     g.beginPath(); g.arc(lx, ly, s * 0.04, 0, 7);
     g.fillStyle = c.on ? hsl(hue, 90, 60) : hsl(hue, 10, 25); g.fill();

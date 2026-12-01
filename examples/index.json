@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "name": "Three voices",
+  "file": "three-voices.json"
+ },
+ {
+  "name": "Keyboard synth",
+  "file": "keyboard-synth.json"
+ }
+]

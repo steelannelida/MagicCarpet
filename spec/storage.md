@@ -13,6 +13,12 @@ JSON: `{format:'cubegrid', version:1, name, view:{s, ox, oy}, cubes:[{id, type, 
 - Named projects are saved in local storage (File → Save, Open…).
 - Files: File → Export writes `<name>.cubegrid.json`; Import reads one.
 - Examples live in `examples/` and are listed in `examples/index.json`. With no autosave, the first example opens.
+- `examples/make.html` builds them from the cube definitions; `python3 examples/make.py` rewrites the JSON files.
+
+## Examples
+
+- **Three voices**: clock → ÷4 (bars) → 8-step sequencer; bass (saw → lowpass), mid (triangle) and lead (square → 1-pole lowpass) rows of note steps into a stereo mixer and audio out.
+- **Keyboard synth**: keyboard → saw → lowpass → multiply (VCA) → audio out; the keyboard's gate drives two phase timers and five linear stages (attack, decay, sustain, release) that form the envelope.
 
 ## History
 

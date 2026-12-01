@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><title>make examples</title>
+<pre id="out">building…</pre>
+<script type="module">
+// Developer tool: builds the example projects from the real cube definitions and prints them as JSON.
+// Regenerate with: python3 examples/make.py   (needs the static server)
+import { Project } from '../scripts/model/project.js';
+import { newCube, knobsOf } from '../scripts/model/cube.js';
+
+function builder(name) {
+  const p = new Project(name);
+  let n = 0;
+  const add = (type, x, y, o = {}) => {
+    const c = newCube(type, { id: 'c' + (++n), x, y, w: o.w, h: o.h, params: o.params, on: o.on });
+    for (const [key, v] of Object.entries(o.knobs || {})) {           // knob name, or name@column/row
+      const [kname, at] = key.split('@'), ks = knobsOf(c);
+      const i = ks.findIndex(k => k.name === kname && (at === undefined || k.cell[0] === +at || (c.w === 1 && k.cell[1] === +at)));
+      if (i < 0) throw new Error(`${type}: no knob ${key}`);
+      c.knobs[i] = v;
+    }
+    if (o.inputs) c.inputs = o.inputs;
+    p.cubes.set(c.id, c);
+    return c;
+  };
+  return { p, add };
+}
+
+// ---- Three voices: clock -> bars -> 8-step sequencer driving bass, mid and lead rows into a stereo mixer
+function threeVoices() {
+  const { p, add } = builder('Three voices');
+  add('time/clock', 0, 0, { knobs: { tempo: 120 } });
+  add('time/divide', 1, 0, { knobs: { K: 4 } });
+  add('sequencing/sequencer', 2, 0, { w: 8 });
+  const rows = [
+    [36, 36, 36, 39, 36, 36, 43, 34], [1, 0, 0, 1, 0, 1, 0, 1],
+    [60, 63, 67, 70, 67, 63, 67, 60], [0, 1, 1, 0, 1, 1, 0, 1],
+    [72, 72, 75, 79, 72, 70, 79, 82], [1, 0, 0, 1, 0, 0, 1, 0],
+  ];
+  for (let v = 0; v < 3; v++) for (let s = 0; s < 8; s++) add('sequencing/note', 2 + s, 1 + v, { knobs: { pitch: rows[2 * v][s] }, on: !!rows[2 * v + 1][s] });
+  add('oscillators/saw', 10, 1); add('filters/svf', 11, 1, { knobs: { cutoff: 500, Q: 3 } });
+  add('oscillators/triangle', 10, 2); add('routing/through', 11, 2, { params: { we: true, ws: false, ne: false, ns: false } }); add('routing/through', 12, 2, { params: { we: true, ws: false, ne: false, ns: false } });
+  add('oscillators/square', 10, 3); add('filters/onepole', 11, 3, { knobs: { cutoff: 2500 } }); add('routing/through', 12, 3, { params: { we: true, ws: false, ne: false, ns: false } });
+  const mix = add('routing/stereo', 13, 1, { h: 3 });
+  const ks = knobsOf(mix), set = (name, row, v) => { mix.knobs[ks.findIndex(k => k.name === name && k.cell[1] === row)] = v; };
+  set('volume', 0, -6); set('volume', 1, -12); set('volume', 2, -18);
+  set('pan', 0, 0); set('pan', 1, -0.4); set('pan', 2, 0.4);
+  add('io/out', 15, 1, { h: 2, knobs: {} }).knobs = [-6, -6];
+  return p;
+}
+
+// ---- Keyboard synth: keyboard -> saw -> lowpass -> VCA; gate -> phase timers -> linear stages = ADSR
+function keyboardSynth() {
+  const { p, add } = builder('Keyboard synth');
+  add('io/keyboard', 0, 0);
+  add('oscillators/saw', 1, 0);
+  add('filters/svf', 2, 0, { knobs: { cutoff: 1400, Q: 0.8 } });
+  const wire = (x, y, r) => add('routing/through', x, y, { params: { we: false, ws: false, ne: false, ns: false, ...r } });
+  wire(4, 0, { we: true }); wire(5, 0, { we: true }); wire(6, 0, { we: true }); wire(7, 0, { ws: true }); wire(7, 1, { ns: true });
+  wire(0, 1, { ne: true });                                            // gate turns from S of the keyboard into W
+  add('time/ramp2rt', 1, 1);
+  add('envelopes/timer', 2, 1, { w: 3, knobs: { 'length@0': 0.01, 'length@1': 0.35 } });
+  add('envelopes/timer', 5, 1, { w: 2, knobs: { 'length@0': 0.6 } });
+  [1, 0.35, 0.35, 0, 0].forEach((t, i) => add('envelopes/linear', 2 + i, 2, { knobs: { target: t } }));
+  add('math/multiply', 7, 2, { knobs: { by: 0 }, inputs: { N0: { gain: 1, enabled: true } } });
+  add('routing/broadcast', 8, 2, { h: 2 });
+  add('io/out', 9, 2, { h: 2 }).knobs = [-6, -6];
+  return p;
+}
+
+const out = {};
+try {
+  for (const [file, make] of [['three-voices.json', threeVoices], ['keyboard-synth.json', keyboardSynth]]) out[file] = make().toJSON();
+  document.getElementById('out').textContent = JSON.stringify(out) + '\nRESULT: PASS';
+} catch (e) { document.getElementById('out').textContent = 'ERROR ' + e.stack + '\nRESULT: FAIL'; }
+</script>

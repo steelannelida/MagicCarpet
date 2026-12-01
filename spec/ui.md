@@ -16,7 +16,7 @@
 ## Cubes
 
 - Colour = category. On: full colour; off: dark with a dashed border; sleeping (all outputs constant since the last report): dimmed.
-- The title strip shows symbol and name; the LED in the top-right corner shows and toggles on/off.
+- The title strip shows symbol and name (the variant's name when the cube's params match a library variant); the LED in the top-right corner shows and toggles on/off.
 - Knobs draw as an arc with the value below (`arc`), a large number (`number`), or a note on a staff (`staff`, see Notation).
 
 ## Edges
@@ -55,7 +55,7 @@ For one selected cube: on/off, size, params, knob values, and gain/enabled of co
 ## Notation
 
 - A `staff` knob shows its pitch as a quarter note on a five-line staff running edge to edge, with its own clef. Pitch is rounded to the nearest semitone and spelled with flats; the readout below adds cents.
-- Clefs: bass 15mb, bass 8vb, bass, treble, treble 8va, treble 15ma. A note keeps its clef while it lies from five staff positions below to thirteen above the bottom line; outside that it takes the clef whose staff centre is nearest (ties go to the higher clef). Octave clefs print an "8" or "15".
+- Clefs: bass 15mb, bass 8vb, bass, treble, treble 8va, treble 15ma. A note keeps its clef while it lies from five staff positions below to thirteen above the bottom line; outside that it takes the clef whose staff centre is nearest (ties go to the higher clef). A note shown for the first time takes the treble or bass clef when it fits one of them. Octave clefs print an "8" or "15".
 - Off: hollow, dim note. Playing: lit, with a playhead line.
 
 ## Open

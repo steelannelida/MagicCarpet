@@ -36,6 +36,42 @@ try {
     if (a < 0.4 || other > 0.1) fail('step ' + s + ' pitch');
   }
 } catch (e) { fail('ERROR ' + (e.stack || e.message)); }
+
+// The examples render through the worklet as well.
+const rms = (x, a, b) => { a = Math.round(a); b = Math.min(x.length, Math.round(b)); let t = 0; for (let i = a; i < b; i++) t += x[i] * x[i]; return Math.sqrt(t / (b - a)); };
+async function renderExample(file, secs, script) {
+  const json = await (await fetch('../examples/' + file)).json();
+  const p = Project.fromJSON(json), sr = 48000;
+  const ctx = new OfflineAudioContext(2, sr * secs, sr);
+  await ctx.audioWorklet.addModule('../scripts/engine/worklet.js');
+  const node = new AudioWorkletNode(ctx, 'cubegrid', { numberOfInputs: 1, outputChannelCount: [2], processorOptions: { topo: topology(p) } });
+  node.connect(ctx.destination);
+  if (script) await script(ctx, node, p);
+  const buf = await ctx.startRendering();
+  return [buf.getChannelData(0), buf.getChannelData(1)];
+}
+try {
+  const [L, R] = await renderExample('three-voices.json', 2.2);
+  const l = rms(L, 0, L.length), r = rms(R, 0, R.length);
+  out.push(`three voices: rms L ${l.toFixed(3)} R ${r.toFixed(3)}`);
+  if (l < 0.02 || r < 0.02 || Math.abs(l - r) > 0.5 * Math.max(l, r)) fail('three voices should play on both channels');
+  if (Math.max(...L.map(Math.abs)) >= 1) fail('three voices clips');
+} catch (e) { fail('ERROR three voices ' + (e.stack || e.message)); }
+try {
+  const sr = 48000;
+  const [L] = await renderExample('keyboard-synth.json', 2.5, async (ctx, node, p) => {
+    const kb = [...p.cubes.values()].find(c => c.type === 'io/keyboard').id;
+    const send = data => node.port.postMessage({ t: 'cmd', cmd: { op: 'event', id: kb, data } });
+    ctx.suspend(0.2).then(() => { send({ type: 'on', note: 57, vel: 0.9 }); ctx.resume(); });
+    ctx.suspend(1.2).then(() => { send({ type: 'off', note: 57 }); ctx.resume(); });
+  });
+  const pre = rms(L, 0, 0.15 * sr), attack = rms(L, 0.3 * sr, 0.35 * sr), sustain = rms(L, 0.9 * sr, 1.1 * sr), tail = rms(L, 2.2 * sr, 2.5 * sr);
+  out.push(`keyboard synth: rms before ${pre.toFixed(4)}, early ${attack.toFixed(3)}, sustain ${sustain.toFixed(3)}, after release ${tail.toFixed(4)}`);
+  if (pre > 1e-4) fail('silent before the key');
+  if (sustain < 0.01) fail('sounds while held');
+  if (attack <= sustain) fail('decays from the attack peak to sustain');
+  if (tail > 1e-3) fail('silent after the release');
+} catch (e) { fail('ERROR keyboard synth ' + (e.stack || e.message)); }
 out.push(out.some(l => l.startsWith('FAIL')) ? 'RESULT: FAIL' : 'RESULT: PASS');
 document.getElementById('out').textContent = out.join('\n');
 </script>

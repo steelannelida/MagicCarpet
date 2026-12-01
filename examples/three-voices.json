@@ -1,0 +1,625 @@
+{
+ "format": "cubegrid",
+ "version": 1,
+ "name": "Three voices",
+ "view": null,
+ "cubes": [
+  {
+   "id": "c1",
+   "type": "time/clock",
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    120
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c2",
+   "type": "time/divide",
+   "x": 1,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    4
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c3",
+   "type": "sequencing/sequencer",
+   "x": 2,
+   "y": 0,
+   "w": 8,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c4",
+   "type": "sequencing/note",
+   "x": 2,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    36
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c5",
+   "type": "sequencing/note",
+   "x": 3,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    36
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c6",
+   "type": "sequencing/note",
+   "x": 4,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    36
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c7",
+   "type": "sequencing/note",
+   "x": 5,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    39
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c8",
+   "type": "sequencing/note",
+   "x": 6,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    36
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c9",
+   "type": "sequencing/note",
+   "x": 7,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    36
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c10",
+   "type": "sequencing/note",
+   "x": 8,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    43
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c11",
+   "type": "sequencing/note",
+   "x": 9,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    34
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c12",
+   "type": "sequencing/note",
+   "x": 2,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    60
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c13",
+   "type": "sequencing/note",
+   "x": 3,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    63
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c14",
+   "type": "sequencing/note",
+   "x": 4,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    67
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c15",
+   "type": "sequencing/note",
+   "x": 5,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    70
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c16",
+   "type": "sequencing/note",
+   "x": 6,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    67
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c17",
+   "type": "sequencing/note",
+   "x": 7,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    63
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c18",
+   "type": "sequencing/note",
+   "x": 8,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    67
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c19",
+   "type": "sequencing/note",
+   "x": 9,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    60
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c20",
+   "type": "sequencing/note",
+   "x": 2,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    72
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c21",
+   "type": "sequencing/note",
+   "x": 3,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    72
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c22",
+   "type": "sequencing/note",
+   "x": 4,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    75
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c23",
+   "type": "sequencing/note",
+   "x": 5,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    79
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c24",
+   "type": "sequencing/note",
+   "x": 6,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    72
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c25",
+   "type": "sequencing/note",
+   "x": 7,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    70
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c26",
+   "type": "sequencing/note",
+   "x": 8,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    79
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c27",
+   "type": "sequencing/note",
+   "x": 9,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": false,
+   "knobs": [
+    82
+   ],
+   "params": {
+    "repeats": 1,
+    "gate": 1
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c28",
+   "type": "oscillators/saw",
+   "x": 10,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c29",
+   "type": "filters/svf",
+   "x": 11,
+   "y": 1,
+   "w": 2,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    500,
+    3
+   ],
+   "params": {
+    "mode": "lowpass",
+    "gain": 6,
+    "poles": 2
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c30",
+   "type": "oscillators/triangle",
+   "x": 10,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0.5
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c31",
+   "type": "routing/through",
+   "x": 11,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": true,
+    "ws": false,
+    "ne": false,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c32",
+   "type": "routing/through",
+   "x": 12,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": true,
+    "ws": false,
+    "ne": false,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c33",
+   "type": "oscillators/square",
+   "x": 10,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0.5
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c34",
+   "type": "filters/onepole",
+   "x": 11,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    2500
+   ],
+   "params": {
+    "mode": "lowpass"
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c35",
+   "type": "routing/through",
+   "x": 12,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": true,
+    "ws": false,
+    "ne": false,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c36",
+   "type": "routing/stereo",
+   "x": 13,
+   "y": 1,
+   "w": 2,
+   "h": 3,
+   "on": true,
+   "knobs": [
+    -6,
+    -12,
+    -18,
+    0,
+    -0.4,
+    0.4
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c37",
+   "type": "io/out",
+   "x": 15,
+   "y": 1,
+   "w": 1,
+   "h": 2,
+   "on": true,
+   "knobs": [
+    -6,
+    -6
+   ],
+   "params": {},
+   "inputs": {}
+  }
+ ]
+}

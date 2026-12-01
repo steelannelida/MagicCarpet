@@ -1,0 +1,312 @@
+{
+ "format": "cubegrid",
+ "version": 1,
+ "name": "Keyboard synth",
+ "view": null,
+ "cubes": [
+  {
+   "id": "c1",
+   "type": "io/keyboard",
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c2",
+   "type": "oscillators/saw",
+   "x": 1,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c3",
+   "type": "filters/svf",
+   "x": 2,
+   "y": 0,
+   "w": 2,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    1400,
+    0.8
+   ],
+   "params": {
+    "mode": "lowpass",
+    "gain": 6,
+    "poles": 2
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c4",
+   "type": "routing/through",
+   "x": 4,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": true,
+    "ws": false,
+    "ne": false,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c5",
+   "type": "routing/through",
+   "x": 5,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": true,
+    "ws": false,
+    "ne": false,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c6",
+   "type": "routing/through",
+   "x": 6,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": true,
+    "ws": false,
+    "ne": false,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c7",
+   "type": "routing/through",
+   "x": 7,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": false,
+    "ws": true,
+    "ne": false,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c8",
+   "type": "routing/through",
+   "x": 7,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": false,
+    "ws": false,
+    "ne": false,
+    "ns": true
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c9",
+   "type": "routing/through",
+   "x": 0,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {
+    "we": false,
+    "ws": false,
+    "ne": true,
+    "ns": false
+   },
+   "inputs": {}
+  },
+  {
+   "id": "c10",
+   "type": "time/ramp2rt",
+   "x": 1,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c11",
+   "type": "envelopes/timer",
+   "x": 2,
+   "y": 1,
+   "w": 3,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0.01,
+    0.35
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c12",
+   "type": "envelopes/timer",
+   "x": 5,
+   "y": 1,
+   "w": 2,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0.6
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c13",
+   "type": "envelopes/linear",
+   "x": 2,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    1
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c14",
+   "type": "envelopes/linear",
+   "x": 3,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0.35
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c15",
+   "type": "envelopes/linear",
+   "x": 4,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0.35
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c16",
+   "type": "envelopes/linear",
+   "x": 5,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c17",
+   "type": "envelopes/linear",
+   "x": 6,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0
+   ],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c18",
+   "type": "math/multiply",
+   "x": 7,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "on": true,
+   "knobs": [
+    0
+   ],
+   "params": {},
+   "inputs": {
+    "N0": {
+     "gain": 1,
+     "enabled": true
+    }
+   }
+  },
+  {
+   "id": "c19",
+   "type": "routing/broadcast",
+   "x": 8,
+   "y": 2,
+   "w": 1,
+   "h": 2,
+   "on": true,
+   "knobs": [],
+   "params": {},
+   "inputs": {}
+  },
+  {
+   "id": "c20",
+   "type": "io/out",
+   "x": 9,
+   "y": 2,
+   "w": 1,
+   "h": 2,
+   "on": true,
+   "knobs": [
+    -6,
+    -6
+   ],
+   "params": {},
+   "inputs": {}
+  }
+ ]
+}

@@ -34,6 +34,14 @@ export function symbolImage(svgStr, color) {
   }
   return img;
 }
+// Display name: the matching variant's name when the cube's params equal a variant's preset.
+export function nameOf(def, c) {
+  if (c && def.variants) for (const v of def.variants) {
+    const ps = v.params || {};
+    if (Object.keys(ps).length && Object.entries(ps).every(([k, val]) => c.params[k] === val)) return v.name;
+  }
+  return def.name;
+}
 export const symbolOf = (def, c) => (typeof def.symbol === 'function' ? def.symbol(c || { params: {} }) : def.symbol);
 export function drawSymbol(g, svgStr, x, y, size, color) {
   const img = symbolImage(svgStr, color);
@@ -99,6 +107,12 @@ const clefState = new Map();         // cube id -> clef key (display only, with 
 function clefFor(id, dsi) {
   let k = clefState.get(id);
   if (k && inWindow(k, dsi)) return k;
+  // first pick: a plain clef when the note fits one (treble preferred); octave clefs only beyond both
+  if (!k && (inWindow('treble', dsi) || inWindow('bass', dsi))) {
+    k = inWindow('treble', dsi) && Math.abs(dsi - 34) <= Math.abs(dsi - 22) || !inWindow('bass', dsi) ? 'treble' : 'bass';
+    clefState.set(id, k);
+    return k;
+  }
   let best = 'treble', bd = Infinity;
   for (const key in CLEFS) if (inWindow(key, dsi)) { const d = Math.abs(dsi - (CLEFS[key].bottom + 4)); if (d <= bd) { bd = d; best = key; } }   // ties go to the higher clef
   clefState.set(id, best);
