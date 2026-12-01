@@ -24,3 +24,9 @@ test('math/minus: E = W − (N + knob)', () => {
   approx(bin('math/minus', 5, 2), 3, 1e-9);
   approx(bin('math/minus', 5, 2, 1), 2, 1e-9, 'N + knob');
 });
+
+test('math/multiply: E = W × (N + knob)', () => {
+  approx(bin('math/multiply', 5, 1), 5, 1e-9, 'neutral');
+  approx(bin('math/multiply', 5, 0.5), 2.5, 1e-9);
+  approx(bin('math/multiply', 5, 1, 2), 15, 1e-9, 'N + knob');
+});

@@ -16,3 +16,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `sub`, default 0 (number, soft).
 - `E0 = W0 − (N0 + sub)`; type of W0. N0 starts disabled.
+
+## Multiply · `math/multiply` · 1×1
+
+- Knob `by`, default 1 (number, soft).
+- `E0 = W0 × (N0 + by)`; type of W0. N0 starts disabled.
