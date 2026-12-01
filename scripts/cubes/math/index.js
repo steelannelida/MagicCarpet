@@ -4,6 +4,7 @@ import constant from './constant.js';
 import minus from './minus.js';
 import multiply from './multiply.js';
 import divide from './divide.js';
+import mod from './mod.js';
 
 export default [
   plus,
@@ -11,4 +12,5 @@ export default [
   minus,
   multiply,
   divide,
+  mod,
 ];

@@ -37,3 +37,10 @@ test('math/divide: E = W / (N + knob), /0 = 0', () => {
   approx(bin('math/divide', 6, 0), 0, 1e-9, 'divide by zero');
   approx(bin('math/divide', 6, -2, 2), 0, 1e-9, 'N + knob = 0');
 });
+
+test('math/mod: floored remainder', () => {
+  approx(bin('math/mod', 2.75, 1), 0.75, 1e-9, 'fractional part');
+  approx(bin('math/mod', -0.25, 1), 0.75, 1e-9, 'floored');
+  approx(bin('math/mod', 7, 3), 1, 1e-9);
+  approx(bin('math/mod', 7, 0), 0, 1e-9, 'm = 0');
+});
