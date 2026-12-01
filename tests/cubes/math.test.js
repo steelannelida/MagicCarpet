@@ -44,3 +44,11 @@ test('math/mod: floored remainder', () => {
   approx(bin('math/mod', 7, 3), 1, 1e-9);
   approx(bin('math/mod', 7, 0), 0, 1e-9, 'm = 0');
 });
+
+test('math/power: E = W ^ (N + knob)', () => {
+  approx(bin('math/power', 3, 1), 3, 1e-9, 'neutral');
+  approx(bin('math/power', 3, 2), 9, 1e-9);
+  approx(bin('math/power', 4, 0.5), 2, 1e-9);
+  approx(bin('math/power', -4, 0.5), 0, 1e-9, 'invalid');
+  approx(bin('math/power', 0, -1), 0, 1e-9, 'infinite');
+});

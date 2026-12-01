@@ -31,3 +31,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `by`, default 1 (number, soft).
 - `m = N0 + by`; `E0 = W0 − m·floor(W0/m)` (floored: the sign follows m). With m = 1 it is the fractional part, in [0,1). m = 0 gives 0. Type of W0.
+
+## Power · `math/power` · 1×1
+
+- Knob `exponent`, default 1 (number, soft).
+- `E0 = W0 ^ (N0 + exponent)`; type of W0. Invalid results (negative base with a fractional exponent, 0 to a negative power) give 0.

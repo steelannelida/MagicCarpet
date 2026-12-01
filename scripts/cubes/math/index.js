@@ -5,6 +5,7 @@ import minus from './minus.js';
 import multiply from './multiply.js';
 import divide from './divide.js';
 import mod from './mod.js';
+import power from './power.js';
 
 export default [
   plus,
@@ -13,4 +14,5 @@ export default [
   multiply,
   divide,
   mod,
+  power,
 ];
