@@ -83,3 +83,9 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 - Size 1×2: inputs W0, W1; no knob. Param `op`: `+ − × ÷ mod pow min max > < = and or xor` (default `+`); one library variant per op. Symbol shows the op.
 - `E0 = W0 op W1` with the same rules as the single-operand cubes (÷0 and mod 0 give 0, invalid results 0; comparisons and logic give 1/0 as `control`, others take the type of W0).
 - `E1` is declared and always 0.
+
+## Reduce · `math/reduce` · 1×K
+
+- Size 1×4, stretchable to 1×2..16 (rows). Param `op`: `sum`, `product`, `min`, `max`, `and`, `or` (default `sum`); one library variant per op.
+- `E0` = op over the connected (and enabled) inputs `W_i`; unconnected rows are ignored, none connected gives 0. `and`/`or` use truth = value > 0 and give 1/0 as `control`; the others take the type of W0.
+- `E_i` for i ≥ 1 are declared and always 0.

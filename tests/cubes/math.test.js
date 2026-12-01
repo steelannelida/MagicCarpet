@@ -117,3 +117,16 @@ test('math/binary: every op, E1 silent', () => {
   for (const [op, a, b, e] of cases) approx(r(op, a, b), e, 1e-9, a + ' ' + op + ' ' + b);
   approx(r(undefined, 1, 2), 3, 1e-9, 'default +');
 });
+
+test('math/reduce: connected inputs only', () => {
+  const r = (op, vals, h = 4) => { const inputs = {}; vals.forEach((v, i) => { if (v !== null) inputs['W' + i] = constant(v); }); const x = runCube('math/reduce', { h, params: { op }, inputs }); for (let i = 1; i < h; i++) assert(x.E[i][600] === 0, 'E' + i + ' silent'); return at(x); };
+  approx(r('sum', [1, 2, null, 4]), 7, 1e-9, 'sum skips unconnected');
+  approx(r('product', [2, 3, null, 4]), 24, 1e-9);
+  approx(r('min', [3, null, -2, 5]), -2, 1e-9, 'min ignores unconnected zeros');
+  approx(r('max', [-3, null, -2, -5]), -2, 1e-9, 'max ignores unconnected zeros');
+  approx(r('and', [1, 2, null, 0.5]), 1, 1e-9); approx(r('and', [1, 0, 1, 1]), 0, 1e-9);
+  approx(r('or', [0, null, 0, 0]), 0, 1e-9); approx(r('or', [0, null, 3, 0]), 1, 1e-9);
+  approx(r('sum', [null, null, null, null]), 0, 1e-9, 'none connected');
+  approx(r('sum', [1, 2, 3, 4, 5, 6], 6), 21, 1e-9, 'resized');
+  approx(r(undefined, [1, 2]), 3, 1e-9, 'default sum');
+});
