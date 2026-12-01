@@ -17,6 +17,7 @@
 
 - Colour = category. On: full colour; off: dark with a dashed border; sleeping (all outputs constant since the last report): dimmed.
 - The title strip shows symbol and name (the variant's name when the cube's params match a library variant); the LED in the top-right corner shows and toggles on/off.
+- A declared output (not a pass-through) shows a small tab in the colour of its signal type, pointing out of the edge at the port.
 - Knobs draw as an arc with the value below (`arc`), a large number (`number`), or a note on a staff (`staff`, see Notation).
 
 ## Edges

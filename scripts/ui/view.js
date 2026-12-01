@@ -109,6 +109,7 @@ export class View {
     g.lineWidth = 1; g.strokeStyle = hsl(hue, c.on ? 60 : 15, c.on ? (asleep ? 30 : 44) : 26);
     if (!c.on) g.setLineDash([4, 3]);
     g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); g.setLineDash([]);
+    if (s >= LOD.symbol) this.drawOutputMarks(c, c.on ? 1 : 0.45);
     const symColor = hsl(hue, c.on ? 70 : 15, c.on ? (asleep ? 45 : 70) : 40);
     const knobs = knobsOf(c);
     if (s < LOD.full) {
@@ -140,6 +141,19 @@ export class View {
       g.fillStyle = hsl(0, 0, 85, 0.8);
       g.beginPath(); g.moveTo(x + w - 2, y + h - s * 0.14); g.lineTo(x + w - 2, y + h - 2); g.lineTo(x + w - s * 0.14, y + h - 2); g.fill();
     }
+  }
+
+  // Declared outputs (not pass-throughs): a small type-coloured tab pointing out of the edge.
+  drawOutputMarks(c, a) {
+    const g = this.g, s = this.s, ports = portsOf(c), hw = s * 0.07, d = s * 0.06;
+    const mark = (port, side, i) => {
+      g.fillStyle = typeColor(this.app.types.get(c.id + ':' + port), 58, a); g.beginPath();
+      if (side === 'E') { const ex = this.sx(c.x + c.w), my = this.sy(c.y + i) + s / 2; g.moveTo(ex - d, my - hw); g.lineTo(ex, my); g.lineTo(ex - d, my + hw); }
+      else { const ey = this.sy(c.y + c.h), mx = this.sx(c.x + i) + s / 2; g.moveTo(mx - hw, ey - d); g.lineTo(mx, ey); g.lineTo(mx + hw, ey - d); }
+      g.closePath(); g.fill();
+    };
+    ports.E.forEach((p, i) => p && mark('E' + i, 'E', i));
+    ports.S.forEach((p, j) => p && mark('S' + j, 'S', j));
   }
 
   // Helpers handed to a cube's draw() hook.
