@@ -130,3 +130,14 @@ test('math/reduce: connected inputs only', () => {
   approx(r('sum', [1, 2, 3, 4, 5, 6], 6), 21, 1e-9, 'resized');
   approx(r(undefined, [1, 2]), 3, 1e-9, 'default sum');
 });
+
+test('math/function: every function, invalid = 0', () => {
+  const f = (fn, x) => at(runCube('math/function', { params: { fn }, inputs: { W0: constant(x) } }));
+  const cases = [['sin', Math.PI / 2, 1], ['cos', 0, 1], ['tan', Math.PI / 4, 1], ['asin', 1, Math.PI / 2], ['acos', 1, 0], ['atan', 1, Math.PI / 4],
+    ['sinh', 1, Math.sinh(1)], ['cosh', 1, Math.cosh(1)], ['tanh', 1, Math.tanh(1)], ['asinh', 1, Math.asinh(1)], ['acosh', 2, Math.acosh(2)], ['atanh', 0.5, Math.atanh(0.5)],
+    ['exp', 1, Math.E], ['ln', Math.E, 1], ['log2', 8, 3], ['log10', 1000, 3], ['sqrt', 9, 3], ['abs', -2.5, 2.5], ['sign', -3, -1], ['sign', 0, 0],
+    ['floor', -1.5, -2], ['ceil', -1.5, -1], ['trunc', -1.5, -1], ['frac', 2.75, 0.75], ['frac', -0.25, 0.75], ['neg', 2, -2], ['not', 0, 1], ['not', -1, 1], ['not', 0.5, 0]];
+  for (const [fn, x, e] of cases) approx(f(fn, x), e, 1e-9, fn + '(' + x + ')');
+  for (const [fn, x] of [['sqrt', -1], ['asin', 2], ['acos', 2], ['acosh', 0.5], ['atanh', 1], ['atanh', 2], ['ln', 0], ['ln', -1], ['log2', 0], ['log10', -5]]) approx(f(fn, x), 0, 1e-9, 'invalid ' + fn + '(' + x + ')');
+  approx(f(undefined, Math.PI / 2), 1, 1e-9, 'default sin');
+});

@@ -89,3 +89,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 - Size 1×4, stretchable to 1×2..16 (rows). Param `op`: `sum`, `product`, `min`, `max`, `and`, `or` (default `sum`); one library variant per op.
 - `E0` = op over the connected (and enabled) inputs `W_i`; unconnected rows are ignored, none connected gives 0. `and`/`or` use truth = value > 0 and give 1/0 as `control`; the others take the type of W0.
 - `E_i` for i ≥ 1 are declared and always 0.
+
+## Function · `math/function` · 1×1
+
+- Param `fn`: `sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh exp ln log2 log10 sqrt abs sign floor ceil trunc frac neg not` (default `sin`); one library variant per function. Symbol shows the name.
+- `E0 = fn(W0)`; `frac(x) = x − floor(x)`, `not(x) = 1` if `x ≤ 0` else 0. Invalid results (sqrt of a negative, acos(2), ln(0), …) give 0. Type of W0, except `not` which is `control`.
