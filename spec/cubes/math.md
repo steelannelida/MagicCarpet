@@ -36,3 +36,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `exponent`, default 1 (number, soft).
 - `E0 = W0 ^ (N0 + exponent)`; type of W0. Invalid results (negative base with a fractional exponent, 0 to a negative power) give 0.
+
+## Exponent · `math/exp` · 1×1
+
+- Knob `base`, default e (number, soft).
+- `E0 = (N0 + base) ^ W0`; type of W0. Invalid results give 0.

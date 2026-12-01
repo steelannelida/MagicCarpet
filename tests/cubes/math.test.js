@@ -52,3 +52,10 @@ test('math/power: E = W ^ (N + knob)', () => {
   approx(bin('math/power', -4, 0.5), 0, 1e-9, 'invalid');
   approx(bin('math/power', 0, -1), 0, 1e-9, 'infinite');
 });
+
+test('math/exp: E = base ^ W', () => {
+  approx(bin('math/exp', 1, Math.E), Math.E, 1e-9, 'e^1');
+  approx(bin('math/exp', 3, 2), 8, 1e-9);
+  approx(bin('math/exp', 0.5, 0, 4), 2, 1e-9, 'N + knob = 4');
+  approx(bin('math/exp', 0.5, -4), 0, 1e-9, 'invalid');
+});
