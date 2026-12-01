@@ -30,3 +30,10 @@ test('math/multiply: E = W × (N + knob)', () => {
   approx(bin('math/multiply', 5, 0.5), 2.5, 1e-9);
   approx(bin('math/multiply', 5, 1, 2), 15, 1e-9, 'N + knob');
 });
+
+test('math/divide: E = W / (N + knob), /0 = 0', () => {
+  approx(bin('math/divide', 6, 1), 6, 1e-9, 'neutral');
+  approx(bin('math/divide', 6, 4), 1.5, 1e-9);
+  approx(bin('math/divide', 6, 0), 0, 1e-9, 'divide by zero');
+  approx(bin('math/divide', 6, -2, 2), 0, 1e-9, 'N + knob = 0');
+});

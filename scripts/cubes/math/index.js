@@ -3,10 +3,12 @@ import plus from './plus.js';
 import constant from './constant.js';
 import minus from './minus.js';
 import multiply from './multiply.js';
+import divide from './divide.js';
 
 export default [
   plus,
   constant,
   minus,
   multiply,
+  divide,
 ];

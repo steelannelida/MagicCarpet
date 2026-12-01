@@ -21,3 +21,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `by`, default 1 (number, soft).
 - `E0 = W0 × (N0 + by)`; type of W0. N0 starts disabled.
+
+## Divide · `math/divide` · 1×1
+
+- Knob `by`, default 1 (number, soft).
+- `E0 = W0 ÷ (N0 + by)`; dividing by 0 gives 0. Type of W0. N0 starts disabled.
