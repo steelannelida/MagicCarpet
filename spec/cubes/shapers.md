@@ -1,0 +1,7 @@
+# Shapers
+
+Memoryless waveshapers. Each is 1×1: `W0` any signal, `N0` control (adds dB to the drive). Knob `drive`, −24..+48 dB, default 0 (a real gain, not −∞). `E0 = f(W0 · 10^(drive/20))`, output type same as `W0`. Non-finite results are 0.
+
+## Hardclip · `shapers/hardclip` · 1×1
+
+- `f(x) = clamp(x, −1, 1)`.

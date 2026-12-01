@@ -1,3 +1,14 @@
 // Tests for the 'shapers' cubes.
 import { test, assert, approx, eqArr, finiteAll } from '../harness.js';
 import { runCube, constant, ramp } from '../helpers.js';
+
+const sh = (type, x, o = {}) => runCube(type, { inputs: { W0: constant(x), ...(o.inputs || {}) }, knobs: o.knobs, n: 256 }).E[0][255];
+
+test('shapers/hardclip: clamps to ±1, drive in dB', () => {
+  approx(sh('shapers/hardclip', 0.5), 0.5, 1e-12);
+  approx(sh('shapers/hardclip', 3), 1, 0);
+  approx(sh('shapers/hardclip', -3), -1, 0);
+  approx(sh('shapers/hardclip', 0.1, { knobs: [20] }), 1, 1e-9, '+20 dB = x10');
+  approx(sh('shapers/hardclip', 0.5, { knobs: [-24] }), 0.5 * Math.pow(10, -24 / 20), 1e-9, '-24 dB is a real gain');
+  approx(sh('shapers/hardclip', 0.1, { inputs: { N0: constant(20) } }), 1, 1e-9, 'N adds dB');
+});
