@@ -27,5 +27,13 @@ Categories are not fixed: move cubes between files freely. Each file lists its c
 | Category | File |
 | --- | --- |
 | Sequencing | [sequencing.md](sequencing.md) |
+| Time | [time.md](time.md) |
 | Oscillators | [oscillators.md](oscillators.md) |
+| Shapers | [shapers.md](shapers.md) |
+| Filters | [filters.md](filters.md) |
+| Envelopes | [envelopes.md](envelopes.md) |
+| Utility | [utility.md](utility.md) |
+| Notes | [notes.md](notes.md) |
 | Math | [math.md](math.md) |
+| Routing & mixing | [routing.md](routing.md) |
+| Input & output | [io.md](io.md) |

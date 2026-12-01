@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>check</title>
+<pre id="out">checking…</pre>
+<script type="module">
+// Imports one module in isolation and reports whether it loads: tests/check.html?m=../scripts/cubes/math/minus.js
+const m = new URLSearchParams(location.search).get('m');
+const out = document.getElementById('out');
+import(m).then(mod => {
+  const d = mod.default || {};
+  out.textContent = `OK ${m}\ntype=${d.type} name=${d.name}`;
+}).catch(e => { out.textContent = `ERROR ${m}\n${e && (e.stack || e.message)}`; });
+</script>
