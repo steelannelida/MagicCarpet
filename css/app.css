@@ -12,7 +12,7 @@ button.active { border-color: var(--accent); color: var(--accent); }
 button:disabled { opacity: .35; cursor: default; }
 input[type=text], input[type=number], input[type=search], select { background: #0a0e14; border: 1px solid #263142; border-radius: 4px; padding: 3px 6px; }
 
-#top { position: fixed; inset: 0 0 auto 0; height: var(--top); border-bottom: 1px solid var(--line); background: var(--panel); display: grid;
+#top { position: fixed; inset: 0 0 auto 0; z-index: 20; height: var(--top); border-bottom: 1px solid var(--line); background: var(--panel); display: grid;
   grid-template-columns: 1fr auto; grid-template-rows: 30px 1fr; }
 #menubar { grid-column: 1; display: flex; align-items: stretch; padding-left: 8px; }
 #menubar .menu { position: relative; }
@@ -29,6 +29,11 @@ input[type=text], input[type=number], input[type=search], select { background: #
 #toolbar { grid-column: 1; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
 #toolbar .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
 #toolbar #name { width: 180px; }
+#toolbar button.icon { width: 28px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-color: transparent; }
+#toolbar button.icon:hover { border-color: #3a4a62; }
+#toolbar button.icon.active { border-color: var(--accent); background: #0f2a22; }
+#toolbar button.icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#toolbar #kbd-state { color: var(--accent); }
 #engine { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-left: 1px solid var(--line); }
 #cpu { display: flex; align-items: center; gap: 6px; color: var(--dim); }
 #cpu i { width: 46px; height: 6px; border-radius: 3px; background: #19212d; position: relative; overflow: hidden; display: block; }
@@ -52,8 +57,13 @@ input[type=text], input[type=number], input[type=search], select { background: #
 #library .item.brush { background: #16283a; outline: 1px solid #2f5d80; }
 #library .item img { width: 18px; height: 18px; }
 #library .item small { color: var(--dim); margin-left: auto; }
-#history { flex: 0 1 40%; overflow: auto; border-top: 1px solid var(--line); min-height: 60px; }
-#history h2, #library h2 { font-size: 11px; margin: 0; padding: 8px 10px 4px; color: var(--dim); letter-spacing: .1em; font-weight: 600; text-transform: uppercase; }
+#history { flex: 0 0 auto; overflow: auto; border-top: 1px solid var(--line); max-height: 28px; }
+#history[open] { flex: 0 1 40%; max-height: none; min-height: 60px; }
+#history summary { font-size: 11px; padding: 7px 10px; color: var(--dim); letter-spacing: .1em; font-weight: 600; text-transform: uppercase;
+  cursor: default; list-style: none; display: flex; gap: 8px; position: sticky; top: 0; background: var(--panel); }
+#history summary::before { content: '▸'; }
+#history[open] summary::before { content: '▾'; }
+#history summary small { margin-left: auto; font-weight: normal; letter-spacing: 0; text-transform: none; }
 #history ol { list-style: none; margin: 0; padding: 0 0 8px; }
 #history li { padding: 2px 10px 2px 24px; cursor: default; color: #9fb3cf; }
 #history li:hover { background: #142032; }

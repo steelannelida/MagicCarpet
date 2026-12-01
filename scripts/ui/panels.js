@@ -5,6 +5,7 @@ import { SIGNALS } from '../cubes/lib.js';
 import { defOf, portsOf, knobsOf, paramDefs, inputOf, newCube } from '../model/cube.js';
 import { symbolImage, symbolOf, nameOf, hsl, formatKnob, parseValue, noteName } from './draw.js';
 import { SHORTCUTS } from './keys.js';
+import { icon } from './icons.js';
 import * as storage from './storage.js';
 
 const $ = s => document.querySelector(s);
@@ -111,24 +112,27 @@ function openDialog(app) {
 // ---------------------------------------------------------------- toolbar
 function initToolbar(app) {
   const tb = $('#toolbar');
+  const btn = (ic, title, onclick) => el('button', { class: 'icon', title, 'aria-label': title, onclick }, icon(ic));
+  const sep = () => el('span', { class: 'sep' });
+  const a = () => app.actions;
+  tb.append(btn('new', 'New project', () => app.menu.newProject()), btn('open', 'Open…', () => app.menu.open()), btn('save', 'Save (⌘S)', () => app.menu.save()), sep());
   const tools = [['select', 'Select', 'V'], ['paint', 'Paint', 'B'], ['erase', 'Erase', 'E'], ['tile', 'Tile', 'T'], ['pan', 'Pan', 'H']];
   const buttons = {};
-  for (const [key, label, k] of tools) {
-    buttons[key] = el('button', { title: `${label} (${k})`, onclick: () => app.setTool(key) }, label);
-    tb.append(buttons[key]);
-  }
-  tb.append(el('span', { class: 'sep' }));
-  const undo = el('button', { title: 'Undo (⌘Z)', onclick: () => app.undo() }, '↶'), redo = el('button', { title: 'Redo (⇧⌘Z)', onclick: () => app.redo() }, '↷');
-  tb.append(undo, redo, el('span', { class: 'sep' }));
-  const kbd = el('button', { title: 'Computer keyboard plays notes into Keyboard cubes (M)', onclick: () => app.toggleKeyboard() }, '⌨ keys');
-  tb.append(kbd, el('span', { class: 'sep' }));
+  for (const [key, label, k] of tools) tb.append(buttons[key] = btn(key, `${label} (${k})`, () => app.setTool(key)));
+  tb.append(sep());
+  const cut = btn('cut', 'Cut (⌘X)', () => a().cut()), copy = btn('copy', 'Copy (⌘C)', () => a().copy()), paste = btn('paste', 'Paste (⌘V)', () => a().paste());
+  const undo = btn('undo', 'Undo (⌘Z)', () => app.undo()), redo = btn('redo', 'Redo (⇧⌘Z)', () => app.redo());
+  tb.append(cut, copy, paste, sep(), undo, redo, sep());
+  const kbd = btn('keys', 'Computer keyboard plays notes into Keyboard cubes (M)', () => app.toggleKeyboard());
+  tb.append(kbd, el('span', { id: 'kbd-state' }), sep());
   const name = el('input', { id: 'name', type: 'text', title: 'Project name', onchange: () => { app.project.name = name.value || 'untitled'; app.save(); } });
   tb.append(name, el('span', { id: 'brush-label', style: 'color:var(--dim)' }), el('span', { id: 'status-msg', style: 'color:var(--accent);margin-left:8px' }));
   const update = () => {
     for (const [k, b] of Object.entries(buttons)) b.classList.toggle('active', app.tool === k);
     undo.disabled = !app.history.canUndo(); redo.disabled = !app.history.canRedo();
+    cut.disabled = copy.disabled = !app.selection.size; paste.disabled = !app.clipboard;
     kbd.classList.toggle('active', app.keyboard);
-    kbd.textContent = app.keyboard ? `⌨ keys · oct ${app.kbd.octave} · vel ${app.kbd.velocity}` : '⌨ keys';
+    $('#kbd-state').textContent = app.keyboard ? `oct ${app.kbd.octave} · vel ${app.kbd.velocity}` : '';
     if (document.activeElement !== name) name.value = app.project.name;
     $('#brush-label').textContent = app.tool === 'paint' || app.tool === 'tile' ? (app.brush ? 'brush: ' + app.brush.name : 'brush: pick a library item') : app.placing ? 'click to place, Esc to cancel' : '';
   };
@@ -208,8 +212,11 @@ function startLibraryDrag(app, item, ev) {
 
 // ---------------------------------------------------------------- history
 function initHistory(app) {
-  const ol = $('#history ol');
+  const box = $('#history'), ol = box.querySelector('ol'), count = box.querySelector('summary small');
+  box.open = !!storage.prefs().historyOpen;
+  box.addEventListener('toggle', () => { storage.setPref('historyOpen', box.open); });
   const render = () => {
+    count.textContent = app.history.index + '/' + app.history.entries.length;
     ol.textContent = '';
     const q = app.historyFilter || '';
     const base = el('li', { class: app.history.index === 0 ? 'current' : '', onclick: () => app.jumpTo(0) }, '· opened ' + app.project.name);

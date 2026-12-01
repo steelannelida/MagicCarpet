@@ -31,7 +31,7 @@ export function initKeys(app) {
 
   app.actions = {
     undo: () => app.undo(), redo: () => app.redo(),
-    copy: () => { app.clipboard = app.copySelection(); try { navigator.clipboard.writeText(JSON.stringify({ cubegridClip: app.clipboard })); } catch {} },
+    copy: () => { app.clipboard = app.copySelection(); app.emit('clipboard'); try { navigator.clipboard.writeText(JSON.stringify({ cubegridClip: app.clipboard })); } catch {} },
     cut: () => { app.actions.copy(); app.actions.delete('cut'); },
     paste: () => app.startPlacing(app.clipboard),
     duplicate: () => app.startPlacing(app.copySelection()),

@@ -2,8 +2,9 @@
 
 ## Screen
 
-- Top: menu bar (File, Edit, View, Help) and toolbar (tools, undo/redo, computer keyboard, project name). Top right: CPU meter and ENGINE on/off.
-- Left: search box, cube library by collapsible category, action history. The search filters the library and the history by name, category, type, description and synonyms.
+- Top: menu bar (File, Edit, View, Help) and toolbar. Top right: CPU meter and ENGINE on/off. Open menus draw above everything else.
+- Toolbar, as icon buttons with the name and shortcut in the tooltip: new, open, save; the tools; cut, copy, paste; undo, redo; computer keyboard. Then the project name.
+- Left: search box, cube library by collapsible category, action history (collapsible, collapsed by default; the state is remembered). The search filters the library and the history by name, category, type, description and synonyms.
 - Centre: the grid.
 - Bottom: description of the hovered library item or cube (or the selection), and the inspector of the selected cube.
 
