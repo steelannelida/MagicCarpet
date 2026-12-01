@@ -103,3 +103,9 @@ test('math/or: truth table', () => {
   t(1, 1, 1); t(1, 0, 1); t(0, 1, 1); t(0, 0, 0); t(-1, -1, 0);
   approx(bin('math/or', 0, 0, 1), 1, 1e-9, 'N + knob');
 });
+
+test('math/xor: truth table', () => {
+  const t = (w, k, r) => approx(bin('math/xor', w, k), r, 1e-9, w + ' xor ' + k);
+  t(1, 1, 0); t(1, 0, 1); t(0, 1, 1); t(0, 0, 0);
+  approx(bin('math/xor', 1, 0, 1), 0, 1e-9, 'N + knob');
+});
