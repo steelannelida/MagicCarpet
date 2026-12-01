@@ -7,6 +7,7 @@ import divide from './divide.js';
 import mod from './mod.js';
 import power from './power.js';
 import exp from './exp.js';
+import log from './log.js';
 
 export default [
   plus,
@@ -17,4 +18,5 @@ export default [
   mod,
   power,
   exp,
+  log,
 ];

@@ -59,3 +59,12 @@ test('math/exp: E = base ^ W', () => {
   approx(bin('math/exp', 0.5, 0, 4), 2, 1e-9, 'N + knob = 4');
   approx(bin('math/exp', 0.5, -4), 0, 1e-9, 'invalid');
 });
+
+test('math/log: log base', () => {
+  approx(bin('math/log', Math.E, Math.E), 1, 1e-9, 'ln e');
+  approx(bin('math/log', 8, 2), 3, 1e-9);
+  approx(bin('math/log', 0, 2), 0, 1e-9, 'W = 0');
+  approx(bin('math/log', -1, 2), 0, 1e-9, 'W < 0');
+  approx(bin('math/log', 8, 1), 0, 1e-9, 'base 1');
+  approx(bin('math/log', 8, -2), 0, 1e-9, 'base < 0');
+});

@@ -41,3 +41,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `base`, default e (number, soft).
 - `E0 = (N0 + base) ^ W0`; type of W0. Invalid results give 0.
+
+## Logarithm · `math/log` · 1×1
+
+- Knob `base`, default e (number, soft).
+- `E0 = log(W0) / log(N0 + base)`; W0 ≤ 0 or a base ≤ 0 or = 1 gives 0. Type of W0.
