@@ -27,3 +27,16 @@ test('time/multiply: K faster ramps, 0 stays 0', () => {
   approx(r.E[0][300], 3 / 600 * 201 - 1 + 0, 1e-9, 'restarts');
   approx(r.E[0][699], 1, 1e-9, 'ends at 1');
 });
+
+test('time/divide: counts restarts, resets on 0', () => {
+  const W0 = i => (i < 400 ? (i % 100 + 1) / 100 : 0);
+  const r = runCube('time/divide', { knobs: [4], inputs: { W0 }, n: 512 });
+  approx(r.E[0][49], 0.5 / 4, 1e-12, 'bar start');
+  approx(r.E[0][149], (1 + 0.5) / 4, 1e-12, 'second beat');
+  approx(r.E[0][399], 1, 1e-12, 'end of the bar');
+  assert(r.E[0][400] === 0, 'off');
+  const w = i => (i % 100 + 1) / 100;
+  const q = runCube('time/divide', { knobs: [2], inputs: { W0: w }, n: 400 });
+  approx(q.E[0][199], 1, 1e-12, 'K = 2 wraps');
+  approx(q.E[0][200], 0.5 / 50, 1e-12, 'count back to 0');
+});

@@ -12,3 +12,9 @@ Cubes that make, scale and convert ramps and real time.
 
 - Knob `K` int 1..32, default 2.
 - `E0 = W0·K` wrapped into `(0,1]`; `W0 = 0` gives 0. One input ramp becomes K faster ramps.
+
+## Ramp ÷K · `time/divide` · 1×1
+
+- Knob `K` int 1..64, default 4.
+- Each restart of `W0` (a drop while `W0 > 0`) sets `count = (count + 1) mod K`. `E0 = (count + W0) / K`.
+- `W0 = 0` gives `E0 = 0` and resets `count` to 0. A run starting from 0 begins at `count = 0`.
