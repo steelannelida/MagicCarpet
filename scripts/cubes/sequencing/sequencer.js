@@ -11,8 +11,9 @@ export default {
   toggle: 'off = all steps silent, W passes to E',
   ports: c => ({ W: ['ramp'], N: fill(c.w, 'control'), E: ['ramp'], S: fill(c.w, 'ramp') }),
   knobs: c => fill(c.w, j => knob(j, 0, { name: 'length', min: 0, max: 4, def: 1, step: 0.05, fmt: fmt.x })),
+  init: c => ({ len: new Float64Array(c.w) }),
   process(c, n) {
-    const W = c.W[0], w = c.w, len = new Float64Array(w);
+    const W = c.W[0], w = c.w, len = c.state.len;
     for (let i = 0; i < n; i++) {
       const x = W[i], t = i / n;
       let total = 0;
