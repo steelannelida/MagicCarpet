@@ -23,3 +23,15 @@ test('utility/samplehold: samples W on each trigger of N, starts at 0', () => {
   approx(r.E[0][599], 0.3, 1e-12, 'holds to the end');
   approx(r.S[0][320], 21 / 50, 1e-12, 'N passes to S');
 });
+
+test('utility/slew: moves at most rate per second toward W', () => {
+  const r = runCube('utility/slew', { knobs: [480], inputs: { W0: i => (i < 400 ? 1 : -1) }, n: 800 });
+  approx(r.E[0][0], 0.01, 1e-12, 'one step per sample');
+  approx(r.E[0][49], 0.5, 1e-9, 'ramps up');
+  approx(r.E[0][99], 1, 1e-12, 'reaches W and stops');
+  approx(r.E[0][399], 1, 1e-12, 'holds');
+  approx(r.E[0][400], 0.99, 1e-9, 'ramps down');
+  approx(r.E[0][799], -1, 1e-9, 'reaches the new level');
+  const f = runCube('utility/slew', { knobs: [100000], inputs: { W0: constant(0.5) }, n: 50 });
+  approx(f.E[0][3], 0.5, 1e-12, 'fast rate is immediate');
+});

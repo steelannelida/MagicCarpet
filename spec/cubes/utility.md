@@ -10,3 +10,9 @@
 
 - `N0` is the trigger (turns on or restarts), `W0` the signal. `E0` = the value `W0` had at the last trigger (0 initially). `E0` has the type of `W0`.
 - Off: `E0 = W0`.
+
+## Slope limiter · `utility/slew` · 1×1
+
+- Knob `rate` in units per second, log 0.01..100000, default 10.
+- `E0` follows `W0`, moving at most `rate/sr` per sample (starts at 0). Type of `W0`.
+- Off: `E0 = W0`.
