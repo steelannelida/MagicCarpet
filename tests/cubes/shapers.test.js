@@ -18,3 +18,9 @@ test('shapers/softclip: tanh', () => {
   approx(sh('shapers/softclip', -100), -1, 1e-12);
   approx(sh('shapers/softclip', 0.5, { knobs: [6.0206] }), Math.tanh(1), 1e-4, '+6 dB');
 });
+
+test('shapers/fold: reflects at ±1', () => {
+  const f = x => sh('shapers/fold', x);
+  approx(f(0), 0); approx(f(0.5), 0.5); approx(f(1), 1); approx(f(1.5), 0.5); approx(f(2), 0); approx(f(3), -1);
+  approx(f(-1.5), -0.5); approx(f(-3), 1); approx(f(5), 1);
+});
