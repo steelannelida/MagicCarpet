@@ -113,3 +113,10 @@ test('routing/ab: E = mix*N + (1-mix)*W', () => {
   approx(r.S[0][10], 3, 1e-12, 'N passes to S');
   approx(runCube('routing/ab', { on: false, inputs: ins }).E[0][10], 1, 1e-12, 'off passes W');
 });
+
+test('routing/gain: knob plus N in dB, minimum mutes', () => {
+  const r = runCube('routing/gain', { knobs: [-6], inputs: { W0: constant(1), N0: constant(-6) } });
+  approx(r.E[0][600], Math.pow(10, -12 / 20), 1e-9, '-12 dB total');
+  const m = runCube('routing/gain', { knobs: [-60], inputs: { W0: constant(1), N0: constant(40) } });
+  approx(m.E[0][600], 0, 0, 'muted at minimum');
+});

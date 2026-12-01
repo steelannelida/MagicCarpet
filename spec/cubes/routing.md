@@ -52,3 +52,8 @@
 
 - Knob `mix` 0..1, default 0.5, interpolated per sample. `E0 = mix·N0 + (1 − mix)·W0` (type of `W0`). `S` is undeclared (N passes to S).
 - Off: `E0 = W0`.
+
+## Gain · `routing/gain` · 1×1
+
+- Knob `gain` −60..+24 dB, default 0; −60 is −inf (mutes).
+- `E0 = W0 · 10^((gain + N0)/20)`; N0 is in dB. Below −120 dB in total the output is 0.

@@ -8,6 +8,7 @@ import mixer from './mixer.js';
 import mixerk from './mixerk.js';
 import stereo from './stereo.js';
 import ab from './ab.js';
+import gain from './gain.js';
 
 export default [
   through,
@@ -19,4 +20,5 @@ export default [
   mixerk,
   stereo,
   ab,
+  gain,
 ];
