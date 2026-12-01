@@ -7,3 +7,13 @@ Topology-preserving (trapezoidal) designs. Cutoff knobs are log 10..20000 Hz, de
 - Param `mode`: `lowpass` (default), `highpass`. Variants: "Lowpass 1-pole", "Highpass 1-pole".
 - Knob `cutoff`; `N0` = octaves. `W0` any signal, `E0` audio (6 dB/oct).
 - Lowpass DC gain 1; highpass blocks DC.
+
+## SVF · `filters/svf` · 2×1
+
+- Multimode state-variable filter (Cytomic trapezoidal SVF). `W0` audio in, `E0` audio out; `S0`/`S1` undeclared (pass `N0`/`N1` through).
+- Cell 0: knob `cutoff`, `N0` = octaves. Cell 1: knob `Q`, log 0.5..20, default 0.707; `N1` adds to Q linearly; Q is clamped ≥ 0.1.
+- Param `mode`: lowpass (default), highpass, bandpass, notch, allpass, lowshelf, highshelf, peak.
+- Param `gain`: dB −24..24, default 6; used by lowshelf, highshelf, peak (peak = bell, with Q as its width).
+- Param `poles`: 2 (default), 4, 8. 4 and 8 cascade 2 or 4 identical sections (all modes; Q is per section).
+- Variants: Lowpass, Highpass, Bandpass, Notch, Allpass, Low shelf, High shelf, Peak, Lowpass 4-pole, Lowpass 8-pole.
+- Bandpass has unity (0 dB) gain at the cutoff for any Q; Q sets the bandwidth. State that blows up (non-finite or > 1e9) is reset to 0.
