@@ -61,6 +61,7 @@ export const fmt = {
   int: v => String(Math.round(v)),
   x: v => '×' + +v.toFixed(3),
   pct: v => Math.round(v * 100) + '%',
+  note: v => { const n = Math.round(v), pc = ((n % 12) + 12) % 12; return ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'][pc] + (Math.floor(n / 12) - 1); },
 };
 
 // ---- symbols: inline SVG, 24x24, drawn with currentColor

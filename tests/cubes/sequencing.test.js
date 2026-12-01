@@ -26,3 +26,35 @@ test('sequencing/sequencer: idle when W is 0, silent when off', () => {
   const off = runCube('sequencing/sequencer', { on: false, inputs: { W0: ramp(400) } });
   for (const s of off.S) assert(s.every(v => v === 0), 'off');
 });
+
+const sr = 48000;
+const incOf = (E, i) => { const d = E[i] - E[i - 1]; return d < 0 ? d + 1 : d; };
+
+test('sequencing/note: plays its pitch while N runs, passes W otherwise', () => {
+  const r = runCube('sequencing/note', { knobs: [69], inputs: { W0: constant(0.25), N0: i => (i >= 100 && i < 900 ? (i - 99) / 800 : 0) }, n: 1024 });
+  approx(r.E[0][50], 0.25, 1e-12, 'W passes before the step');
+  approx(r.E[0][100], 440 / sr, 1e-12, 'first sample is one increment');
+  approx(incOf(r.E[0], 500), 440 / sr, 1e-9, 'A4 increment');
+  assert(r.E[0].slice(100, 900).every(v => v > 0 && v <= 1), 'wrapped in (0,1]');
+  approx(r.E[0][950], 0.25, 1e-12, 'W passes after');
+  approx(r.S[0][500], (500 - 99) / 800, 1e-12, 'N passes to S');
+});
+
+test('sequencing/note: stretched note keeps its phase across columns', () => {
+  const N0 = i => (i < 400 ? (i + 1) / 400 : 0), N1 = i => (i >= 400 && i < 800 ? (i - 399) / 400 : 0);
+  const r = runCube('sequencing/note', { w: 2, knobs: [60], inputs: { N0, N1 }, n: 800 });
+  approx(incOf(r.E[0], 400), mtofLocal(60) / sr, 1e-9, 'no restart at the column change');
+});
+const mtofLocal = m => 440 * Math.pow(2, (m - 69) / 12);
+
+test('sequencing/note: repeats restart the note and gate leaves gaps', () => {
+  const r = runCube('sequencing/note', { knobs: [69], params: { repeats: 2, gate: 0.5 }, inputs: { N0: i => (i < 800 ? (i + 1) / 800 : 0) }, n: 800 });
+  assert(r.E[0][100] > 0, 'first half of first repeat sounds');
+  assert(r.E[0][300] === 0, 'gap in the second half of the first repeat');
+  approx(r.E[0][400], 440 / sr, 1e-12, 'second repeat restarts');
+});
+
+test('sequencing/note: off is bypass', () => {
+  const r = runCube('sequencing/note', { on: false, inputs: { W0: constant(0.3), N0: constant(0.5) } });
+  approx(r.E[0][300], 0.3, 1e-12);
+});
