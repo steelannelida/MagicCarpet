@@ -18,3 +18,12 @@ test('time/clock: N0 adds BPM; off stops and resets', () => {
   const off = runCube('time/clock', { on: false, n: 256 });
   assert(off.E[0].every(v => v === 0), 'off is 0');
 });
+
+test('time/multiply: K faster ramps, 0 stays 0', () => {
+  const r = runCube('time/multiply', { knobs: [3], inputs: { W0: i => (i < 100 ? 0 : ((i - 100) % 600 + 1) / 600) }, n: 800 });
+  assert(r.E[0].slice(0, 100).every(v => v === 0), 'off');
+  approx(r.E[0][100], 3 / 600, 1e-12, 'first');
+  approx(r.E[0][299], 1, 1e-9, 'one third through the ramp: 1');
+  approx(r.E[0][300], 3 / 600 * 201 - 1 + 0, 1e-9, 'restarts');
+  approx(r.E[0][699], 1, 1e-9, 'ends at 1');
+});

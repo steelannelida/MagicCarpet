@@ -7,3 +7,8 @@ Cubes that make, scale and convert ramps and real time.
 - Knob `tempo` 20..300 BPM, default 120, step 1. `N0` adds to the tempo (BPM).
 - `E0` is a ramp: one `(0,1]` ramp per beat; the first sample after starting is one increment (never 0 while running); it restarts by dropping.
 - Off = stopped: `E0 = 0` and the position resets, so turning on starts at the beginning of a beat. `S0 = N0`.
+
+## Ramp ×K · `time/multiply` · 1×1
+
+- Knob `K` int 1..32, default 2.
+- `E0 = W0·K` wrapped into `(0,1]`; `W0 = 0` gives 0. One input ramp becomes K faster ramps.
