@@ -27,3 +27,26 @@ test('oscillators/phasor: N trigger hard-syncs', () => {
   approx(r.E[0][100], 0.01, 1e-9, 'restarted');
   approx(r.E[0][101], 0.02, 1e-9, 'running again');
 });
+
+test('oscillators/oscillator: frequency = knob + W0, phase in (0,1]', () => {
+  const r = runCube('oscillators/oscillator', { knobs: [480], inputs: { W0: constant(480) }, n: 1024 });
+  const e = r.E[0];
+  for (let i = 0; i < e.length; i++) assert(e[i] > 0 && e[i] <= 1, 'range ' + e[i]);
+  for (const d of incs(e)) approx(d, 960 / 48000, 1e-9, 'increment');
+});
+
+test('oscillators/oscillator: negative frequency runs backwards, still in (0,1]', () => {
+  const r = runCube('oscillators/oscillator', { knobs: [10], inputs: { W0: constant(-490) }, n: 512 });
+  const e = r.E[0];
+  for (let i = 0; i < e.length; i++) assert(e[i] > 0 && e[i] <= 1, 'range');
+  approx(e[0], 1 - 480 / 48000, 1e-9, 'first');
+  approx(e[1] - e[0], -0.01, 1e-9, 'backwards');
+});
+
+test('oscillators/oscillator: N trigger resets; off gives 0 and resets', () => {
+  const r = runCube('oscillators/oscillator', { knobs: [480], inputs: { N0: i => (i === 100 ? 1 : 0) }, n: 256 });
+  approx(r.E[0][98], 0.99, 1e-9, 'running');
+  approx(r.E[0][100], 0.01, 1e-12, 'reset to first increment');
+  const o = runCube('oscillators/oscillator', { on: false, knobs: [480], n: 256 });
+  approx(o.E[0][50], 0, 0, 'off');
+});
