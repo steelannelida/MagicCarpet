@@ -7,6 +7,7 @@ import broadcast from './broadcast.js';
 import mixer from './mixer.js';
 import mixerk from './mixerk.js';
 import stereo from './stereo.js';
+import ab from './ab.js';
 
 export default [
   through,
@@ -17,4 +18,5 @@ export default [
   mixer,
   mixerk,
   stereo,
+  ab,
 ];

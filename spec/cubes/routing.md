@@ -47,3 +47,8 @@
 - `W_i` are mono inputs. `E0 = Σ W_i·vol_i·L_i` (left), `E1 = Σ W_i·vol_i·R_i` (right); `E_i` (i ≥ 2) are declared and 0. `N` and `S` are undeclared (N passes to S).
 - Off: all `E` are 0.
 - Minimum height is 2 (a single row has no E1 for the right channel).
+
+## A/B mix · `routing/ab` · 1×1
+
+- Knob `mix` 0..1, default 0.5, interpolated per sample. `E0 = mix·N0 + (1 − mix)·W0` (type of `W0`). `S` is undeclared (N passes to S).
+- Off: `E0 = W0`.

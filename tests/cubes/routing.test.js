@@ -102,3 +102,14 @@ test('routing/stereo: volume and equal-power pan sum to E0 (left) and E1 (right)
   assert(runCube('routing/stereo', { h: 2, on: false, inputs: ins }).E[0][10] === 0, 'off is 0');
   assert(runCube('routing/stereo', {}).c.h === 4, 'default h = 4');
 });
+
+test('routing/ab: E = mix*N + (1-mix)*W', () => {
+  const ins = { W0: constant(1), N0: constant(3) };
+  approx(runCube('routing/ab', { inputs: ins }).E[0][100], 2, 1e-12, 'default 0.5');
+  approx(runCube('routing/ab', { knobs: [0], inputs: ins }).E[0][100], 1, 1e-12, 'mix 0 = W');
+  approx(runCube('routing/ab', { knobs: [1], inputs: ins }).E[0][100], 3, 1e-12, 'mix 1 = N');
+  approx(runCube('routing/ab', { knobs: [0.25], inputs: ins }).E[0][100], 1.5, 1e-12, 'mix 0.25');
+  const r = runCube('routing/ab', { inputs: ins });
+  approx(r.S[0][10], 3, 1e-12, 'N passes to S');
+  approx(runCube('routing/ab', { on: false, inputs: ins }).E[0][10], 1, 1e-12, 'off passes W');
+});
