@@ -46,3 +46,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `base`, default e (number, soft).
 - `E0 = log(W0) / log(N0 + base)`; W0 ≤ 0 or a base ≤ 0 or = 1 gives 0. Type of W0.
+
+## Min · `math/min` · 1×1
+
+- Knob `cap`, default +∞ (number, soft, shows ∞).
+- `E0 = min(W0, N0 + cap)`; type of W0. The neutral default passes W0 through.

@@ -68,3 +68,10 @@ test('math/log: log base', () => {
   approx(bin('math/log', 8, 1), 0, 1e-9, 'base 1');
   approx(bin('math/log', 8, -2), 0, 1e-9, 'base < 0');
 });
+
+test('math/min: E = min(W, N + knob)', () => {
+  approx(bin('math/min', -5, Infinity), -5, 1e-9, 'neutral');
+  approx(bin('math/min', 5, 2), 2, 1e-9);
+  approx(bin('math/min', 1, 2), 1, 1e-9);
+  approx(bin('math/min', 5, 1, 3), 4, 1e-9, 'N + knob');
+});
