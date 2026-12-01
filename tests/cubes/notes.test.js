@@ -15,3 +15,10 @@ test('notes/tomidi: A4 is 69, an octave up is 81, off is 0', () => {
   approx(runCube('notes/tomidi', { inputs: { W0: noteAt(261.6255653) }, n: 1000 }).E[0][700], 60, 1e-5, 'middle C');
   assert(r.E[0].every(Number.isFinite), 'finite');
 });
+
+test('notes/tofreq: frequency in Hz while a note plays, 0 otherwise', () => {
+  const r = runCube('notes/tofreq', { inputs: { W0: i => (i >= 10 && i < 800 ? wrap01((i - 9) * 440 / sr) : 0) }, n: 1000 });
+  assert(r.E[0][5] === 0 && r.E[0][800] === 0, '0 outside the note');
+  approx(r.E[0][10], 440, 1e-6, 'first sample');
+  approx(r.E[0][300], 440, 1e-6, 'steady, across wraps');
+});
