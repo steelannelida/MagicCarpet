@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>audio test</title>
+<pre id="out">running…</pre>
+<script type="module">
+// Renders a small patch through the real AudioWorklet in an OfflineAudioContext and checks the pitches per step.
+import { Project, topology } from '../scripts/model/project.js';
+import { newCube } from '../scripts/model/cube.js';
+const out = [], fail = m => { out.push('FAIL ' + m); };
+const step = () => {};
+try {
+  const sr = 48000, secs = 2.5, notes = [60, 64, 67, 72, 67, 64, 62, 59];
+  const p = new Project(), add = (type, x, y, o = {}) => { const c = newCube(type, { x, y, ...o }); p.cubes.set(c.id, c); return c; };
+  add('time/clock', 0, 0, { knobs: [120] });
+  add('time/divide', 1, 0, { knobs: [4] });
+  add('sequencing/sequencer', 2, 0);
+  notes.forEach((m, j) => add('sequencing/note', 2 + j, 1, { knobs: [m] }));
+  add('oscillators/sine', 10, 1);
+  add('io/out', 11, 1, { knobs: [-6, -60] });
+  const ctx = new OfflineAudioContext(2, sr * secs, sr);
+  step('context');
+  await ctx.audioWorklet.addModule('../scripts/engine/worklet.js');
+  step('module');
+  const node = new AudioWorkletNode(ctx, 'cubegrid', { numberOfInputs: 1, outputChannelCount: [2], processorOptions: { topo: topology(p) } });
+  node.connect(ctx.destination);
+  step('node');
+  const buf = await ctx.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1);
+  let peak = 0, bad = 0; for (const v of L) { if (!Number.isFinite(v)) bad++; peak = Math.max(peak, Math.abs(v)); }
+  out.push(`peak ${peak.toFixed(3)}, non-finite ${bad}, right peak ${Math.max(...R.slice(0, 48000).map(Math.abs)).toFixed(3)}`);
+  if (peak < 0.3 || peak > 0.6) fail('expected peak ≈ 0.5 (−6 dB)');
+  if (Math.max(...R.map(Math.abs)) > 1e-6) fail('right channel should be silent (gain −inf)');
+  const goertzel = (x, f) => { let re = 0, im = 0; for (let i = 0; i < x.length; i++) { const a = 2 * Math.PI * f * i / sr; re += x[i] * Math.cos(a); im += x[i] * Math.sin(a); } return 2 * Math.hypot(re, im) / x.length; };
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  for (let s = 0; s < 8; s++) {
+    const w = L.subarray(Math.round((s * 0.25 + 0.05) * sr), Math.round((s * 0.25 + 0.2) * sr));
+    const a = goertzel(w, hz(notes[s])), other = goertzel(w, hz(notes[(s + 3) % 8]) * 1.06);
+    out.push(`step ${s}: ${hz(notes[s]).toFixed(1)} Hz amp ${a.toFixed(3)} (off-pitch ${other.toFixed(3)})`);
+    if (a < 0.4 || other > 0.1) fail('step ' + s + ' pitch');
+  }
+} catch (e) { fail('ERROR ' + (e.stack || e.message)); }
+out.push(out.some(l => l.startsWith('FAIL')) ? 'RESULT: FAIL' : 'RESULT: PASS');
+document.getElementById('out').textContent = out.join('\n');
+</script>

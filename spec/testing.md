@@ -2,7 +2,7 @@
 
 ## Suite
 
-`tests/index.html` runs in a browser against a static server; `tests/run.sh` runs it in headless Chrome and prints failures and `RESULT: PASS` or `FAIL`.
+`tests/index.html` runs in a browser against a static server; `tests/run.sh` runs it in headless Chrome and prints failures and `RESULT: PASS` or `FAIL`. The shell scripts use `tests/cdp.py`, which drives headless Chrome over the DevTools protocol in real time and waits for the page's `RESULT` line.
 
 - `model.test.js`: edges (including multi-cell cubes), occupancy, type resolution, commands and undo, JSON round trip.
 - `engine.test.js`: order, default bypass, undeclared outputs, input gain and enabling, knob smoothing, state across topology swaps, stats, output clamping. Uses test-only cube types from `fixtures.js`.
@@ -14,6 +14,10 @@
 
 `tests/ui.html` loads the app in an iframe and drives it with synthetic pointer and key events: library brush and drag, paint, select, move, knob drag, staff click, LED, copy/paste, delete, erase, tile, resize, input mute, history jump, search, autosave, inspector. Run with `tests/ui.sh`.
 
+## Audio test
+
+`tests/audio.html` (`tests/audio.sh`) renders a clock → divider → sequencer → note steps → sine → audio out patch through the real AudioWorklet in an OfflineAudioContext and checks level, channel routing and the pitch of every step.
+
 ## Gaps
 
-- No automated test of real audio output; checked by hand.
+- Hearing it on a real device is checked by hand.

@@ -3,7 +3,7 @@
 ## Interface
 
 - `Engine` (`scripts/engine/engine.js`) has no UI or platform dependency. It takes a topology table and commands (see [protocol.md](protocol.md)) and renders blocks.
-- It runs inside an AudioWorklet (`scripts/engine/worklet.js`) and, unchanged, in the offline tests.
+- It runs inside an AudioWorklet (`scripts/engine/worklet.js`) and, unchanged, in the offline tests. The worklet accepts an initial topology in `processorOptions.topo` (used for deterministic offline renders).
 
 ## Scheduling
 

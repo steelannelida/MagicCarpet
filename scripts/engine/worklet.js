@@ -5,9 +5,11 @@ const now = () => (globalThis.performance ? globalThis.performance.now() : Date.
 const STATS_EVERY = 2048, CPU_EVERY = 24000;
 
 registerProcessor('cubegrid', class extends AudioWorkletProcessor {
-  constructor() {
+  constructor(options) {
     super();
     this.e = new Engine(sampleRate);
+    const init = options && options.processorOptions;
+    if (init && init.topo) this.e.setTopology(init.topo);       // deterministic start (offline rendering)
     this.since = 0; this.cpuSince = 0; this.busy = 0; this.cpu = 0;
     this.port.onmessage = ev => {
       const m = ev.data;
