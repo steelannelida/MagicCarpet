@@ -62,3 +62,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 - Param `op`: `>`, `≥`, `<`, `≤`, `=`, `≠` (default `>`); one library variant per op. Symbol shows the op.
 - Knob `than`, default 0 (number, soft).
 - `E0 = 1` if `W0 op (N0 + than)` else 0; type `control`. `=`/`≠` compare within 1e-9.
+
+## And · `math/and` · 1×1
+
+- Knob `with`, default 1 (number, soft).
+- Truth = value > 0. `E0 = 1` if `W0 > 0` and `N0 + with > 0`, else 0; type `control`.

@@ -91,3 +91,9 @@ test('math/compare: each op, N + knob', () => {
   approx(bin('math/compare', 1, 0, 1, { op: '>' }), 0, 1e-9, 'N + knob = 1, 1 > 1 false');
   approx(bin('math/compare', 1, 0), 1, 1e-9, 'default op >');
 });
+
+test('math/and: truth table', () => {
+  const t = (w, k, r) => approx(bin('math/and', w, k), r, 1e-9, w + ' and ' + k);
+  t(1, 1, 1); t(1, 0, 0); t(0, 1, 0); t(0, 0, 0); t(-1, 1, 0); t(0.2, 0.2, 1);
+  approx(bin('math/and', 1, 0, 1), 1, 1e-9, 'N + knob');
+});
