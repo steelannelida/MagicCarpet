@@ -100,3 +100,11 @@ test('filters/integrator: accumulates W·gain/sr, trigger resets, clamps', () =>
   approx(big.E[0][255], 1e6, 0, 'clamped');
   finiteAll(runCube('filters/integrator', { inputs: { W0: constant(-1e300) }, n: 256 }).E[0]);
 });
+
+test('filters/dcblock: removes DC, passes audio', () => {
+  const dc = runCube('filters/dcblock', { inputs: { W0: constant(0.8) }, n: 48000 }).E[0];
+  assert(Math.abs(dc[47999]) < 0.01, 'DC decays: ' + dc[47999]);
+  approx(gainAt('filters/dcblock', 1000), 1, 0.01, 'passes 1 kHz');
+  assert(gainAt('filters/dcblock', 1, { n: 48000 }) < 0.2, 'blocks 1 Hz');
+  for (const k of [1, 200]) finiteAll(runCube('filters/dcblock', { knobs: [k], inputs: { W0: sine(100) }, n: 512 }).E[0]);
+});

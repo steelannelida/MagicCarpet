@@ -28,3 +28,8 @@ Topology-preserving (trapezoidal) designs. Cutoff knobs are log 10..20000 Hz, de
 - Knob `gain`, log 0.001..1000, default 1. `W0` any, `N0` control (reset), `E0` control.
 - Each sample `E0 += W0 · gain / sr`; the state is clamped to ±1e6.
 - A trigger on `N0` resets the state to 0 (that sample then accumulates normally). Off: state resets, `E0 = W0`.
+
+## DC block · `filters/dcblock` · 1×1
+
+- One-pole (TPT) highpass. Knob `cutoff`, log 1..200 Hz, default 10. No N inputs.
+- `W0` any, `E0` same type as `W0`.
