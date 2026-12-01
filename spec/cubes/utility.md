@@ -5,3 +5,8 @@
 - Knob `level` 0..1, default 1. No inputs.
 - `E0` (audio) = `(rng()·2 − 1)·level`, from a PRNG seeded with the cube id (deterministic per cube).
 - Off: `E0 = 0`.
+
+## Sample & hold · `utility/samplehold` · 1×1
+
+- `N0` is the trigger (turns on or restarts), `W0` the signal. `E0` = the value `W0` had at the last trigger (0 initially). `E0` has the type of `W0`.
+- Off: `E0 = W0`.
