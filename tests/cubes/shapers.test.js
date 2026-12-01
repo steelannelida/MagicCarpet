@@ -12,3 +12,9 @@ test('shapers/hardclip: clamps to ±1, drive in dB', () => {
   approx(sh('shapers/hardclip', 0.5, { knobs: [-24] }), 0.5 * Math.pow(10, -24 / 20), 1e-9, '-24 dB is a real gain');
   approx(sh('shapers/hardclip', 0.1, { inputs: { N0: constant(20) } }), 1, 1e-9, 'N adds dB');
 });
+
+test('shapers/softclip: tanh', () => {
+  approx(sh('shapers/softclip', 0.5), Math.tanh(0.5), 1e-12);
+  approx(sh('shapers/softclip', -100), -1, 1e-12);
+  approx(sh('shapers/softclip', 0.5, { knobs: [6.0206] }), Math.tanh(1), 1e-4, '+6 dB');
+});

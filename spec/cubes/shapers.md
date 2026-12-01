@@ -5,3 +5,7 @@ Memoryless waveshapers. Each is 1×1: `W0` any signal, `N0` control (adds dB to 
 ## Hardclip · `shapers/hardclip` · 1×1
 
 - `f(x) = clamp(x, −1, 1)`.
+
+## Softclip · `shapers/softclip` · 1×1
+
+- `f(x) = tanh(x)`.
