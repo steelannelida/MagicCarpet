@@ -39,3 +39,12 @@ test('routing/mux: N selects an input by threshold count', () => {
   approx(k.E[0][10], 2, 1e-12, 'knob thresholds');
   assert(runCube('routing/mux', { h: 3, on: false, inputs: ins3 }).E[0][10] === 0, 'off is 0');
 });
+
+test('routing/demux: W goes to the selected E, others are 0', () => {
+  const run = x => runCube('routing/demux', { h: 3, inputs: { W0: constant(1), N0: constant(x) }, n: 256 });
+  for (const [x, k] of [[0.1, 0], [0.5, 1], [0.9, 2]]) {
+    const r = run(x);
+    for (let e = 0; e < 3; e++) approx(r.E[e][50], e === k ? 1 : 0, 1e-12, `x=${x} E${e}`);
+  }
+  assert(runCube('routing/demux', { h: 2, on: false, inputs: { W0: constant(1) } }).E[0][10] === 0, 'off is 0');
+});

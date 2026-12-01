@@ -1,8 +1,10 @@
 // Cubes of the 'routing' category. Add each cube module here.
 import through from './through.js';
 import mux from './mux.js';
+import demux from './demux.js';
 
 export default [
   through,
   mux,
+  demux,
 ];

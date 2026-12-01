@@ -12,3 +12,8 @@
 - Inputs `W_i`, control `N0`. Knobs `t_i` on rows 0..K−2: thresholds (number, soft), default `(i+1)/K`.
 - Index = number of thresholds `≤ N0`. `E0 = W_index`. `E_i` (i ≥ 1) are declared and 0.
 - Off: all `E` are 0.
+
+## Demultiplexer · `routing/demux` · 1×K, K = 2..16 (default 2)
+
+- Same thresholds and index rule as the multiplexer. `W0 → E_index`; the other `E` are 0.
+- Off: all `E` are 0.
