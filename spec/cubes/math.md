@@ -11,3 +11,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `value`, -10..10 (soft), default 0.
 - `E0 = value`, whatever arrives at W0; type `control`. N is undeclared (passes to S).
+
+## Minus · `math/minus` · 1×1
+
+- Knob `sub`, default 0 (number, soft).
+- `E0 = W0 − (N0 + sub)`; type of W0. N0 starts disabled.

@@ -15,3 +15,12 @@ test('math/constant: E = value regardless of input', () => {
   approx(at(runCube('math/constant', { knobs: [3.5], inputs: { W0: constant(9) } })), 3.5, 1e-9);
   approx(at(runCube('math/constant', {})), 0, 1e-9, 'default 0');
 });
+
+// One-sample helper: E0 of a 1x1 binary cube for W, N (enabled when given) and knob.
+const bin = (type, w, k, nv, params) => at(runCube(type, { knobs: [k], params, inputs: { W0: constant(w), N0: constant(nv || 0) }, settings: nv === undefined ? {} : { N0: { gain: 1, enabled: true } } }));
+
+test('math/minus: E = W − (N + knob)', () => {
+  approx(bin('math/minus', 5, 0), 5, 1e-9, 'neutral');
+  approx(bin('math/minus', 5, 2), 3, 1e-9);
+  approx(bin('math/minus', 5, 2, 1), 2, 1e-9, 'N + knob');
+});
