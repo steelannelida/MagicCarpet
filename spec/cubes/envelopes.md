@@ -9,3 +9,10 @@ Envelopes are built from a phase timer plus stage cubes under it: each timer col
 - `S_{K−1}` (rt) = `W0 − total` (seconds since sustain started) while `W0 > total`, else 0.
 - `E0` (rt) = release time: seconds since `W0` went from >0 to 0 (first sample = 1/sr), counting on until `W0` turns on again (then 0); 0 before the first release. A second timer on `E0` gives release phases.
 - Off: all `S` and `E0` are 0.
+
+## Linear stage · `envelopes/linear` · 1×1
+
+- `W0` (control) is the level coming from the stage to the left; `N0` is this stage's ramp (from a timer's `S`). Knob `target` −1..1 (number, soft), default 1.
+- `N0 = 0`: `E0 = W0`.
+- When `N0` triggers, the start level is captured from `W0` of the previous sample (kept across blocks; the stage to the left has already switched to passing 0). While `N0 > 0`: `E0 = start + (target − start)·min(N0, 1)`.
+- Off: `E0 = W0`.

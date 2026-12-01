@@ -33,3 +33,21 @@ test('envelopes/timer: N adds seconds, zero-length phases never play', () => {
   assert(neg.S[0].every(v => v === 0), 'negative total clamps to 0');
   approx(neg.S[1][99], 100 / sr, 1e-12, 'sustain starts at once');
 });
+
+test('envelopes/linear: passes W, then glides from the previous level to the target', () => {
+  // the stage on the left stops (W -> 0) exactly when this stage's ramp starts, across a block boundary
+  const r = runCube('envelopes/linear', { knobs: [1], inputs: { W0: i => (i < 128 ? 0.3 : 0), N0: i => (i >= 128 && i < 228 ? (i - 127) / 100 : 0) }, n: 400 });
+  approx(r.E[0][50], 0.3, 1e-12, 'W passes while idle');
+  approx(r.E[0][128], 0.3 + 0.7 * 0.01, 1e-9, 'starts from the previous sample\'s W');
+  approx(r.E[0][177], 0.3 + 0.7 * 0.5, 1e-9, 'halfway');
+  approx(r.E[0][227], 1, 1e-9, 'reaches the target');
+  assert(r.E[0][228] === 0, 'W (now 0) passes after the stage');
+});
+
+test('envelopes/linear: decays to a lower target, restarts on a new trigger', () => {
+  const r = runCube('envelopes/linear', { knobs: [0.2], inputs: { W0: i => (i < 100 ? 1 : i >= 300 && i < 301 ? 0.6 : 0), N0: i => (i >= 100 && i < 200 ? (i - 99) / 100 : i >= 301 && i < 401 ? (i - 300) / 100 : 0) }, n: 500 });
+  approx(r.E[0][199], 0.2, 1e-9, 'decayed to target');
+  approx(r.E[0][301], 0.6 + (0.2 - 0.6) * 0.01, 1e-9, 'second trigger starts from the previous W');
+  approx(r.E[0][401], 0, 1e-12, 'back to W');
+  assert(r.E[0].every(Number.isFinite), 'finite');
+});
