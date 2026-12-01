@@ -2,9 +2,11 @@
 import through from './through.js';
 import mux from './mux.js';
 import demux from './demux.js';
+import xfade from './xfade.js';
 
 export default [
   through,
   mux,
   demux,
+  xfade,
 ];

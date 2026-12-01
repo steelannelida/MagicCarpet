@@ -17,3 +17,9 @@
 
 - Same thresholds and index rule as the multiplexer. `W0 → E_index`; the other `E` are 0.
 - Off: all `E` are 0.
+
+## Crossfade mux · `routing/xfade` · 1×K, K = 2..16 (default 2)
+
+- Knobs `p_i` on every row: positions (number, soft), default `i/(K−1)`.
+- `E0` interpolates linearly between `W_i` and `W_{i+1}` where `N0` lies between `p_i` and `p_{i+1}`; below `p_0` it is `W_0`, above `p_{K−1}` it is `W_{K−1}`. `E_i` (i ≥ 1) are declared and 0.
+- Off: all `E` are 0.

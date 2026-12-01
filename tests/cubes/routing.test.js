@@ -48,3 +48,15 @@ test('routing/demux: W goes to the selected E, others are 0', () => {
   }
   assert(runCube('routing/demux', { h: 2, on: false, inputs: { W0: constant(1) } }).E[0][10] === 0, 'off is 0');
 });
+
+test('routing/xfade: interpolates between neighbouring inputs, clamps outside', () => {
+  const run = x => runCube('routing/xfade', { h: 3, inputs: { W0: constant(1), W1: constant(2), W2: constant(4), N0: constant(x) }, n: 128 });
+  approx(run(0.25).E[0][50], 1.5, 1e-9, 'between 0 and 1');
+  approx(run(0.75).E[0][50], 3, 1e-9, 'between 1 and 2');
+  approx(run(0.5).E[0][50], 2, 1e-9, 'on a position');
+  approx(run(-1).E[0][50], 1, 1e-12, 'clamps low');
+  approx(run(2).E[0][50], 4, 1e-12, 'clamps high');
+  assert(run(0.25).E[1].every(v => v === 0) && run(0.25).E[2].every(v => v === 0), 'other E are 0');
+  const k = runCube('routing/xfade', { h: 2, knobs: [0.2, 0.2], inputs: { W0: constant(1), W1: constant(3), N0: constant(0.2) }, n: 64 });
+  assert(Number.isFinite(k.E[0][10]), 'equal positions stay finite');
+});
