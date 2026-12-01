@@ -24,3 +24,8 @@ test('shapers/fold: reflects at ±1', () => {
   approx(f(0), 0); approx(f(0.5), 0.5); approx(f(1), 1); approx(f(1.5), 0.5); approx(f(2), 0); approx(f(3), -1);
   approx(f(-1.5), -0.5); approx(f(-3), 1); approx(f(5), 1);
 });
+
+test('shapers/wrap: wraps at ±1', () => {
+  const f = x => sh('shapers/wrap', x);
+  approx(f(0), 0); approx(f(0.5), 0.5); approx(f(1.5), -0.5); approx(f(-1.5), 0.5); approx(f(2.5), 0.5); approx(f(-1), -1);
+});

@@ -13,3 +13,7 @@ Memoryless waveshapers. Each is 1×1: `W0` any signal, `N0` control (adds dB to 
 ## Fold · `shapers/fold` · 1×1
 
 - `t = (x + 1) mod 4` (floored); `f = t < 2 ? t − 1 : 3 − t`. Reflects at ±1 (triangle wave of a ramp).
+
+## Wrap · `shapers/wrap` · 1×1
+
+- `f = ((x + 1) mod 2, floored) − 1`. Values leaving ±1 reappear on the other side (wavewarping).
