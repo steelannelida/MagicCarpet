@@ -5,6 +5,7 @@ import demux from './demux.js';
 import xfade from './xfade.js';
 import broadcast from './broadcast.js';
 import mixer from './mixer.js';
+import mixerk from './mixerk.js';
 
 export default [
   through,
@@ -13,4 +14,5 @@ export default [
   xfade,
   broadcast,
   mixer,
+  mixerk,
 ];

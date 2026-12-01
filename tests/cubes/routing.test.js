@@ -79,3 +79,11 @@ test('routing/mixer: E passes W, S adds the gained W to N', () => {
   const off = runCube('routing/mixer', { on: false, inputs: ins });
   approx(off.S[0][10], 0.25, 1e-12, 'off: N passes to S');
 });
+
+test('routing/mixerk: each row has its gain, S sums N and all rows', () => {
+  const r = runCube('routing/mixerk', { h: 3, knobs: [0, -60, 6.020599913], inputs: { W0: constant(1), W1: constant(10), W2: constant(0.25), N0: constant(0.5) }, n: 256 });
+  approx(r.S[0][100], 0.5 + 1 + 0 + 0.5, 1e-6, 'sum');
+  approx(r.E[1][100], 10, 1e-12, 'E_i = W_i');
+  assert(runCube('routing/mixerk', {}).E.length === 4, 'default h = 4');
+  assert(runCube('routing/mixerk', { h: 2, on: false, inputs: { N0: constant(0.3), W0: constant(1) } }).S[0][5] === 0.3, 'off: N passes');
+});

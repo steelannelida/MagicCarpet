@@ -34,3 +34,9 @@
 - Knob `gain` in dB, −60..+12, default 0 (−60 = −∞), interpolated per sample.
 - `E0 = W0` (type of `W0`). `S0 = N0 + W0·gain` (audio). Stack mixers vertically to sum.
 - Off: `E0 = W0`, `S0 = N0`.
+
+## Mixer ×K · `routing/mixerk` · 1×K, K = 2..16 (default 4)
+
+- Knob `gain` dB (−60..+12, default 0) on every row.
+- `E_i = W_i`. `S0 = N0 + Σ W_i·gain_i` (audio).
+- Off: `E_i = W_i`, `S0 = N0`.
