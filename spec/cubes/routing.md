@@ -1,0 +1,8 @@
+# Routing & mixing
+
+## Routing · `routing/through` · 1×1
+
+- Bool params `we`, `ws`, `ne`, `ns` (W→E, W→S, N→E, N→S); default `we` only. `E0 = (we?W0:0) + (ne?N0:0)`, `S0 = (ws?W0:0) + (ns?N0:0)`. Output types follow the routed input.
+- Variants: Wire →, Wire ↓, Turn → ↓, Turn ↓ →, Cross (we+ns), Corners (ws+ne), Split W (we+ws), Split N (ne+ns), Merge → (we+ne), Merge ↓ (ws+ns).
+- `symbol` draws the active routes as lines between edge midpoints.
+- Off: both outputs are 0 (bypass breaks the connections).
