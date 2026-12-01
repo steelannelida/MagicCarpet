@@ -26,3 +26,4 @@ Categories are not fixed: move cubes between files freely. Each file lists its c
 
 | Category | File |
 | --- | --- |
+| Math | [math.md](math.md) |
