@@ -17,3 +17,8 @@ Topology-preserving (trapezoidal) designs. Cutoff knobs are log 10..20000 Hz, de
 - Param `poles`: 2 (default), 4, 8. 4 and 8 cascade 2 or 4 identical sections (all modes; Q is per section).
 - Variants: Lowpass, Highpass, Bandpass, Notch, Allpass, Low shelf, High shelf, Peak, Lowpass 4-pole, Lowpass 8-pole.
 - Bandpass has unity (0 dB) gain at the cutoff for any Q; Q sets the bandwidth. State that blows up (non-finite or > 1e9) is reset to 0.
+
+## Differentiator · `filters/differentiator` · 1×1
+
+- Knob `scale`, log 1e-5..10, default 0.001. `W0` any, `E0` control.
+- `E0 = (W0 − previous W0) · sr · scale`. The first sample after loading has previous = its own value (no spike).

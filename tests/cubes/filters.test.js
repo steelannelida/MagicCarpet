@@ -82,3 +82,11 @@ test('filters/svf: stable with high Q and extreme / modulated knobs', () => {
   const e = runCube('filters/svf', { knobs: [1000, 20], inputs: { W0: i => (i === 0 ? 1 : 0) }, n: 20000 }).E[0];
   assert(Math.abs(e[19999]) < 1e-3, 'high-Q ring decays');
 });
+
+test('filters/differentiator: slope of a ramp, scaled', () => {
+  const r = runCube('filters/differentiator', { knobs: [1], inputs: { W0: i => i * 0.001 }, n: 512 });
+  approx(r.E[0][0], 0, 0, 'no first spike');
+  for (let i = 1; i < 512; i++) approx(r.E[0][i], 0.001 * SR, 1e-6, 'slope');
+  approx(runCube('filters/differentiator', { inputs: { W0: i => i * 0.001 }, n: 256 }).E[0][200], 0.001 * SR * 0.001, 1e-6, 'default scale');
+  approx(runCube('filters/differentiator', { inputs: { W0: constant(3) }, n: 256 }).E[0][200], 0, 0, 'constant');
+});
