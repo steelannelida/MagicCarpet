@@ -87,3 +87,18 @@ test('routing/mixerk: each row has its gain, S sums N and all rows', () => {
   assert(runCube('routing/mixerk', {}).E.length === 4, 'default h = 4');
   assert(runCube('routing/mixerk', { h: 2, on: false, inputs: { N0: constant(0.3), W0: constant(1) } }).S[0][5] === 0.3, 'off: N passes');
 });
+
+test('routing/stereo: volume and equal-power pan sum to E0 (left) and E1 (right)', () => {
+  const ins = { W0: constant(1), W1: constant(1), W2: constant(1) };
+  // h=2: knobs = [vol0, vol1, pan0, pan1]
+  const r = runCube('routing/stereo', { h: 2, knobs: [0, 0, -1, 1], inputs: ins, n: 256 });
+  approx(r.E[0][100], 1, 1e-12, 'hard left / hard right: left sum');
+  approx(r.E[1][100], 1, 1e-12, 'right sum');
+  const c = runCube('routing/stereo', { h: 2, knobs: [0, -60, 0, 0], inputs: ins, n: 256 });
+  approx(c.E[0][100], Math.SQRT1_2, 1e-12, 'centre is -3 dB');
+  approx(c.E[1][100], Math.SQRT1_2, 1e-12, 'centre is -3 dB, right');
+  const h3 = runCube('routing/stereo', { h: 3, inputs: ins, n: 128 });
+  assert(h3.E[2].every(v => v === 0), 'E2 is 0');
+  assert(runCube('routing/stereo', { h: 2, on: false, inputs: ins }).E[0][10] === 0, 'off is 0');
+  assert(runCube('routing/stereo', {}).c.h === 4, 'default h = 4');
+});

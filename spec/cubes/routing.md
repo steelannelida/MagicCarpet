@@ -40,3 +40,10 @@
 - Knob `gain` dB (−60..+12, default 0) on every row.
 - `E_i = W_i`. `S0 = N0 + Σ W_i·gain_i` (audio).
 - Off: `E_i = W_i`, `S0 = N0`.
+
+## Stereo mixer · `routing/stereo` · 2×K, K = 2..16 (default 4)
+
+- Column 0 knobs `volume` dB (−60..+12, default 0); column 1 knobs `pan` −1..1, default 0, equal-power: `L = cos((p+1)π/4)`, `R = sin((p+1)π/4)`. Gains interpolated per sample.
+- `W_i` are mono inputs. `E0 = Σ W_i·vol_i·L_i` (left), `E1 = Σ W_i·vol_i·R_i` (right); `E_i` (i ≥ 2) are declared and 0. `N` and `S` are undeclared (N passes to S).
+- Off: all `E` are 0.
+- Minimum height is 2 (a single row has no E1 for the right channel).

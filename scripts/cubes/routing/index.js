@@ -6,6 +6,7 @@ import xfade from './xfade.js';
 import broadcast from './broadcast.js';
 import mixer from './mixer.js';
 import mixerk from './mixerk.js';
+import stereo from './stereo.js';
 
 export default [
   through,
@@ -15,4 +16,5 @@ export default [
   broadcast,
   mixer,
   mixerk,
+  stereo,
 ];
