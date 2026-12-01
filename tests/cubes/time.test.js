@@ -67,3 +67,10 @@ test('time/note2rt: real speed at the root, double an octave up', () => {
   const off = runCube('time/note2rt', { inputs: { W0: constant(0) }, n: 256 });
   assert(off.E[0].every(v => v === 0), 'off');
 });
+
+test('time/rt2note: wraps time at the root frequency', () => {
+  const r = runCube('time/rt2note', { knobs: [69], inputs: { W0: i => (i < 5 ? 0 : (i - 4) / 48000) }, n: 512 });
+  assert(r.E[0][3] === 0, 'off');
+  approx(r.E[0][5], 2 * 440 / 48000, 1e-9, 'phase');
+  assert(r.E[0].slice(5).every(v => v > 0 && v <= 1), 'in (0,1]');
+});

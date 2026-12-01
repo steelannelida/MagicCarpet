@@ -32,3 +32,8 @@ Cubes that make, scale and convert ramps and real time.
 
 - Knob `root` MIDI note 0..127, default 60.
 - While `W0 > 0`, `E0` accumulates `1/sr · f / f_root`, with `f = increment of W0 · sr`; it restarts at 0 when `W0` turns on and is 0 when off. At the root note it runs at real speed (for pitched sample playback).
+
+## Time → note · `time/rt2note` · 1×1
+
+- Knob `root` MIDI note 0..127, default 60.
+- `E0 = wrap01(W0 · mtof(root))` while `W0 > 0`, else 0. Output is a note.
