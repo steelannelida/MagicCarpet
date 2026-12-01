@@ -30,3 +30,10 @@
 - The step plays while any `N_j > 0`; the first such column j (value x) is the playing one. Run position `p = (j + x) / w`; `E0 = wrap01(p · K)`. Otherwise `E0 = W0`.
 - `S` is undeclared: `N` passes through.
 - Off: `E0 = W0`.
+
+## Time step · `sequencing/rt` · K×1, K = 1..16 (default 1)
+
+- Knob `speed` 0.0625..16 (log), default 1.
+- While any `N_j > 0`: `E0` = seconds since the run started × `speed` (first sample `speed/sr`). The run restarts when all `N` were 0 and some `N` turns positive. Otherwise `E0 = W0`.
+- `S` is undeclared: `N` passes through.
+- Off: `E0 = W0`.

@@ -95,3 +95,18 @@ test('sequencing/ramp: position runs across columns', () => {
   const r = runCube('sequencing/ramp', { w: 2, knobs: [1], inputs: { N1: i => (i < 100 ? (i + 1) / 100 : 0) }, n: 128 });
   approx(r.E[0][49], (1 + 0.5) / 2, 1e-12, 'second column is the second half');
 });
+
+test('sequencing/rt: time since the run started times speed', () => {
+  const N0 = i => (i >= 100 && i < 600 ? 0.5 : 0);
+  const r = runCube('sequencing/rt', { knobs: [2], inputs: { W0: constant(7), N0 }, n: 1000 });
+  approx(r.E[0][50], 7, 0, 'W passes');
+  approx(r.E[0][100], 2 / 48000, 1e-12, 'first sample is speed/sr');
+  approx(r.E[0][199], 100 * 2 / 48000, 1e-9, 'counts');
+  approx(r.E[0][700], 7, 0, 'W after the run');
+});
+
+test('sequencing/rt: restarts when all N go 0 then some N turns on', () => {
+  const N0 = i => (i < 200 || i >= 300 ? 0.5 : 0);
+  const r = runCube('sequencing/rt', { knobs: [1], inputs: { N0 }, n: 600 });
+  approx(r.E[0][299 + 1], 1 / 48000, 1e-12, 'restart');
+});
