@@ -32,3 +32,7 @@ Waveshapers read a phase on `W0` (a note or any `(0,1]` ramp) and give 0 when th
 - Waveshaper with skew; `W0` note, `N0` control, `E0` audio.
 - Knob `skew`, 0..1, default 0.5. Skew `s` = knob + `N0` (attenuated), clamped to 0.001..0.999.
 - Phase `x < s`: `E0 = −1 + 2x/s`, else `E0 = 1 − 2(x − s)/(1 − s)`. `x = 0` gives 0.
+
+## Saw · `oscillators/saw` · 1×1
+
+- `E0 = 2·W0 − 1`, audio. `W0 = 0` gives 0. No knob.

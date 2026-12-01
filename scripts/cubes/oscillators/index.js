@@ -3,10 +3,12 @@ import sine from './sine.js';
 import phasor from './phasor.js';
 import oscillator from './oscillator.js';
 import triangle from './triangle.js';
+import saw from './saw.js';
 
 export default [
   sine,
   phasor,
   oscillator,
   triangle,
+  saw,
 ];
