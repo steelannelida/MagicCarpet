@@ -82,3 +82,12 @@ test('math/max: E = max(W, N + knob)', () => {
   approx(bin('math/max', 5, 2), 5, 1e-9);
   approx(bin('math/max', 5, 1, 3), 5, 1e-9, 'N + knob');
 });
+
+test('math/compare: each op, N + knob', () => {
+  const t = (op, w, k, r) => approx(bin('math/compare', w, k, undefined, { op }), r, 1e-9, op + ' ' + w + ' ' + k);
+  t('>', 1, 0, 1); t('>', 0, 0, 0); t('≥', 0, 0, 1); t('≥', -1, 0, 0);
+  t('<', -1, 0, 1); t('<', 0, 0, 0); t('≤', 0, 0, 1); t('≤', 1, 0, 0);
+  t('=', 2, 2, 1); t('=', 2, 3, 0); t('≠', 2, 3, 1); t('≠', 2, 2, 0);
+  approx(bin('math/compare', 1, 0, 1, { op: '>' }), 0, 1e-9, 'N + knob = 1, 1 > 1 false');
+  approx(bin('math/compare', 1, 0), 1, 1e-9, 'default op >');
+});

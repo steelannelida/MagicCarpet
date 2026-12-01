@@ -56,3 +56,9 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Knob `floor`, default −∞ (number, soft, shows -∞).
 - `E0 = max(W0, N0 + floor)`; type of W0. The neutral default passes W0 through.
+
+## Compare · `math/compare` · 1×1
+
+- Param `op`: `>`, `≥`, `<`, `≤`, `=`, `≠` (default `>`); one library variant per op. Symbol shows the op.
+- Knob `than`, default 0 (number, soft).
+- `E0 = 1` if `W0 op (N0 + than)` else 0; type `control`. `=`/`≠` compare within 1e-9.

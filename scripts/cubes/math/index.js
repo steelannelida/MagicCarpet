@@ -10,6 +10,7 @@ import exp from './exp.js';
 import log from './log.js';
 import min from './min.js';
 import max from './max.js';
+import compare from './compare.js';
 
 export default [
   plus,
@@ -23,4 +24,5 @@ export default [
   log,
   min,
   max,
+  compare,
 ];
