@@ -17,3 +17,7 @@ Memoryless waveshapers. Each is 1×1: `W0` any signal, `N0` control (adds dB to 
 ## Wrap · `shapers/wrap` · 1×1
 
 - `f = ((x + 1) mod 2, floored) − 1`. Values leaving ±1 reappear on the other side (wavewarping).
+
+## Softplus · `shapers/softplus` · 1×1
+
+- `f(x) = ln(1 + eˣ)`, computed as `max(0, x) + log1p(exp(−|x|))` so large inputs stay finite. Note `f(0) = ln 2`.

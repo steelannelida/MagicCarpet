@@ -29,3 +29,10 @@ test('shapers/wrap: wraps at ±1', () => {
   const f = x => sh('shapers/wrap', x);
   approx(f(0), 0); approx(f(0.5), 0.5); approx(f(1.5), -0.5); approx(f(-1.5), 0.5); approx(f(2.5), 0.5); approx(f(-1), -1);
 });
+
+test('shapers/softplus: ln(1+e^x), stable', () => {
+  approx(sh('shapers/softplus', 0), Math.LN2, 1e-12);
+  approx(sh('shapers/softplus', 2), Math.log(1 + Math.exp(2)), 1e-12);
+  approx(sh('shapers/softplus', -50), 0, 1e-20);
+  approx(sh('shapers/softplus', 1e6, { knobs: [48] }), 1e6 * Math.pow(10, 48 / 20), 1e-3 * 1e8, 'no overflow');
+});
