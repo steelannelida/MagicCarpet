@@ -1,13 +1,28 @@
 # Cubes
 
-Each category file lists its cubes. An entry has a heading `## name` and states:
+## Definition
 
-- the `type` string, the knob (unit, range, step) and `params`;
-- the behaviour of every output as a short rule;
-- how `on` is used.
+Each cube type is one module (`scripts/cubes/<category>/<name>.js`) exporting an object:
 
-| Category | Cubes |
+| Field | Meaning |
 | --- | --- |
-| [sequencing.md](sequencing.md) | clock, sequencer, step |
-| [oscillators.md](oscillators.md) | phasor, sine |
-| [mixing.md](mixing.md) | mix, out |
+| `type` | codename `category/name` |
+| `name`, `symbol`, `help`, `synonyms` | display name, inline SVG symbol (24×24, `currentColor`), user-facing description, search words |
+| `category` | library group and cube colour ([categories](#categories)) |
+| `size`, `resize` | default `{w, h}`; allowed ranges `{w:[min,max], h:[min,max]}` for variable-size cubes |
+| `ports(c)` | declared ports per side: `{W:[…h], N:[…w], E:[…h], S:[…w]}`; each entry is a type, `{type, enabled:false}`, or null |
+| `knobs(c)` | one knob per cell at most: `{cell:[x,y], name, unit, min, max, def, step, scale:'lin'|'log'|'int', ui:'arc'|'number'|'staff'|'none', soft}` |
+| `params` | settings shown in the inspector: `{key, name, type:'enum'|'number'|'bool', options, def}` |
+| `variants` | library entries with preset params |
+| `toggle` | what on/off means for this cube |
+| `init(c)`, `process(c, n, ctx)`, `bypass(c, n, ctx)` | audio: state, processing when on, processing when off |
+| `draw(g, c, ui)` | optional extra drawing at full zoom |
+
+The `help` text is what the user sees; the category files below are the spec for behaviour.
+
+## Categories
+
+Categories are not fixed: move cubes between files freely. Each file lists its cubes with ports, knobs, params and the rule for every output.
+
+| Category | File |
+| --- | --- |

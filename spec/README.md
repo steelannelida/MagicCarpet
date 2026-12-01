@@ -15,11 +15,12 @@ The spec describes the project as it is now. It is the source of truth: a change
 | File | Content |
 | --- | --- |
 | [grid.md](grid.md) | cells, ports, edges |
-| [signals.md](signals.md) | signal scales |
+| [signals.md](signals.md) | signal types and conventions |
 | [engine.md](engine.md) | audio processing |
 | [protocol.md](protocol.md) | messages between UI and engine |
-| [ui.md](ui.md) | rendering, notation, interaction |
+| [ui.md](ui.md) | screen layout, rendering, tools, interaction |
 | [platform.md](platform.md) | browser, packaging, power |
-| [demo-patch.md](demo-patch.md) | the built-in patch |
+| [storage.md](storage.md) | project format, saving, history |
+| [layout.md](layout.md) | source tree |
 | [testing.md](testing.md) | what is verified and how |
 | [cubes/](cubes/README.md) | one file per cube category |

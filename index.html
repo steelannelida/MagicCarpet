@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cube Grid</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top">
+  <nav id="menubar"></nav>
+  <div id="toolbar"></div>
+  <div id="engine">
+    <span id="cpu" title="Audio engine CPU load"><i></i><b>CPU –</b></span>
+    <button id="power" title="Audio engine on/off"><i></i><span>ENGINE</span></button>
+  </div>
+</header>
+<aside id="left">
+  <input id="search" type="search" placeholder="Search cubes, categories, history…" autocomplete="off">
+  <section id="library"></section>
+  <section id="history"><h2>History</h2><ol></ol></section>
+</aside>
+<main id="stage"><canvas id="grid"></canvas><input id="knob-edit" type="text" spellcheck="false" hidden></main>
+<footer id="bottom"><div id="info"></div><div id="inspector"></div></footer>
+<div id="dialog" hidden></div>
+<script type="module" src="scripts/ui/app.js"></script>
+</body>
+</html>

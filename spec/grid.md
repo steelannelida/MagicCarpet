@@ -2,23 +2,28 @@
 
 ## Cells and cubes
 
-- The grid is a sparse lattice of square cells at integer (x, y); x grows right, y grows down.
-- A cube has a stable string `id`, a `type`, a position, a width `w` in cells (height is always 1), a `knob` value in its own units, an `on` flag and optional `params`.
+- The grid is a sparse lattice of square cells at integer (x, y); x grows right, y grows down. One project has one grid.
+- A cube occupies a `w × h` rectangle. Cubes never overlap.
+- A cube has a stable `id`, a `type`, a position and size, an `on` flag, `knobs` (values), `params` (settings) and `inputs` (per-input gain and enabled flag).
 - Cube state belongs to the `id`, never to the position.
 
 ## Ports
 
-- Inputs: `W` (left) and `N` (top). Outputs: `E` (right) and `S` (bottom).
-- A multi-cell cube has `W` on its leftmost cell and `E` on its rightmost. Every cell has its own `N` and `S` (`N0..`, `S0..`).
-- A cube that does not define `S` passes `N` to `S` unchanged.
+- Every row `i` of a cube has an input `Wi` on the left and an output `Ei` on the right. Every column `j` has an input `Nj` on top and an output `Sj` at the bottom.
+- A cube type declares the signal type of each port it uses. An undeclared output passes the opposite input through unattenuated (`Ei = Wi`, `Sj = Nj`), on or off.
+- Each input has a gain (default 1) and an enabled flag. A type can declare an input disabled by default. Gain and enabling apply before the cube sees the signal; gain changes ramp over one block.
 
 ## Edges
 
-- Edges come only from adjacency: `E` of a cube's rightmost cell feeds the `W` of the cube in the next cell to the right; `S` of a cell feeds the `N` of the cell below.
+- Edges come only from adjacency. `Ei` feeds the `W` of the cube whose leftmost column is the next cell to the right; `Sj` feeds the `N` of the cube whose top row is the next cell down. A cell that is not on the receiving cube's left (top) edge receives nothing.
 - An empty cell passes nothing; an unconnected input reads 0.
-- Edges have no delay, no gain and cannot be muted. The graph is a DAG by construction.
-- The rule is the pure function `computeEdges(cubes)`.
+- Edges have no delay. Flow is only right and down, so the graph is a DAG.
+- The rule is the pure function `computeEdges(project)`.
+
+## On and off
+
+- What "off" means is up to the cube type. The default: `Ei = Wi` and `Sj = Nj`, unattenuated.
 
 ## Open
 
-- Cubes taller than one cell.
+- Edges cannot be muted except through the receiving input's enabled flag.

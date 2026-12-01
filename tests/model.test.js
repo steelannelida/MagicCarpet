@@ -1,0 +1,94 @@
+import { test, assert, approx } from './harness.js';
+import './fixtures.js';
+import { Project, computeEdges, resolveTypes, topology, topoOrder } from '../scripts/model/project.js';
+import { newCube } from '../scripts/model/cube.js';
+import { apply, History, isStructural } from '../scripts/model/commands.js';
+
+const mk = (type, x, y, o = {}) => newCube(type, { x, y, ...o });
+function project(...cubes) { const p = new Project(); for (const c of cubes) p.cubes.set(c.id, c); return p; }
+
+test('model: edges between 1x1 neighbours', () => {
+  const a = mk('test/const', 0, 0), b = mk('test/gain', 1, 0), d = mk('test/gain', 0, 1);
+  const e = computeEdges(project(a, b, d));
+  assert(e.some(x => x.from === a.id && x.out === 'E0' && x.to === b.id && x.inp === 'W0'), 'E->W');
+  assert(e.some(x => x.from === a.id && x.out === 'S0' && x.to === d.id && x.inp === 'N0'), 'S->N');
+  assert(e.length === 2, 'no other edges, got ' + e.length);
+});
+
+test('model: multi-cell cube ports map by row and column', () => {
+  const w = mk('test/wide', 1, 0);                    // 3x2 at x=1..3, y=0..1
+  const left = mk('test/const', 0, 1);                // feeds W1 of wide
+  const below = mk('test/gain', 3, 2);                // under column 2 of wide
+  const right = mk('test/gain', 4, 1);                // right of row 1
+  const e = computeEdges(project(w, left, below, right));
+  assert(e.some(x => x.from === left.id && x.to === w.id && x.inp === 'W1'), 'W1');
+  assert(e.some(x => x.from === w.id && x.out === 'S2' && x.to === below.id && x.inp === 'N0'), 'S2 -> N0');
+  assert(e.some(x => x.from === w.id && x.out === 'E1' && x.to === right.id && x.inp === 'W0'), 'E1 -> W0');
+});
+
+test('model: E only enters a cube at its leftmost column', () => {
+  const w = mk('test/wide', 1, 0), above = mk('test/const', 2, -1);
+  const e = computeEdges(project(w, above));
+  assert(e.length === 1 && e[0].inp === 'N1', 'only the S->N1 edge');
+});
+
+test('model: occupancy and free()', () => {
+  const p = project(mk('test/wide', 0, 0));
+  assert(!p.free(2, 1, 1, 1), 'occupied');
+  assert(p.free(3, 0, 1, 2), 'free');
+  assert(p.free(0, 0, 3, 2, new Set([...p.cubes.keys()])), 'ignoring itself');
+});
+
+test('model: types follow inputs through same() and passthrough', () => {
+  const a = mk('test/const', 0, 0), b = mk('test/gain', 1, 0), d = mk('test/gain', 1, 1);
+  const p = project(a, b, d), t = resolveTypes(p);
+  assert(t.get(b.id + ':E0') === 'control', 'same:W0 gives control, got ' + t.get(b.id + ':E0'));
+  assert(t.get(d.id + ':E0') === 'control', 'unconnected same() uses fallback');
+  assert(t.get(b.id + ':S0') === null, 'S passthrough with nothing above is null');
+});
+
+test('model: commands apply and undo', () => {
+  const p = project(), h = new History();
+  const c = mk('test/gain', 0, 0);
+  const run = (label, cmd) => h.push(label, cmd, apply(p, cmd));
+  run('add', { op: 'add', cube: c });
+  run('knob', { op: 'setKnob', id: c.id, i: 0, value: 0.25 });
+  run('move', { op: 'move', id: c.id, x: 5, y: 3 });
+  run('input', { op: 'setInput', id: c.id, port: 'W0', enabled: false });
+  assert(p.at(5, 3) && p.cubes.get(c.id).knobs[0] === 0.25, 'applied');
+  h.undo(p); assert(p.cubes.get(c.id).inputs.W0.enabled === true, 'input undone');
+  h.undo(p); assert(p.at(0, 0) && !p.at(5, 3), 'move undone');
+  h.undo(p); approx(p.cubes.get(c.id).knobs[0], 1, 0, 'knob undone');
+  h.undo(p); assert(p.cubes.size === 0, 'add undone');
+  h.redo(p); h.redo(p); h.redo(p);
+  assert(p.at(5, 3) && p.cubes.get(c.id).knobs[0] === 0.25, 'redone');
+  assert(isStructural({ op: 'batch', cmds: [{ op: 'setKnob' }, { op: 'move' }] }) && !isStructural({ op: 'setKnob' }), 'structural');
+});
+
+test('model: resize keeps knobs and undo restores', () => {
+  const p = project(), c = mk('test/wide', 0, 0);
+  apply(p, { op: 'add', cube: c });
+  const inv = apply(p, { op: 'resize', id: c.id, w: 5, h: 2 });
+  assert(p.cubes.get(c.id).w === 5 && !p.free(4, 0, 1, 1), 'resized');
+  apply(p, inv);
+  assert(p.cubes.get(c.id).w === 3 && p.free(4, 0, 1, 1), 'restored');
+});
+
+test('model: JSON round trip', () => {
+  const p = project(mk('test/const', 0, 0, { knobs: [0.75] }), mk('test/wide', 2, 2));
+  p.name = 'x';
+  const q = Project.fromJSON(JSON.parse(JSON.stringify(p.toJSON())));
+  assert(q.name === 'x' && q.cubes.size === 2, 'cubes');
+  assert(JSON.stringify(q.toJSON()) === JSON.stringify(p.toJSON()), 'identical');
+});
+
+test('model: topology table carries effective inputs', () => {
+  const p = project(mk('test/gain', 0, 0));
+  const t = topology(p);
+  assert(t.cubes[0].inputs.W0.enabled === true && t.cubes[0].inputs.W0.gain === 1, 'defaults');
+});
+
+test('model: topoOrder puts producers first', () => {
+  const o = topoOrder(['b', 'a', 'c'], [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }]);
+  assert(o.join() === 'a,b,c', o.join());
+});

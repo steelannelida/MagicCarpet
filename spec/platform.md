@@ -2,13 +2,14 @@
 
 ## Packaging
 
-- The app is one file, `prototype/index.html`, with no build step. Scripts are separate blocks: the engine, the patch model and the UI.
-- The engine block is plain text; it is loaded into an AudioWorklet from a Blob URL.
+- Plain JavaScript ES modules, no build step. Serve the repository root with any static server (`python3 -m http.server`) and open `index.html`. GitHub Pages works as is. `file://` does not (modules).
+- See [layout.md](layout.md) for the source tree.
 
 ## Power
 
-- The audio engine is off until the user presses POWER. The first press creates the AudioContext and the worklet; later presses suspend and resume it, keeping all state.
-- There is no transport; play and stop belong to the clock cube.
+- The audio engine is off until the user presses ENGINE. The first press creates the AudioContext and the worklet; later presses suspend and resume it, keeping all state.
+- Audio input asks for the microphone only when the project contains an audio input cube.
+- There is no transport; play and stop belong to clock cubes.
 
 ## Browsers
 

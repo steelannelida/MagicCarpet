@@ -1,15 +1,14 @@
 # Testing
 
-## Offline engine test
+## Suite
 
-`prototype/test.html` loads the engine and patch model from `index.html` and renders 4 s at 48 kHz without an audio device. It checks:
+`tests/index.html` runs in a browser against a static server; `tests/run.sh` runs it in headless Chrome and prints failures and `RESULT: PASS` or `FAIL`.
 
-- all cubes are scheduled and the output has no NaN;
-- in every step, each voice has the expected amplitude at its note (within 25 %) when its step is on and under 0.02 when it is off;
-- after the clock stops, the output is silent.
-
-Run: `chrome --headless --allow-file-access-from-files --virtual-time-budget=60000 --dump-dom prototype/test.html` and look for `RESULT: PASS`.
+- `model.test.js`: edges (including multi-cell cubes), occupancy, type resolution, commands and undo, JSON round trip.
+- `engine.test.js`: order, default bypass, undeclared outputs, input gain and enabling, knob smoothing, state across topology swaps, stats, output clamping. Uses test-only cube types from `fixtures.js`.
+- `cubes/<category>.test.js`: behaviour of each cube, run through the real `processCube` by `helpers.js` (`runCube`).
+- Every registered cube is also checked automatically: it has the required spec fields and runs on and off without NaN.
 
 ## Gaps
 
-No tests for the UI, interaction, notation or real audio output. Those are checked by hand.
+- No automated tests for the UI or real audio output; those are checked by hand.
