@@ -3,8 +3,8 @@
 ## Screen
 
 - Top: menu bar (File, Edit, View, Help) and toolbar. Top right: CPU meter and ENGINE on/off. Open menus draw above everything else.
-- Toolbar, as icon buttons with the name and shortcut in the tooltip: new, open, save; the tools; cut, copy, paste; undo, redo; computer keyboard. Then the project name.
-- Left: search box, cube library by collapsible category, action history (collapsible, collapsed by default; the state is remembered). The search filters the library and the history by name, category, type, description and synonyms.
+- Toolbar, as icon buttons with the name and shortcut in the tooltip: new, open, save, download, upload; the tools; cut, copy, paste; undo, redo; computer keyboard. Then the project name. Hovering a button also describes it in the bottom panel.
+- Left: search box, cube library by collapsible category (four square tiles per row showing the symbol; the name is in the tooltip and the bottom panel), action history (collapsible, collapsed by default; the state is remembered). The search filters the library and the history by name, category, type, description and synonyms.
 - Centre: the grid.
 - Bottom: description of the hovered library item or cube (or the selection), and the inspector of the selected cube.
 
@@ -33,10 +33,15 @@
 - Paint (B): click or drag on empty cells places copies of the brush. The brush is the clicked library item, or the selected cube when B is pressed. Alt+click picks a cube as the brush.
 - Erase (E): click or drag removes cubes.
 - Tile (T): drag a rectangle; it fills with copies of the selection (or the brush) wherever a whole copy fits.
+- Wire (W): drag a path over empty cells or wires to lay wire cubes (`routing/through`), with turns where it bends. Paths run right and down only; dragging back removes the last cells. The first piece takes its input from the side with a neighbour, the last sends to the side with a neighbour (otherwise straight on). On an existing wire the route is added, making a crossing or merge.
+- Insert (I): click a grid line to insert an empty column or row across the whole grid; everything beyond shifts by one. Each connection across the line gets a straight wire in the new cell; a resizable cube spanning the line grows by one; a fixed one blocks the insert. Edit → Delete column/row at cursor is the reverse: cubes inside go, spanning resizable cubes shrink, the rest closes up.
 - Pan (H).
-- Cut, copy, paste, duplicate (⌘X/C/V/D): paste and duplicate show a ghost that follows the pointer; click places it if it fits, Esc cancels.
+- Esc: cancels placing; otherwise returns to Select from another tool; in Select clears the selection.
+- Cursor: one grid cell, drawn with corner brackets in the Select tool. Clicking an empty cell puts it there; clicking a cube puts it on the cube's top-left cell; a rectangle selection puts it on the rectangle's corner. Arrows move it when nothing is selected (with a selection they move the cubes, and the cursor follows). Esc keeps it.
+- Cut, copy, paste, duplicate (⌘X/C/V/D): paste places at the cursor when it fits there; otherwise, and for duplicate, a ghost follows the pointer; click places it if it fits, Esc cancels.
+- Wires give way: a non-wire cube moved, nudged, pasted, painted, dropped or resized onto wire cubes replaces them (one undo step). Other cubes block.
 - Library: click an item to make it the brush (Paint tool); drag an item onto the grid to place one.
-- Resize: a selected variable-size cube shows a handle in its bottom-right corner; size can also be typed in the inspector.
+- Resize: a selected cube shows a handle in its bottom-right corner. Dragging it resizes along the cube's resizable sides and fills identical copies along fixed sides, like a spreadsheet fill handle (copies that do not fit are skipped). Size can also be typed in the inspector.
 
 ## Direct manipulation
 

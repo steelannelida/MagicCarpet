@@ -12,7 +12,7 @@ JSON: `{format:'cubegrid', version:1, name, view:{s, ox, oy}, cubes:[{id, type, 
 
 - The current project is autosaved to browser local storage after every change and restored on start.
 - Named projects are saved in local storage (File → Save, Open…).
-- Files: File → Export writes `<name>.cubegrid.json`; Import reads one.
+- Files: Download (File menu or toolbar) writes `<name>.cubegrid.json`; Upload reads one.
 - Examples live in `examples/` and are listed in `examples/index.json`. With no autosave, the first example opens.
 - `examples/make.html` builds them from the cube definitions; `python3 examples/make.py` rewrites the JSON files.
 

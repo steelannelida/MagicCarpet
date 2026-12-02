@@ -30,7 +30,7 @@ app.newProject();
 app.view.s = 72; app.view.ox = 20; app.view.oy = 20;
 
 await test('library click picks a brush and the paint tool', async () => {
-  const item = [...doc.querySelectorAll('#library .item')].find(n => n.textContent.startsWith('Note step'));
+  const item = [...doc.querySelectorAll('#library .item')].find(n => n.dataset.name === 'Note step');
   assert(item, 'library has Note step');
   const r = item.getBoundingClientRect(), p = { clientX: r.left + 5, clientY: r.top + 5 };
   item.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, ...p }));
@@ -46,7 +46,7 @@ await test('paint places cubes along a drag, one history step', async () => {
 });
 
 await test('library drag places one cube', async () => {
-  const item = [...doc.querySelectorAll('#library .item')].find(n => n.textContent.startsWith('Sequencer'));
+  const item = [...doc.querySelectorAll('#library .item')].find(n => n.dataset.name === 'Sequencer');
   const r = item.getBoundingClientRect(), dest = at(1, 0, 0.3, 0.5);
   item.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 5, clientY: r.top + 5 }));
   win.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true, ...dest }));
@@ -163,10 +163,69 @@ await test('autosave and reload keep the project', async () => {
 await test('inspector shows params and edits them', async () => {
   const c = cubeAt(2, 1);
   app.selection = new Set([c.id]); app.emit('change');
-  const sel = doc.querySelector('#inspector select');
-  assert(sel, 'repeats select present');
+  const sel = [...doc.querySelectorAll('#inspector .row')].find(r => r.textContent.startsWith('repeats')).querySelector('input');
+  assert(sel, 'repeats input present');
   sel.value = '3'; sel.dispatchEvent(new win.Event('change'));
   assert(app.project.cubes.get(c.id).params.repeats === 3, 'repeats = 3');
+});
+
+const add = (type, x, y, o = {}) => { const c = { ...app.newCube(type, o), x, y }; app.exec('add', { op: 'add', cube: c }); return c; };
+
+await test('Esc leaves the paint tool, then clears the selection', async () => {
+  app.setTool('paint'); key('Escape');
+  assert(app.tool === 'select', 'back to select');
+  app.selection = new Set([cubeAt(2, 1).id]); key('Escape');
+  assert(app.selection.size === 0, 'selection cleared');
+});
+
+await test('paste goes to the cursor; arrows move the cursor', async () => {
+  app.setTool('select');
+  app.selection = new Set([cubeAt(2, 1).id]); app.actions.copy();
+  await click(9, 8); key('ArrowRight');
+  assert(app.cursor.x === 10 && app.cursor.y === 8, 'cursor ' + JSON.stringify(app.cursor));
+  key('v', { metaKey: true });
+  assert(cubeAt(10, 8) && cubeAt(10, 8).type === 'sequencing/note' && !app.placing, 'pasted at cursor');
+});
+
+await test('wire tool lays straight wires and turns', async () => {
+  app.setTool('wire');
+  const a = at(11, 2), b = at(13, 2), c = at(13, 4);
+  ptr('pointerdown', a); ptr('pointermove', at(12, 2)); ptr('pointermove', b); ptr('pointermove', at(13, 3)); ptr('pointermove', c); ptr('pointerup', c); await sleep(10);
+  const p = (x, y) => cubeAt(x, y) && cubeAt(x, y).type === 'routing/through' && Object.keys(cubeAt(x, y).params).filter(k => cubeAt(x, y).params[k]).join();
+  assert(p(11, 2) === 'we' && p(12, 2) === 'we' && p(13, 2) === 'ws' && p(13, 3) === 'ns' && p(13, 4) === 'ns', [p(11, 2), p(12, 2), p(13, 2), p(13, 3), p(13, 4)].join('|'));
+  key('Escape');
+});
+
+await test('a cube moved onto a wire replaces it', async () => {
+  const note = cubeAt(10, 8);
+  app.selection = new Set([note.id]);
+  await dragCells([10, 8, 0.5, 0.9], [12, 2, 0.5, 0.9]);
+  assert(cubeAt(12, 2) && cubeAt(12, 2).id === note.id, 'note now at (12,2)');
+  app.undo();
+  assert(cubeAt(12, 2) && cubeAt(12, 2).type === 'routing/through', 'undo brings the wire back');
+});
+
+await test('insert column keeps connections with a wire; delete closes up', async () => {
+  const a = add('oscillators/sine', 20, 0), b = add('routing/gain', 21, 0);
+  assert(app.insertLine({ axis: 'x', at: 21 }), 'inserted');
+  assert(app.project.cubes.get(b.id).x === 22 && cubeAt(21, 0) && cubeAt(21, 0).params.we, 'wire at the gap');
+  assert(app.edges.some(e => e.to === b.id && e.inp === 'W0'), 'still connected');
+  app.setCursor(21, 0); app.deleteLine({ axis: 'x', at: 21 });
+  assert(app.project.cubes.get(b.id).x === 21 && cubeAt(21, 0).id === b.id, 'closed up');
+});
+
+await test('resize handle fills copies of a fixed-size cube', async () => {
+  const c = add('oscillators/sine', 20, 5);
+  app.selection = new Set([c.id]); app.emit('select'); app.setTool('select');
+  await dragCells([20, 5, 0.92, 0.92], [22, 5, 0.5, 0.5]);
+  assert(cubeAt(21, 5) && cubeAt(22, 5) && cubeAt(22, 5).type === 'oscillators/sine', 'filled 2 copies');
+});
+
+await test('toolbar hover describes the tool', async () => {
+  const b = doc.querySelector('#toolbar button[title^="Wire"]');
+  b.dispatchEvent(new win.MouseEvent('mouseenter')); app.emit('hover');
+  assert(doc.getElementById('info').textContent.includes('Wire'), 'info shows the wire tool');
+  b.dispatchEvent(new win.MouseEvent('mouseleave'));
 });
 
 out.push(`\n${out.length - fails.length}/${out.length} passed`, fails.length ? 'RESULT: FAIL' : 'RESULT: PASS');

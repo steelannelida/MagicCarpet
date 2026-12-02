@@ -45,7 +45,7 @@ export class View {
     }
     if (full) {
       if (o.cx === c.w - 1 && o.cy === 0 && fx > 0.8 && fy < 0.2) return { ...base, kind: 'led' };
-      if (app.selection.has(c.id) && app.selection.size === 1 && def.resize && o.cx === c.w - 1 && o.cy === c.h - 1 && fx > 0.82 && fy > 0.82) return { ...base, kind: 'resize' };
+      if (app.selection.has(c.id) && app.selection.size === 1 && o.cx === c.w - 1 && o.cy === c.h - 1 && fx > 0.82 && fy > 0.82) return { ...base, kind: 'resize' };
       const ks = knobsOf(c);
       const i = ks.findIndex(k => (k.cell[0] === o.cx || k.ui === 'staff') && k.cell[1] === o.cy && k.ui !== 'none');   // a staff spans the row
       if (i >= 0) {
@@ -137,7 +137,7 @@ export class View {
     const lx = x + w - s * 0.1, ly = y + s * 0.1;
     g.beginPath(); g.arc(lx, ly, s * 0.04, 0, 7);
     g.fillStyle = c.on ? hsl(hue, 90, 60) : hsl(hue, 10, 25); g.fill();
-    if (this.app.selection.has(c.id) && this.app.selection.size === 1 && def.resize) {
+    if (this.app.selection.has(c.id) && this.app.selection.size === 1) {
       g.fillStyle = hsl(0, 0, 85, 0.8);
       g.beginPath(); g.moveTo(x + w - 2, y + h - s * 0.14); g.lineTo(x + w - 2, y + h - 2); g.lineTo(x + w - s * 0.14, y + h - 2); g.fill();
     }
@@ -212,8 +212,22 @@ export class View {
     const app = this.app, g = this.g, s = this.s;
     g.lineWidth = 2; g.strokeStyle = hsl(190, 90, 70);
     for (const id of app.selection) { const c = app.project.cubes.get(id); if (c) g.strokeRect(this.sx(c.x) + 1, this.sy(c.y) + 1, c.w * s - 2, c.h * s - 2); }
+    if (app.cursor && app.tool === 'select') {                 // keyboard cursor: corner brackets
+      const x = this.sx(app.cursor.x), y = this.sy(app.cursor.y), k = Math.max(4, s * 0.18);
+      g.strokeStyle = hsl(150, 80, 60, 0.9); g.lineWidth = 2; g.beginPath();
+      for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + s, y, -1, 1], [x, y + s, 1, -1], [x + s, y + s, -1, -1]]) {
+        g.moveTo(cx + dx * k, cy + dy * 1.5); g.lineTo(cx + dx * 1.5, cy + dy * 1.5); g.lineTo(cx + dx * 1.5, cy + dy * k);
+      }
+      g.stroke();
+    }
     const ov = app.overlay;
     if (!ov) return;
+    if (ov.line) {                                              // insert tool: the grid line under the pointer
+      g.strokeStyle = hsl(150, 80, 60, 0.9); g.lineWidth = 3; g.beginPath();
+      if (ov.line.axis === 'x') { const x = this.sx(ov.line.at); g.moveTo(x, 0); g.lineTo(x, this.H); }
+      else { const y = this.sy(ov.line.at); g.moveTo(0, y); g.lineTo(this.W, y); }
+      g.stroke();
+    }
     if (ov.rect) {
       const r = ov.rect;
       g.setLineDash([5, 4]); g.lineWidth = 1; g.strokeStyle = hsl(190, 80, 70);

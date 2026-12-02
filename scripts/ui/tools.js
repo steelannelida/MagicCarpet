@@ -1,10 +1,11 @@
-// Pointer interaction on the grid: tools (select, paint, erase, tile, pan) and direct manipulation
-// (knobs, input gain, on/off, move, resize, placing pasted cubes).
+// Pointer interaction on the grid: tools (select, paint, erase, tile, wire, insert, pan) and direct manipulation
+// (knobs, input gain, on/off, move, resize/fill, placing pasted cubes).
 import { newCube, newId, clone, knobsOf, inputOf, defOf } from '../model/cube.js';
 import { knobFraction, fromFraction, parseValue, formatKnob, noteName } from './draw.js';
 import { LOD } from './view.js';
 
 const DRAG_PX = 4;
+const isWire = c => c.type === 'routing/through';
 
 export function initTools(app) {
   const cv = document.getElementById('grid'), view = app.view;
@@ -12,8 +13,21 @@ export function initTools(app) {
   const local = ev => { const b = cv.getBoundingClientRect(); return { px: ev.clientX - b.left, py: ev.clientY - b.top }; };
 
   // ---- helpers shared with keys/panels
+  app.newCube = newCube;
   app.cubesAt = (cubes, dx, dy) => cubes.map(c => ({ ...c, x: c.x + dx, y: c.y + dy }));
-  app.fits = (cubes, ignore) => cubes.every(c => app.project.free(c.x, c.y, c.w, c.h, ignore));
+  // Where cubes may go: on empty cells, or over wires (a non-wire cube replaces the wires it covers).
+  app.placement = (cubes, ignore) => {
+    const replace = new Set();
+    for (const c of cubes) for (let j = 0; j < c.h; j++) for (let i = 0; i < c.w; i++) {
+      const o = app.project.at(c.x + i, c.y + j);
+      if (!o || (ignore && ignore.has(o.c.id))) continue;
+      if (isWire(o.c) && !isWire(c)) replace.add(o.c.id); else return { ok: false, replace: [] };
+    }
+    return { ok: true, replace: [...replace] };
+  };
+  app.fits = (cubes, ignore) => app.placement(cubes, ignore).ok;
+  const removals = ids => ids.map(id => ({ op: 'remove', id }));
+  app.setCursor = (x, y) => { app.cursor = { x, y }; app.emit('cursor'); };
   app.copySelection = () => {
     const ids = app.selection, b = app.project.bounds(ids);
     if (!b) return null;
@@ -30,15 +44,16 @@ export function initTools(app) {
   // ---- placing (paste/duplicate/library drop)
   function placeGhosts(clip, cell) {
     const cubes = clip.cubes.map(c => ({ ...c, x: c.x + cell.x, y: c.y + cell.y }));
-    const ok = app.fits(cubes);
-    return { cubes, ok, ghosts: cubes.map(c => ({ ...c, ok })) };
+    const { ok, replace } = app.placement(cubes);
+    return { cubes, ok, replace, ghosts: cubes.map(c => ({ ...c, ok })) };
   }
   function place(clip, cell, label) {
-    const { cubes, ok } = placeGhosts(clip, cell);
+    const { cubes, ok, replace } = placeGhosts(clip, cell);
     if (!ok) return false;
     const fresh = cubes.map(c => ({ ...clone(c), id: newId() }));
-    app.exec(label, { op: 'batch', cmds: fresh.map(cube => ({ op: 'add', cube })) });
+    app.exec(label, { op: 'batch', cmds: [...removals(replace), ...fresh.map(cube => ({ op: 'add', cube }))] });
     app.selection = new Set(fresh.map(c => c.id));
+    app.setCursor(cell.x, cell.y);
     return true;
   }
   app.place = place;
@@ -88,6 +103,8 @@ export function initTools(app) {
         drag = { kind: 'paint', cmds: [], invs: [] }; paintAt(cell);
       } else if (app.tool === 'erase') { drag = { kind: 'erase', cmds: [], invs: [] }; eraseAt(cell); }
       else if (app.tool === 'tile') drag = { kind: 'tile', x0: cell.x, y0: cell.y };
+      else if (app.tool === 'wire') { drag = { kind: 'wire', path: [{ x: cell.x, y: cell.y }], bad: false }; wireOverlay(drag); }
+      else if (app.tool === 'insert') { insertAtLine(lineAt(px, py)); return; }
     }
     if (drag) try { cv.setPointerCapture(ev.pointerId); } catch {}
   });
@@ -100,12 +117,13 @@ export function initTools(app) {
     }
     if (h.kind === 'led') { app.exec(`${h.def.name}: ${h.c.on ? 'off' : 'on'}`, { op: 'setOn', id: h.c.id, value: !h.c.on }); return null; }
     if (h.c && !ev.shiftKey && !app.selection.has(h.c.id)) { app.selection = new Set([h.c.id]); app.emit('select'); }
+    if (h.c) app.setCursor(h.c.x, h.c.y);
     if (h.kind === 'knob') {
       const v = h.c.knobs[h.i], k = h.k;
       const start = isFinite(v) ? v : v > 0 ? k.max : k.min;
       return { ...base, kind: 'knob', c: h.c, i: h.i, k, v0: v, raw: k.scale === 'log' ? knobFraction(k, start) : start, value: v };
     }
-    if (h.kind === 'resize') return { ...base, kind: 'resize', c: h.c };
+    if (h.kind === 'resize') return { ...base, kind: 'resize', c: h.c, def: h.def };
     if (h.kind === 'body') {
       if (ev.shiftKey) { app.selection.has(h.c.id) ? app.selection.delete(h.c.id) : app.selection.add(h.c.id); app.emit('select'); return null; }
       return { ...base, kind: 'move', cell: h.cell };
@@ -118,9 +136,9 @@ export function initTools(app) {
     const t = app.brushCube();
     if (!t) return;
     const cube = { ...t, id: newId(), x: cell.x, y: cell.y };
-    if (!app.project.free(cube.x, cube.y, cube.w, cube.h)) return;
-    const cmd = { op: 'add', cube };
-    drag.cmds.push(cmd); drag.invs.push(app.applyLive(cmd));
+    const { ok, replace } = app.placement([cube]);
+    if (!ok) return;
+    for (const cmd of [...removals(replace), { op: 'add', cube }]) { drag.cmds.push(cmd); drag.invs.push(app.applyLive(cmd)); }
   }
   function eraseAt(cell) {
     const o = app.project.at(cell.x, cell.y);
@@ -145,20 +163,13 @@ export function initTools(app) {
         if (!drag.moved) break;
         const dx = cell.x - drag.cell.x, dy = cell.y - drag.cell.y;
         const cubes = [...app.selection].map(id => app.project.cubes.get(id)).map(c => ({ ...c, x: c.x + dx, y: c.y + dy }));
-        const ok = app.fits(cubes, app.selection);
-        drag.dx = dx; drag.dy = dy; drag.ok = ok;
+        const { ok, replace } = app.placement(cubes, app.selection);
+        drag.dx = dx; drag.dy = dy; drag.ok = ok; drag.replace = replace;
         app.overlay = { ghosts: cubes.map(c => ({ ...c, ok })) };
         break;
       }
-      case 'resize': {
-        const c = drag.c, r = defOf(c.type).resize;
-        const w = Math.min(r.w ? r.w[1] : c.w, Math.max(r.w ? r.w[0] : c.w, cell.x - c.x + 1));
-        const h = Math.min(r.h ? r.h[1] : c.h, Math.max(r.h ? r.h[0] : c.h, cell.y - c.y + 1));
-        const ok = app.project.free(c.x, c.y, w, h, new Set([c.id]));
-        drag.w = w; drag.h = h; drag.ok = ok;
-        app.overlay = { ghosts: [{ ...c, w, h, ok }] };
-        break;
-      }
+      case 'resize': drag.plan = resizePlan(drag.c, cell); app.overlay = { ghosts: drag.plan.ghosts }; break;
+      case 'wire': wireTo(drag, cell); wireOverlay(drag); break;
       case 'knob': {
         if (!drag.moved) break;
         const k = drag.k, dy = drag.py - py; drag.py = py; drag.px = px; drag.moved = true;
@@ -193,6 +204,8 @@ export function initTools(app) {
         const sel = d.add ? new Set(app.selection) : new Set();
         for (const c of app.project.cubes.values()) if (c.x < r.x + r.w && c.x + c.w > r.x && c.y < r.y + r.h && c.y + c.h > r.y) sel.add(c.id);
         if (d.moved || d.add) app.selection = sel;
+        if (!d.moved && !d.add) app.setCursor(cell.x, cell.y);
+        else if (d.moved) app.setCursor(r.x, r.y);
         app.overlay = null; app.emit('select');
         break;
       }
@@ -200,12 +213,17 @@ export function initTools(app) {
         app.overlay = null;
         if (d.moved && d.ok && (d.dx || d.dy)) {
           const cmds = [...app.selection].map(id => { const c = app.project.cubes.get(id); return { op: 'move', id, x: c.x + d.dx, y: c.y + d.dy }; });
-          app.exec(cmds.length > 1 ? `move ${cmds.length} cubes` : `move ${defOf(app.project.cubes.get(cmds[0].id).type).name}`, { op: 'batch', cmds });
+          app.exec(cmds.length > 1 ? `move ${cmds.length} cubes` : `move ${defOf(app.project.cubes.get(cmds[0].id).type).name}`, { op: 'batch', cmds: [...removals(d.replace), ...cmds] });
+          if (app.cursor) app.setCursor(app.cursor.x + d.dx, app.cursor.y + d.dy);
         } else if (!d.moved) { const o = app.project.at(d.cell.x, d.cell.y); if (o) { app.selection = new Set([o.c.id]); app.emit('select'); } }
         break;
       case 'resize':
         app.overlay = null;
-        if (d.ok && d.w && (d.w !== d.c.w || d.h !== d.c.h)) app.exec(`resize ${defOf(d.c.type).name} to ${d.w}×${d.h}`, { op: 'resize', id: d.c.id, w: d.w, h: d.h });
+        if (d.plan && d.plan.cmds.length) app.exec(d.plan.label, { op: 'batch', cmds: d.plan.cmds });
+        break;
+      case 'wire':
+        app.overlay = null;
+        commitWire(d);
         break;
       case 'knob':
         if (d.moved && d.value !== d.v0) app.record(`${defOf(d.c.type).name}: ${d.k.name || 'knob'} = ${formatKnob(d.k, d.value)}`,
@@ -250,11 +268,12 @@ export function initTools(app) {
     const h = view.hit(px, py);
     app.hover = h.c ? { c: h.c } : null;
     if (app.placing) app.overlay = placeGhosts(app.placing, cell);
-    else if (app.tool === 'paint' && app.brush && !h.c) { const t = app.brushCube(); app.overlay = { ghosts: [{ ...t, x: cell.x, y: cell.y, ok: app.project.free(cell.x, cell.y, t.w, t.h) }] }; }
+    else if (app.tool === 'paint' && app.brush && (!h.c || isWire(h.c))) { const t = app.brushCube(), g = { ...t, x: cell.x, y: cell.y }; app.overlay = { ghosts: [{ ...g, ok: app.fits([g]) }] }; }
+    else if (app.tool === 'insert') app.overlay = { line: lineAt(px, py) };
     else app.overlay = { hoverCell: view.s >= LOD.symbol ? cell : null };
     cv.style.cursor = space || app.tool === 'pan' ? 'grab'
       : app.tool === 'select' ? ({ knob: 'ns-resize', input: 'ns-resize', led: 'pointer', resize: 'nwse-resize', body: 'move' }[h.kind] || 'default')
-      : app.tool === 'erase' ? 'not-allowed' : 'crosshair';
+      : app.tool === 'erase' ? 'not-allowed' : app.tool === 'insert' ? (lineAt(px, py).axis === 'x' ? 'col-resize' : 'row-resize') : 'crosshair';
     app.emit('hover');
   }
   cv.addEventListener('pointerleave', () => { if (!drag) { app.hover = null; if (!app.placing) app.overlay = null; app.emit('hover'); } });
@@ -285,4 +304,126 @@ export function initTools(app) {
 
   window.addEventListener('keydown', ev => { if (ev.code === 'Space' && document.activeElement === cv) { space = true; ev.preventDefault(); } });
   window.addEventListener('keyup', ev => { if (ev.code === 'Space') space = false; });
+
+  // ---- resize handle: resizable axes resize; fixed axes fill with copies (like a spreadsheet fill handle)
+  function resizePlan(c, cell) {
+    const def = defOf(c.type), r = def.resize || {}, tw = Math.max(1, cell.x - c.x + 1), th = Math.max(1, cell.y - c.y + 1);
+    const w = r.w ? Math.min(r.w[1], Math.max(r.w[0], tw)) : c.w, h = r.h ? Math.min(r.h[1], Math.max(r.h[0], th)) : c.h;
+    const nx = r.w ? 1 : Math.max(1, Math.floor(tw / c.w)), ny = r.h ? 1 : Math.max(1, Math.floor(th / c.h));
+    const self = new Set([c.id]), cmds = [], ghosts = [];
+    const main = app.placement([{ ...c, w, h }], self);
+    ghosts.push({ ...c, w, h, ok: main.ok });
+    if (!main.ok) return { cmds: [], ghosts };
+    if (w !== c.w || h !== c.h) cmds.push(...removals(main.replace), { op: 'resize', id: c.id, w, h });
+    const taken = new Set(main.replace);
+    let copies = 0;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      if (!i && !j) continue;
+      const cube = { ...clone(c), id: newId(), w, h, x: c.x + i * w, y: c.y + j * h };
+      const pl = app.placement([cube], self), ok = pl.ok && !pl.replace.some(id => taken.has(id));
+      ghosts.push({ ...cube, ok });
+      if (!ok) continue;
+      pl.replace.forEach(id => taken.add(id));
+      cmds.push(...removals(pl.replace), { op: 'add', cube: fixSize(cube) }); copies++;
+    }
+    const name = defOf(c.type).name;
+    return { cmds, ghosts, label: copies ? `fill ${copies} × ${name}` : `resize ${name} to ${w}×${h}` };
+  }
+  const fixSize = cube => { const k = newCube(cube.type, cube); k.x = cube.x; k.y = cube.y; return k; };
+
+  // ---- wire tool: a path of cells, right and down only, laid as wire pieces; crossing wires merge
+  const DIRS = { right: [1, 0], down: [0, 1] };
+  function wireTo(d, cell) {
+    const path = d.path;
+    let last = path[path.length - 1];
+    while (last.x !== cell.x || last.y !== cell.y) {
+      const prev = path[path.length - 2];
+      if (prev && prev.x === cell.x && prev.y === cell.y) { path.pop(); break; }      // stepping back undoes
+      const dx = Math.sign(cell.x - last.x), dy = Math.sign(cell.y - last.y);
+      const next = dx ? { x: last.x + dx, y: last.y } : { x: last.x, y: last.y + dy };
+      if (dx < 0 || (!dx && dy < 0)) { d.bad = true; return; }
+      path.push(next); last = next;
+    }
+    d.bad = false;
+  }
+  const occupantAt = (x, y) => { const o = app.project.at(x, y); return o ? o.c : null; };
+  function wirePieces(d) {
+    const p = d.path, n = p.length, out = [];
+    for (let k = 0; k < n; k++) {
+      const c = p[k];
+      let entry;
+      if (k > 0) entry = p[k - 1].x < c.x ? 'W' : 'N';
+      else { const left = occupantAt(c.x - 1, c.y), up = occupantAt(c.x, c.y - 1), nxt = p[1];
+        entry = left && !up ? 'W' : up && !left ? 'N' : nxt ? (nxt.x > c.x ? 'W' : 'N') : left ? 'W' : 'N'; }
+      let exit;
+      if (k < n - 1) exit = p[k + 1].x > c.x ? 'E' : 'S';
+      else { const right = occupantAt(c.x + 1, c.y), down = occupantAt(c.x, c.y + 1);
+        exit = right && !down ? 'E' : down && !right ? 'S' : entry === 'W' ? 'E' : 'S'; }
+      const key = (entry === 'W' ? 'w' : 'n') + (exit === 'E' ? 'e' : 's');
+      const o = occupantAt(c.x, c.y);
+      out.push({ x: c.x, y: c.y, key, existing: o, ok: !o || isWire(o) });
+    }
+    return out;
+  }
+  function wireOverlay(d) {
+    const ps = wirePieces(d);
+    app.overlay = { ghosts: ps.map(q => ({ ...newCube('routing/through', { params: { ...(q.existing && isWire(q.existing) ? q.existing.params : { we: false }), [q.key]: true } }), x: q.x, y: q.y, ok: q.ok && !d.bad })) };
+  }
+  function commitWire(d) {
+    const ps = wirePieces(d);
+    if (d.bad || ps.some(q => !q.ok)) { app.toast('wires run right and down, over empty cells or other wires'); return; }
+    const cmds = [];
+    for (const q of ps) {
+      if (q.existing) { if (!q.existing.params[q.key]) cmds.push({ op: 'setParam', id: q.existing.id, key: q.key, value: true }); }
+      else cmds.push({ op: 'add', cube: { ...newCube('routing/through', { params: { we: false, ws: false, ne: false, ns: false, [q.key]: true } }), x: q.x, y: q.y } });
+    }
+    if (cmds.length) app.exec(`wire ${ps.length} cells`, { op: 'batch', cmds });
+  }
+
+  // ---- insert tool: the grid line nearest to the pointer; insert/delete whole columns and rows
+  function lineAt(px, py) {
+    const w = view.toWorld(px, py), fx = w.x - Math.floor(w.x), fy = w.y - Math.floor(w.y);
+    const dx = Math.min(fx, 1 - fx), dy = Math.min(fy, 1 - fy);
+    return dx <= dy ? { axis: 'x', at: Math.round(w.x) } : { axis: 'y', at: Math.round(w.y) };
+  }
+  const AX = { x: { pos: 'x', size: 'w', in: 'W', out: 'E', wire: 'we' }, y: { pos: 'y', size: 'h', in: 'N', out: 'S', wire: 'ns' } };
+  // Insert an empty column (axis 'x') or row ('y') before index `at`; connections across it get wires.
+  function insertAtLine({ axis, at }) {
+    const A = AX[axis], cmds = [];
+    for (const c of app.project.cubes.values()) {
+      const p = c[A.pos], n = c[A.size];
+      if (p >= at) cmds.push({ op: 'move', id: c.id, x: c.x + (axis === 'x'), y: c.y + (axis === 'y') });
+      else if (p + n > at) {
+        const r = (defOf(c.type).resize || {})[A.size];
+        if (!r || n + 1 > r[1]) { app.toast(`cannot insert: ${defOf(c.type).name} spans the line`); return false; }
+        cmds.push({ op: 'resize', id: c.id, w: c.w + (axis === 'x'), h: c.h + (axis === 'y') });
+      }
+    }
+    for (const e of app.edges) {
+      if (e.out[0] !== A.out) continue;
+      const from = app.project.cubes.get(e.from);
+      if (from[A.pos] + from[A.size] !== at) continue;
+      const i = +e.out.slice(1), x = axis === 'x' ? at : from.x + i, y = axis === 'x' ? from.y + i : at;
+      cmds.push({ op: 'add', cube: { ...newCube('routing/through', { params: { we: false, ws: false, ne: false, ns: false, [A.wire]: true } }), x, y } });
+    }
+    app.exec(`insert ${axis === 'x' ? 'column' : 'row'}`, { op: 'batch', cmds });
+    return true;
+  }
+  // Delete the column (axis 'x') or row ('y') at index `at`: its cubes go, stretched cubes shrink, the rest closes up.
+  function deleteLine({ axis, at }) {
+    const A = AX[axis], cmds = [];
+    for (const c of app.project.cubes.values()) {
+      const p = c[A.pos], n = c[A.size];
+      if (p > at) cmds.push({ op: 'move', id: c.id, x: c.x - (axis === 'x'), y: c.y - (axis === 'y') });
+      else if (p + n > at) {
+        if (n === 1) { cmds.push({ op: 'remove', id: c.id }); continue; }
+        const r = (defOf(c.type).resize || {})[A.size];
+        if (!r || n - 1 < r[0]) { app.toast(`cannot delete: ${defOf(c.type).name} spans it`); return false; }
+        cmds.push({ op: 'resize', id: c.id, w: c.w - (axis === 'x'), h: c.h - (axis === 'y') });
+      }
+    }
+    app.exec(`delete ${axis === 'x' ? 'column' : 'row'}`, { op: 'batch', cmds });
+    return true;
+  }
+  app.insertLine = insertAtLine; app.deleteLine = deleteLine;
 }

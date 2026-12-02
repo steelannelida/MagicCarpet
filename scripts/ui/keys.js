@@ -5,10 +5,10 @@ import { defOf } from '../model/cube.js';
 const NOTE_KEYS = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15, Semicolon: 16 };
 
 export const SHORTCUTS = [
-  ['V', 'select tool'], ['B', 'paint tool (brush = selected cube or library item)'], ['E', 'erase tool'], ['T', 'tile tool'], ['H', 'pan tool'],
+  ['V', 'select tool'], ['B', 'paint tool (brush = selected cube or library item)'], ['E', 'erase tool'], ['T', 'tile tool'], ['W', 'wire tool'], ['I', 'insert tool'], ['H', 'pan tool'],
   ['Space+drag, middle drag, scroll', 'pan'], ['Pinch, Ctrl/⌘+scroll', 'zoom'], ['0', 'zoom to fit'],
   ['⌘Z / ⇧⌘Z', 'undo / redo'], ['⌘X ⌘C ⌘V ⌘D', 'cut, copy, paste, duplicate'], ['⌫ / Del', 'delete selection'], ['⌘A', 'select all'],
-  ['Arrows', 'move selection one cell'], ['O', 'toggle selection on/off'], ['Esc', 'cancel / clear selection'],
+  ['Arrows', 'move the selection one cell, or the cursor when nothing is selected'], ['O', 'toggle selection on/off'], ['Esc', 'cancel; back to the select tool; clear selection'],
   ['Drag knob', 'change (Shift = fine)'], ['Double-click knob', 'type an exact value (numbers, inf, note names)'], ['Alt+scroll on knob', 'step the knob'],
   ['Click input triangle', 'mute / unmute input'], ['Drag input triangle', 'input gain'], ['Double-click triangle', 'reset input'],
   ['Alt+click (paint tool)', 'pick a cube as brush'],
@@ -33,7 +33,13 @@ export function initKeys(app) {
     undo: () => app.undo(), redo: () => app.redo(),
     copy: () => { app.clipboard = app.copySelection(); app.emit('clipboard'); try { navigator.clipboard.writeText(JSON.stringify({ cubegridClip: app.clipboard })); } catch {} },
     cut: () => { app.actions.copy(); app.actions.delete('cut'); },
-    paste: () => app.startPlacing(app.clipboard),
+    // Paste at the cursor when it fits there; otherwise the clipboard follows the pointer as a ghost.
+    paste: () => {
+      const clip = app.clipboard;
+      if (!clip) return;
+      if (app.cursor && app.place(clip, app.cursor, 'paste')) { app.emit('select'); return; }
+      app.startPlacing(clip);
+    },
     duplicate: () => app.startPlacing(app.copySelection()),
     delete: (label = 'delete') => {
       if (!app.selection.size) return;
@@ -50,13 +56,21 @@ export function initKeys(app) {
     nudge: (dx, dy) => {
       if (!app.selection.size) return;
       const cubes = [...app.selection].map(id => app.project.cubes.get(id));
-      if (!app.fits(cubes.map(c => ({ ...c, x: c.x + dx, y: c.y + dy })), app.selection)) return;
-      app.exec('nudge', { op: 'batch', cmds: cubes.map(c => ({ op: 'move', id: c.id, x: c.x + dx, y: c.y + dy })) });
+      const pl = app.placement(cubes.map(c => ({ ...c, x: c.x + dx, y: c.y + dy })), app.selection);
+      if (!pl.ok) return;
+      app.exec('nudge', { op: 'batch', cmds: [...pl.replace.map(id => ({ op: 'remove', id })), ...cubes.map(c => ({ op: 'move', id: c.id, x: c.x + dx, y: c.y + dy }))] });
     },
     zoomFit: () => app.fit(),
     zoom: f => app.view.zoomAt(app.view.W / 2, app.view.H / 2, f),
   };
 
+  // Arrows nudge the selection (the cursor moves with it), or move the cursor when nothing is selected.
+  function arrow(dx, dy) {
+    const c = app.cursor || { x: 0, y: 0 };
+    if (app.selection.size) { const before = app.history.index; a().nudge(dx, dy); if (app.history.index === before) return; }
+    app.setCursor(c.x + dx, c.y + dy);
+  }
+  const a = () => app.actions;
   window.addEventListener('keydown', ev => {
     if (typing()) return;
     const mod = ev.metaKey || ev.ctrlKey, a = app.actions;
@@ -85,10 +99,14 @@ export function initKeys(app) {
       ev.preventDefault(); return;
     }
     switch (ev.key) {
-      case 'Escape': app.placing = null; app.overlay = null; app.selection.clear(); app.emit('select'); break;
+      case 'Escape':                        // cancel placing, then leave the tool, then drop the selection (the cursor stays)
+        if (app.placing) { app.placing = null; app.overlay = null; app.emit('tool'); }
+        else if (app.tool !== 'select') app.setTool('select');
+        else { app.selection.clear(); app.emit('select'); }
+        break;
       case 'Delete': case 'Backspace': a.delete(); break;
-      case 'ArrowLeft': a.nudge(-1, 0); break; case 'ArrowRight': a.nudge(1, 0); break;
-      case 'ArrowUp': a.nudge(0, -1); break; case 'ArrowDown': a.nudge(0, 1); break;
+      case 'ArrowLeft': arrow(-1, 0); break; case 'ArrowRight': arrow(1, 0); break;
+      case 'ArrowUp': arrow(0, -1); break; case 'ArrowDown': arrow(0, 1); break;
       case '0': a.zoomFit(); break;
       case '=': case '+': a.zoom(1.25); break; case '-': a.zoom(0.8); break;
       default:
@@ -96,6 +114,8 @@ export function initKeys(app) {
         else if (k === 'b') { if (app.selection.size === 1) { const c = app.project.cubes.get([...app.selection][0]); app.setBrush({ cube: JSON.parse(JSON.stringify(c)), name: defOf(c.type).name }); } app.setTool('paint'); }
         else if (k === 'e') app.setTool('erase');
         else if (k === 't') app.setTool('tile');
+        else if (k === 'w') app.setTool('wire');
+        else if (k === 'i') app.setTool('insert');
         else if (k === 'h') app.setTool('pan');
         else if (k === 'o') a.toggleOn();
         else if (k === 'm') app.toggleKeyboard();

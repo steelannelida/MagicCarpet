@@ -57,12 +57,16 @@ function initMenu(app) {
   };
   const items = {
     File: [['New', menu.newProject], ['Open…', menu.open], ['Save', menu.save, '⌘S'], ['Save as…', menu.saveAs], '-',
-      ['Import file…', menu.importFile], ['Export file', menu.exportFile], '-', ['Examples', null, '', 'examples']],
+      ['Upload file…', menu.importFile], ['Download file', menu.exportFile], '-', ['Examples', null, '', 'examples']],
     Edit: [['Undo', () => a().undo(), '⌘Z', () => app.history.canUndo()], ['Redo', () => a().redo(), '⇧⌘Z', () => app.history.canRedo()], '-',
       ['Cut', () => a().cut(), '⌘X', () => app.selection.size], ['Copy', () => a().copy(), '⌘C', () => app.selection.size],
       ['Paste', () => a().paste(), '⌘V', () => app.clipboard], ['Duplicate', () => a().duplicate(), '⌘D', () => app.selection.size],
       ['Delete', () => a().delete(), '⌫', () => app.selection.size], '-', ['Select all', () => a().selectAll(), '⌘A'],
-      ['Toggle on/off', () => a().toggleOn(), 'O', () => app.selection.size]],
+      ['Toggle on/off', () => a().toggleOn(), 'O', () => app.selection.size], '-',
+      ['Insert column at cursor', () => app.insertLine({ axis: 'x', at: app.cursor.x }), '', () => app.cursor],
+      ['Insert row at cursor', () => app.insertLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor],
+      ['Delete column at cursor', () => app.deleteLine({ axis: 'x', at: app.cursor.x }), '', () => app.cursor],
+      ['Delete row at cursor', () => app.deleteLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor]],
     View: [['Zoom in', () => a().zoom(1.25), '+'], ['Zoom out', () => a().zoom(0.8), '−'], ['Zoom to fit', () => a().zoomFit(), '0']],
     Help: [['Shortcuts', menu.shortcuts]],
   };
@@ -106,24 +110,43 @@ function openDialog(app) {
       el('button', { onclick: () => { if (confirm(`Delete "${p.name}"?`)) { storage.deleteProject(p.name); openDialog(app); } } }, 'Delete'))));
   dialog(el('div', {}, el('h3', {}, 'Projects in this browser'),
     rows.length ? el('table', {}, rows) : el('p', {}, 'No saved projects yet. Use File → Save.'),
-    el('div', { class: 'actions' }, el('button', { onclick: () => { closeDialog(); app.menu.importFile(); } }, 'Import file…'), el('button', { onclick: closeDialog }, 'Cancel'))));
+    el('div', { class: 'actions' }, el('button', { onclick: () => { closeDialog(); app.menu.importFile(); } }, 'Upload file…'), el('button', { onclick: closeDialog }, 'Cancel'))));
 }
 
 // ---------------------------------------------------------------- toolbar
 function initToolbar(app) {
   const tb = $('#toolbar');
-  const btn = (ic, title, onclick) => el('button', { class: 'icon', title, 'aria-label': title, onclick }, icon(ic));
+  // Every toolbar button describes itself in the info panel while hovered.
+  const btn = (ic, title, help, onclick) => {
+    const b = el('button', { class: 'icon', title, 'aria-label': title, onclick }, icon(ic));
+    b.addEventListener('mouseenter', () => { app.toolHover = { title, help }; app.emit('hover'); });
+    b.addEventListener('mouseleave', () => { app.toolHover = null; app.emit('hover'); });
+    return b;
+  };
   const sep = () => el('span', { class: 'sep' });
   const a = () => app.actions;
-  tb.append(btn('new', 'New project', () => app.menu.newProject()), btn('open', 'Open…', () => app.menu.open()), btn('save', 'Save (⌘S)', () => app.menu.save()), sep());
-  const tools = [['select', 'Select', 'V'], ['paint', 'Paint', 'B'], ['erase', 'Erase', 'E'], ['tile', 'Tile', 'T'], ['pan', 'Pan', 'H']];
+  tb.append(btn('new', 'New project', 'Start an empty project. The current one stays in the autosave until you change the new one.', () => app.menu.newProject()),
+    btn('open', 'Open…', 'Open a project saved in this browser.', () => app.menu.open()),
+    btn('save', 'Save (⌘S)', 'Save the project in this browser under its name.', () => app.menu.save()),
+    btn('download', 'Download file', 'Download the project as a .json file.', () => app.menu.exportFile()),
+    btn('upload', 'Upload file…', 'Open a project from a .json file.', () => app.menu.importFile()), sep());
+  const tools = [
+    ['select', 'Select', 'V', 'Click selects (Shift adds), drag on empty space selects a rectangle, drag a cube moves the selection. Clicking an empty cell puts the cursor there; paste goes to the cursor. The handle in the corner of a selected cube resizes it, or fills copies along a fixed side.'],
+    ['paint', 'Paint', 'B', 'Click or drag to place copies of the brush: the clicked library item, or the selected cube when B is pressed. Alt+click picks a cube as the brush.'],
+    ['erase', 'Erase', 'E', 'Click or drag to remove cubes.'],
+    ['tile', 'Tile', 'T', 'Drag a rectangle to fill it with copies of the selection (or the brush).'],
+    ['wire', 'Wire', 'W', 'Drag a path to lay wires, with turns where it bends. Wires run right and down; drawing over a wire merges into a crossing. Drag back to undo the last cells.'],
+    ['insert', 'Insert', 'I', 'Click a grid line to insert an empty column or row there. Connections across it are carried by new wires; stretched cubes grow. Edit menu: delete the column or row at the cursor.'],
+    ['pan', 'Pan', 'H', 'Drag to move the view. Also: scroll, Space+drag or middle drag.'],
+  ];
   const buttons = {};
-  for (const [key, label, k] of tools) tb.append(buttons[key] = btn(key, `${label} (${k})`, () => app.setTool(key)));
+  for (const [key, label, k, help] of tools) tb.append(buttons[key] = btn(key, `${label} (${k})`, help, () => app.setTool(key)));
   tb.append(sep());
-  const cut = btn('cut', 'Cut (⌘X)', () => a().cut()), copy = btn('copy', 'Copy (⌘C)', () => a().copy()), paste = btn('paste', 'Paste (⌘V)', () => a().paste());
-  const undo = btn('undo', 'Undo (⌘Z)', () => app.undo()), redo = btn('redo', 'Redo (⇧⌘Z)', () => app.redo());
+  const cut = btn('cut', 'Cut (⌘X)', 'Copy the selection and remove it.', () => a().cut()), copy = btn('copy', 'Copy (⌘C)', 'Copy the selection.', () => a().copy());
+  const paste = btn('paste', 'Paste (⌘V)', 'Paste at the cursor; if it does not fit there, it follows the pointer until you click.', () => a().paste());
+  const undo = btn('undo', 'Undo (⌘Z)', 'Undo the last edit.', () => app.undo()), redo = btn('redo', 'Redo (⇧⌘Z)', 'Redo the edit undone last.', () => app.redo());
   tb.append(cut, copy, paste, sep(), undo, redo, sep());
-  const kbd = btn('keys', 'Computer keyboard plays notes into Keyboard cubes (M)', () => app.toggleKeyboard());
+  const kbd = btn('keys', 'Computer keyboard (M)', 'The computer keyboard plays notes into Keyboard cubes: A row = white keys, W E T Y U O P = black keys, Z/X octave, C/V velocity.', () => app.toggleKeyboard());
   tb.append(kbd, el('span', { id: 'kbd-state' }), sep());
   const name = el('input', { id: 'name', type: 'text', title: 'Project name', onchange: () => { app.project.name = name.value || 'untitled'; app.save(); } });
   tb.append(name, el('span', { id: 'brush-label', style: 'color:var(--dim)' }), el('span', { id: 'status-msg', style: 'color:var(--accent);margin-left:8px' }));
@@ -161,19 +184,19 @@ function initLibrary(app) {
   for (const cat of CATEGORIES) {
     const catItems = items.filter(it => it.def.category === cat.key);
     if (!catItems.length) continue;
-    const det = el('details', { open: openCats.has(cat.key) }, el('summary', {}, el('b', { style: `background:${hsl(cat.hue, 45, 40)}` }), cat.name));
+    const tiles = el('div', { class: 'tiles' });
+    const det = el('details', { open: openCats.has(cat.key) }, el('summary', {}, el('b', { style: `background:${hsl(cat.hue, 45, 40)}` }), cat.name), tiles);
     det.addEventListener('toggle', () => { det.open ? openCats.add(cat.key) : openCats.delete(cat.key); storage.setPref('openCats', [...openCats]); });
     for (const it of catItems) {
       const tmp = newCube(it.type, { params: it.params });
-      const node = el('div', { class: 'item', title: it.help || it.def.help },
-        el('img', { src: symbolImage(symbolOf(it.def, tmp), hsl(cat.hue, 70, 72)).src, alt: '' }), it.name,
-        el('small', {}, tmp.w > 1 || tmp.h > 1 ? `${tmp.w}×${tmp.h}` : ''));
+      const node = el('div', { class: 'item', title: it.name, 'data-name': it.name, style: `--hue:${cat.hue}` },
+        el('img', { src: symbolImage(symbolOf(it.def, tmp), hsl(cat.hue, 70, 72)).src, alt: it.name }));
       node.item = it;
       node.search = [it.name, it.def.name, it.def.type, cat.name, it.def.help, ...(it.def.synonyms || []), ...(it.synonyms || [])].join(' ').toLowerCase();
       node.addEventListener('pointerdown', ev => startLibraryDrag(app, it, ev));
       node.addEventListener('mouseenter', () => { app.libHover = it; app.emit('hover'); });
       node.addEventListener('mouseleave', () => { app.libHover = null; app.emit('hover'); });
-      det.append(node); nodes.push({ node, det });
+      tiles.append(node); nodes.push({ node, det });
     }
     lib.append(det);
   }
@@ -253,7 +276,8 @@ function initInfo(app) {
   const renderInfo = () => {
     const sel = app.selection.size === 1 ? app.project.cubes.get([...app.selection][0]) : null;
     let key, fn;
-    if (app.libHover) { const it = app.libHover; key = 'lib:' + it.type + JSON.stringify(it.params); fn = () => describe(it.def, newCube(it.type, { params: it.params }), it.name); }
+    if (app.toolHover) { const t = app.toolHover; key = 'tool:' + t.title; fn = () => { info.textContent = ''; info.append(el('h3', {}, t.title), el('p', {}, t.help)); }; }
+    else if (app.libHover) { const it = app.libHover; key = 'lib:' + it.type + JSON.stringify(it.params); fn = () => describe(it.def, newCube(it.type, { params: it.params }), it.name); }
     else if (app.hover && app.hover.c) { const c = app.hover.c; key = 'c:' + c.id + JSON.stringify(c.params) + c.w + c.h; fn = () => describe(defOf(c.type), c); }
     else if (sel) { key = 'c:' + sel.id + JSON.stringify(sel.params) + sel.w + sel.h; fn = () => describe(defOf(sel.type), sel); }
     else if (app.selection.size > 1) { key = 'multi' + app.selection.size; fn = () => { info.textContent = ''; info.append(el('h3', {}, `${app.selection.size} cubes selected`)); }; }
