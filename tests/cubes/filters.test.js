@@ -108,3 +108,35 @@ test('filters/dcblock: removes DC, passes audio', () => {
   assert(gainAt('filters/dcblock', 1, { n: 48000 }) < 0.2, 'blocks 1 Hz');
   for (const k of [1, 200]) finiteAll(runCube('filters/dcblock', { knobs: [k], inputs: { W0: sine(100) }, n: 512 }).E[0]);
 });
+
+test('filters/eq: peak gain at freq, flat far away, transparent at 0 dB', () => {
+  const db = g => 20 * Math.log10(g), k = g => ({ knobs: [1000, g, 0.707], n: 8192 });
+  for (const g of [6, -6]) {
+    approx(db(gainAt('filters/eq', 1000, k(g))), g, 0.2, 'peak ' + g);
+    approx(db(gainAt('filters/eq', 40, k(g))), 0, 0.3, 'low far ' + g);
+    approx(db(gainAt('filters/eq', 18000, k(g))), 0, 0.4, 'high far ' + g);
+  }
+  const x = i => Math.sin(i * 0.37) + 0.5 * Math.sin(i * 1.3), r = runCube('filters/eq', { inputs: { W0: x }, n: 1024 }).E[0];
+  for (let i = 0; i < 1024; i++) approx(r[i], x(i), 1e-9, 'transparent');
+});
+
+test('filters/eq: shelves reach their gain at the extremes', () => {
+  const db = g => 20 * Math.log10(g), p = (shape, g) => ({ params: { shape }, knobs: [1000, g, 0.707], n: 8192 });
+  approx(db(gainAt('filters/eq', 30, p('lowshelf', 9))), 9, 0.3, 'low shelf lows');
+  approx(db(gainAt('filters/eq', 18000, p('lowshelf', 9))), 0, 0.3, 'low shelf highs');
+  approx(db(gainAt('filters/eq', 18000, p('highshelf', -9))), -9, 0.5, 'high shelf highs');
+  approx(db(gainAt('filters/eq', 30, p('highshelf', -9))), 0, 0.3, 'high shelf lows');
+});
+
+test('filters/eq: N modulation (freq, gain, Q) is stable and shifts the band', () => {
+  const noise = i => Math.sin(i * 12.9898) * 43758.5453 % 1;
+  for (const shape of ['peak', 'lowshelf', 'highshelf']) for (const kn of [[10, 24, 0.1], [20000, -24, 20], [1000, 24, 20]]) {
+    const e = runCube('filters/eq', { params: { shape }, knobs: kn, inputs: { W0: noise, N0: i => 6 * Math.sin(i * 0.01), N1: i => 40 * Math.sin(i * 0.05), N2: i => 50 * Math.sin(i * 0.02) }, n: 4096 }).E[0];
+    finiteAll(e, shape);
+    for (const v of e) assert(Math.abs(v) < 1e6, 'bounded ' + shape);
+  }
+  const a = gainAt('filters/eq', 2000, { knobs: [1000, 12, 0.707], n: 8192 }), b = gainAt('filters/eq', 2000, { knobs: [1000, 12, 0.707], inputs: { N0: constant(1) }, n: 8192 });
+  approx(20 * Math.log10(b), 12, 0.3, 'N0 octave up moves peak');
+  assert(b > a, 'shifted');
+  approx(20 * Math.log10(gainAt('filters/eq', 1000, { knobs: [1000, 0, 0.707], inputs: { N1: constant(6) }, n: 8192 })), 6, 0.3, 'N1 adds dB');
+});

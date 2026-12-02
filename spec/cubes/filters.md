@@ -33,3 +33,10 @@ Topology-preserving (trapezoidal) designs. Cutoff knobs are log 10..20000 Hz, de
 
 - One-pole (TPT) highpass. Knob `cutoff`, log 1..200 Hz, default 10. No N inputs.
 - `W0` any, `E0` same type as `W0`.
+
+## Parametric EQ · `filters/eq` · 3×1
+
+- One 2-pole band (Cytomic trapezoidal SVF, peak/shelf forms as in SVF). `W0` audio in, `E0` audio out; `S0..S2` undeclared.
+- Cell 0: knob `freq`, log 10..20000 Hz, default 1000; `N0` = octaves. Cell 1: knob `gain`, −24..24 dB, default 0, step 0.1; `N1` adds dB. Cell 2: knob `Q`, log 0.1..20, default 0.707; `N2` adds to Q (clamped ≥ 0.1).
+- Param `shape`: `peak` (default; bell, gain at `freq`, Q sets width), `lowshelf`, `highshelf` (full gain reached at the extremes). Variants: "Parametric EQ", "Low shelf EQ", "High shelf EQ".
+- 0 dB gain is transparent (output = input). Coefficients per sample while any N is connected or a knob moves. Blown-up state is reset to 0.

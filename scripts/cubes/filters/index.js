@@ -4,6 +4,7 @@ import svf from './svf.js';
 import differentiator from './differentiator.js';
 import integrator from './integrator.js';
 import dcblock from './dcblock.js';
+import eq from './eq.js';
 
 export default [
   onepole,
@@ -11,4 +12,5 @@ export default [
   differentiator,
   integrator,
   dcblock,
+  eq,
 ];
