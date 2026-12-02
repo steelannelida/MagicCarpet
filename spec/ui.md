@@ -56,9 +56,11 @@ For one selected cube: on/off, size, params, knob values, and gain/enabled of co
 
 ## Notation
 
-- A `staff` knob shows its pitch as a quarter note on a five-line staff running edge to edge, with its own clef. Pitch is rounded to the nearest semitone and spelled with flats; the readout below adds cents.
+- A `staff` knob shows its pitch on a five-line staff running across the whole cube, with its own clef. Pitch is rounded to the nearest semitone and spelled with flats; the readout below adds cents.
+- Note steps show their rhythm with one cell = one quarter: 2 cells = half, 3 = dotted half, 4 = whole, longer = tied notes. With repeats r each note lasts cells/r quarters, written as the largest plain (or dotted) value that fits, with a tuplet number when it is not exact (1 cell × 3 = sixteenth triplets, 2 cells × 3 = eighth triplets); short repeats are beamed together.
+- Off: rests of the same values instead of notes.
 - Clefs: bass 15mb, bass 8vb, bass, treble, treble 8va, treble 15ma. A note keeps its clef while it lies from five staff positions below to thirteen above the bottom line; outside that it takes the clef whose staff centre is nearest (ties go to the higher clef). A note shown for the first time takes the treble or bass clef when it fits one of them. Octave clefs print an "8" or "15".
-- Off: hollow, dim note. Playing: lit, with a playhead line.
+- Playing: lit, with a playhead line across the whole length.
 
 ## Open
 

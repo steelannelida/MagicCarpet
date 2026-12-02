@@ -9,11 +9,12 @@
 
 ## Note step · `sequencing/note` · K×1, K = 1..16 (default 1)
 
-- Knob `pitch` (staff), MIDI note 12..120, default 60. Params: `repeats` ×1..×4 (default 1), `gate length` 0.05..1 (default 1).
+- Knob `pitch` (staff), MIDI note 12..120, default 60. Params: `repeats` 1..32 (default 1), `gate length` 0.05..1 (default 1).
 - The step plays while any `N_j > 0`; the first such column is the playing one.
 - While playing, `E0` is a note: a phase that starts at its first increment and wraps in `(0,1]`, at the pitch's frequency. Otherwise `E0 = W0`.
 - With repeats ×1 the phase runs on across all K columns and restarts only when a run starts; the note sounds for the first `gate length` of the run (columns counted as equal).
-- With repeats ×r each column's step is split into r equal parts; each part restarts the note, which sounds for the first `gate length` of the part. In the gaps `E0 = 0`.
+- With repeats r the whole run (all K columns) is split into r equal parts; each part restarts the note, which sounds for the first `gate length` of the part. In the gaps `E0 = 0`.
+- Library variants: Note step, Note ×2, ×3, ×4.
 - `S_j = N_j` always.
 - Off: `E0 = W0`.
 

@@ -47,7 +47,7 @@ export class View {
       if (o.cx === c.w - 1 && o.cy === 0 && fx > 0.8 && fy < 0.2) return { ...base, kind: 'led' };
       if (app.selection.has(c.id) && app.selection.size === 1 && def.resize && o.cx === c.w - 1 && o.cy === c.h - 1 && fx > 0.82 && fy > 0.82) return { ...base, kind: 'resize' };
       const ks = knobsOf(c);
-      const i = ks.findIndex(k => k.cell[0] === o.cx && k.cell[1] === o.cy && k.ui !== 'none');
+      const i = ks.findIndex(k => (k.cell[0] === o.cx || k.ui === 'staff') && k.cell[1] === o.cy && k.ui !== 'none');   // a staff spans the row
       if (i >= 0) {
         const k = ks[i];
         const r = { x: 0, y: 0, s: 1 }, kg = knobGeom(r);

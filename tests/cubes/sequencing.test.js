@@ -54,6 +54,15 @@ test('sequencing/note: repeats restart the note and gate leaves gaps', () => {
   approx(r.E[0][400], 440 / sr, 1e-12, 'second repeat restarts');
 });
 
+test('sequencing/note: repeats split the whole stretched length', () => {
+  // 2 columns of 300 samples, 3 repeats -> notes restart at 200 and 400 (not per column)
+  const N0 = i => (i < 300 ? (i + 1) / 300 : 0), N1 = i => (i >= 300 && i < 600 ? (i - 299) / 300 : 0);
+  const r = runCube('sequencing/note', { w: 2, knobs: [69], params: { repeats: 3 }, inputs: { N0, N1 }, n: 600 });
+  approx(r.E[0][200], 440 / sr, 1e-12, 'second repeat at 1/3');
+  approx(r.E[0][400], 440 / sr, 1e-12, 'third repeat at 2/3');
+  approx(incOf(r.E[0], 300), 440 / sr, 1e-9, 'no restart at the column change');
+});
+
 test('sequencing/note: off is bypass', () => {
   const r = runCube('sequencing/note', { on: false, inputs: { W0: constant(0.3), N0: constant(0.5) } });
   approx(r.E[0][300], 0.3, 1e-12);

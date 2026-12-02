@@ -119,36 +119,103 @@ function clefFor(id, dsi) {
   return best;
 }
 
-// A quarter note on a five-line staff spanning the cell edge to edge.
-// opts: {id, on, active, playhead (0..1 or null), hue, label (bool)}
+// Rhythm of a note held for `cells` quarters and repeated `repeats` times: a list of events
+// {at, len (fraction of the whole), v (value in quarters), dot, tie (tied to the next)} plus a tuplet number or 0.
+const POW2 = [4, 2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125];
+const splitTied = q => { const out = []; while (q >= 4) { out.push([4, false]); q -= 4; } for (const [v, dot] of [[3, true], [2, false], [1, false]]) while (q >= v) { out.push([dot ? 2 : v, dot]); q -= v; } return out; };
+export function rhythm(cells, repeats) {
+  const d = cells / repeats, ev = [];
+  let tuplet = 0;
+  for (let k = 0; k < repeats; k++) {
+    if (d >= 1 && Number.isInteger(d)) {
+      const parts = splitTied(d);
+      let at = k * d;
+      parts.forEach(([v, dot], i) => { const q = dot ? v * 1.5 : v; ev.push({ at: at / cells, len: q / cells, v, dot, tie: i < parts.length - 1 }); at += q; });
+    } else {
+      const v = POW2.find(x => x <= d + 1e-9) || POW2[POW2.length - 1], dot = Math.abs(d - v * 1.5) < 1e-9;
+      if (!dot && Math.abs(d - v) > 1e-9) tuplet = repeats;
+      ev.push({ at: k * d / cells, len: d / cells, v, dot, tie: false });
+    }
+  }
+  return { ev, tuplet };
+}
+// Rests drawn as shapes (music fonts often lack the rest glyphs). my = middle line, v = value in quarters.
+function drawRest(g, x, my, sp, v, dot, ink) {
+  g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = Math.max(1.5, sp * 0.28); g.lineJoin = 'round';
+  if (v >= 4) g.fillRect(x - sp * 0.6, my - sp, sp * 1.2, sp * 0.5);
+  else if (v >= 2) g.fillRect(x - sp * 0.6, my - sp * 0.5, sp * 1.2, sp * 0.5);
+  else if (v >= 1) {
+    g.beginPath(); g.moveTo(x - sp * 0.3, my - sp * 1.5); g.lineTo(x + sp * 0.35, my - sp * 0.6); g.lineTo(x - sp * 0.3, my + sp * 0.1);
+    g.lineTo(x + sp * 0.35, my + sp * 0.8); g.quadraticCurveTo(x - sp * 0.6, my + sp * 0.6, x, my + sp * 1.5); g.stroke();
+  } else {
+    const n = Math.round(Math.log2(1 / v)), top = my - sp * 0.9, bot = my + sp * (0.6 + 0.5 * n);
+    g.lineWidth = Math.max(1, sp * 0.16);
+    g.beginPath(); g.moveTo(x + sp * 0.5 + n * sp * 0.1, top); g.lineTo(x - sp * 0.1, bot); g.stroke();
+    for (let k = 0; k < n; k++) {
+      const t = k * sp * 0.9, ex = x + sp * 0.5 + (n - k) * sp * 0.1 - k * sp * 0.1, ey = top + t;
+      g.beginPath(); g.arc(ex - sp * 0.75, ey + sp * 0.05, sp * 0.26, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(ex - sp * 0.75, ey + sp * 0.2); g.quadraticCurveTo(ex - sp * 0.3, ey + sp * 0.4, ex, ey); g.stroke();
+    }
+  }
+  if (dot) { g.beginPath(); g.arc(x + sp * 1.1, my - sp * 0.5, sp * 0.22, 0, 7); g.fill(); }
+}
+
+// Notes (or rests when off) on a five-line staff running edge to edge over `cells` cells.
+// opts: {id, on, active, pos (0..1 playhead over the whole length, or null), hue, cells, repeats, label (bool)}
 export function drawStaff(g, r, midi, o) {
   const { dsi, flat } = spell(midi), clef = CLEFS[clefFor(o.id, dsi)], s = r.s, sp = s * 0.08, hue = o.hue;
+  const cells = o.cells || 1, W = s * cells;
   const bottomY = r.y + s * 0.52 + 2 * sp, yOf = d => bottomY - (d - clef.bottom) * sp / 2, dim = o.on ? 1 : 0.45;
   g.lineWidth = 1; g.strokeStyle = hsl(hue, 25, 42, dim); g.beginPath();
-  for (let k = 0; k < 5; k++) { const y = Math.round(yOf(clef.bottom + 2 * k)) + 0.5; g.moveTo(r.x, y); g.lineTo(r.x + s, y); }
+  for (let k = 0; k < 5; k++) { const y = Math.round(yOf(clef.bottom + 2 * k)) + 0.5; g.moveTo(r.x, y); g.lineTo(r.x + W, y); }
   g.stroke();
   text(g, clef.glyph, r.x + s * 0.17, yOf(clef.mark) + (clef.glyph === G ? sp * 0.8 : 0), sp * 7.2, hsl(hue, 30, 62, dim), 'center', MUSIC_FONT);
   if (clef.ott) text(g, clef.ott, r.x + s * 0.17, clef.below ? bottomY + sp * 1.5 : r.y + s * 0.2, s * 0.1, hsl(hue, 30, 62, dim));
-  const nx = r.x + s * 0.64, ny = yOf(dsi), rx = sp * 0.68, ry = sp * 0.5;
-  g.strokeStyle = hsl(hue, 25, 55, dim); g.beginPath();
-  for (let d = clef.bottom - 2; d >= dsi; d -= 2) { const y = Math.round(yOf(d)) + 0.5; g.moveTo(nx - rx * 1.7, y); g.lineTo(nx + rx * 1.7, y); }
-  for (let d = clef.bottom + 10; d <= dsi; d += 2) { const y = Math.round(yOf(d)) + 0.5; g.moveTo(nx - rx * 1.7, y); g.lineTo(nx + rx * 1.7, y); }
-  g.stroke();
-  const ink = hsl(hue, 90, o.active && o.on ? 75 : 62, dim);
-  g.save();
-  if (o.active && o.on) { g.shadowColor = hsl(hue, 100, 60); g.shadowBlur = s * 0.2; }
-  g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = 1.6;
-  g.beginPath(); g.ellipse(nx, ny, rx, ry, -0.35, 0, Math.PI * 2);
-  if (o.on) g.fill(); else g.stroke();
-  const up = dsi < clef.bottom + 4, sx = nx + (up ? rx * 0.93 : -rx * 0.93);
-  g.beginPath(); g.moveTo(sx, ny + (up ? -ry * 0.3 : ry * 0.3)); g.lineTo(sx, ny + (up ? -sp * 3.6 : sp * 3.6)); g.stroke();
-  g.restore();
-  if (flat) text(g, '♭', nx - rx * 2.4, ny - sp * 0.2, sp * 2.6, ink);
-  if (o.playhead != null) {
-    const x = r.x + o.playhead * s;
+  const { ev, tuplet } = rhythm(cells, o.repeats || 1);
+  const x0 = r.x + s * 0.36, span = r.x + W - s * 0.06 - x0, n = ev.length;
+  const xs = ev.map((e, k) => x0 + span * (n === 1 ? 0.5 : k / n + 0.5 / n) + (flat && k === 0 ? s * 0.06 : 0));
+  const ny = yOf(dsi), rx = sp * 0.68, ry = sp * 0.5, lit = o.active && o.on;
+  const ink = hsl(hue, 90, lit ? 75 : 62, dim);
+  if (!o.on) {                                                    // rests
+    const my = yOf(clef.bottom + 4);
+    ev.forEach((e, k) => drawRest(g, xs[k], my, sp, e.v, e.dot, ink));
+  } else {
+    g.strokeStyle = hsl(hue, 25, 55, dim); g.beginPath();         // ledger lines
+    for (const x of xs) {
+      for (let d = clef.bottom - 2; d >= dsi; d -= 2) { const y = Math.round(yOf(d)) + 0.5; g.moveTo(x - rx * 1.7, y); g.lineTo(x + rx * 1.7, y); }
+      for (let d = clef.bottom + 10; d <= dsi; d += 2) { const y = Math.round(yOf(d)) + 0.5; g.moveTo(x - rx * 1.7, y); g.lineTo(x + rx * 1.7, y); }
+    }
+    g.stroke();
+    const up = dsi < clef.bottom + 4, dir = up ? -1 : 1, beams = ev.length > 1 && ev[0].v < 1 ? Math.round(Math.log2(1 / ev[0].v)) : 0;
+    const stemEnd = ny + dir * sp * (3.6 + Math.max(0, beams - 1) * 0.8);
+    g.save();
+    if (lit) { g.shadowColor = hsl(hue, 100, 60); g.shadowBlur = s * 0.2; }
+    g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = 1.6;
+    const sx = x => x + (up ? rx * 0.93 : -rx * 0.93);
+    ev.forEach((e, k) => {
+      g.beginPath(); g.ellipse(xs[k], ny, rx, ry, -0.35, 0, Math.PI * 2);
+      if (e.v >= 2) { g.lineWidth = 1.4; g.stroke(); g.lineWidth = 1.6; } else g.fill();
+      if (e.v < 4) { g.beginPath(); g.moveTo(sx(xs[k]), ny + dir * ry * 0.3); g.lineTo(sx(xs[k]), stemEnd); g.stroke(); }
+      if (e.v < 1 && n === 1) { g.beginPath(); g.moveTo(sx(xs[k]), stemEnd); g.quadraticCurveTo(sx(xs[k]) + rx * 1.4, stemEnd - dir * sp * 1.2, sx(xs[k]) + rx * 0.9, stemEnd - dir * sp * 2.4); g.stroke(); }
+      if (e.dot) { g.beginPath(); g.arc(xs[k] + rx * 1.8, ny - (((dsi - clef.bottom) & 1) ? 0 : sp * 0.5), sp * 0.22, 0, 7); g.fill(); }
+      if (e.tie && k + 1 < n) { g.lineWidth = 1.1; g.beginPath(); g.moveTo(xs[k] + rx, ny - dir * ry * 1.6); g.quadraticCurveTo((xs[k] + xs[k + 1]) / 2, ny - dir * sp * 1.7, xs[k + 1] - rx, ny - dir * ry * 1.6); g.stroke(); g.lineWidth = 1.6; }
+    });
+    for (let b = 0; b < beams; b++) {                               // beams join all the repeats
+      const y = stemEnd - dir * b * sp * 0.8;
+      g.fillRect(Math.min(sx(xs[0]), sx(xs[n - 1])) - 0.8, y - (up ? 0 : sp * 0.45), Math.abs(sx(xs[n - 1]) - sx(xs[0])) + 1.6, sp * 0.45);
+    }
+    g.restore();
+    if (flat) text(g, '♭', xs[0] - rx * 2.4, ny - sp * 0.2, sp * 2.6, ink);
+    if (tuplet) {
+      const ty = up ? Math.min(stemEnd, ny) - sp * 1.6 : Math.min(yOf(clef.bottom + 8), ny) - sp * 1.8;
+      text(g, String(tuplet), (xs[0] + xs[n - 1]) / 2 + (up ? rx : -rx), ty, sp * 2, hsl(hue, 50, 75, dim), 'center', FONT);
+    }
+  }
+  if (o.pos != null) {
+    const x = r.x + o.pos * W;
     g.strokeStyle = hsl(hue, 60, 80, 0.5); g.beginPath(); g.moveTo(x, r.y + s * 0.2); g.lineTo(x, r.y + s * 0.86); g.stroke();
   }
-  if (o.label !== false) fitText(g, noteName(midi) + ' · ' + hzText(midi), r.x + s / 2, r.y + s * 0.93, s * 0.1, s * 0.94, hsl(hue, 25, 60, dim));
+  if (o.label !== false) fitText(g, noteName(midi) + ' · ' + hzText(midi), r.x + W / 2, r.y + s * 0.93, s * 0.1, Math.min(W, s * 2) * 0.94, hsl(hue, 25, 60, dim));
 }
 const hzText = m => { const f = 440 * Math.pow(2, (m - 69) / 12); return (f < 100 ? f.toFixed(1) : f.toFixed(0)) + ' Hz'; };
 
