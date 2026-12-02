@@ -40,3 +40,18 @@ test('notes/glide: glides between pitches at the rate, jumps on a fresh note', (
   assert(r.E[0].every(v => v >= 0 && v <= 1), 'in range');
   assert(runCube('notes/glide', { knobs: [1200], inputs: { W0 }, n: 5000, on: false }).E[0][1000] === W0[1000], 'off passes W');
 });
+
+test('notes/transpose: semitones and cents scale the increment, off is 0, restarts on a new note', () => {
+  const W0 = noteFrom(i => (i >= 100 && i < 2000 ? 440 : i >= 2500 ? 330 : 0), 3000);
+  const up = runCube('notes/transpose', { knobs: [12, 0], inputs: { W0 }, n: 3000 });
+  assert(up.E[0][50] === 0 && up.E[0][2200] === 0, '0 while off');
+  approx(up.E[0][100], 880 / sr, 1e-12, 'first sample is one shifted increment');
+  approx(incOf2(up.E[0], 1000), 880 / sr, 1e-9, 'octave up doubles the increment');
+  approx(up.E[0][2500], 660 / sr, 1e-12, 'restarts from the first increment');
+  approx(incOf2(runCube('notes/transpose', { knobs: [-12, 0], inputs: { W0 }, n: 3000 }).E[0], 1000), 220 / sr, 1e-9, 'octave down');
+  approx(incOf2(runCube('notes/transpose', { knobs: [7, 0], inputs: { W0 }, n: 3000 }).E[0], 1000), 440 * Math.pow(2, 7 / 12) / sr, 1e-9, 'fifth');
+  approx(incOf2(runCube('notes/transpose', { knobs: [0, 100], inputs: { W0 }, n: 3000 }).E[0], 1000), 440 * Math.pow(2, 1 / 12) / sr, 1e-9, '100 cents = 1 semitone');
+  approx(incOf2(runCube('notes/transpose', { knobs: [0, 0], inputs: { W0, N0: constant(12) }, n: 3000 }).E[0], 1000), 880 / sr, 1e-9, 'N0 adds semitones');
+  assert(up.E[0].every(v => v >= 0 && v <= 1), 'in range');
+  assert(runCube('notes/transpose', { knobs: [12, 0], inputs: { W0 }, n: 3000, on: false }).E[0][1000] === W0[1000], 'off passes W');
+});
