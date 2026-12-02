@@ -4,7 +4,14 @@ import { knob, fill, fmt, mtof, svg } from '../lib.js';
 export default {
   type: 'sequencing/note', name: 'Note step', category: 'sequencing',
   synonyms: ['note', 'step', 'pitch', 'melody', 'ratchet', 'repeat'],
-  symbol: svg('<ellipse cx="9" cy="16" rx="3.6" ry="2.6" transform="rotate(-20 9 16)" fill="currentColor"/><path d="M12.4 15V4"/>'),
+  symbol: c => {                                   // a quarter note, or the repeats as beamed notes
+    const r = Math.max(1, Math.round((c && c.params && c.params.repeats) || 1));
+    if (r === 1) return svg('<ellipse cx="9" cy="16" rx="3.6" ry="2.6" transform="rotate(-20 9 16)" fill="currentColor"/><path d="M12.4 15V4"/>');
+    const n = Math.min(r, 4), xs = Array.from({ length: n }, (_, k) => 4 + k * (n === 2 ? 11 : 16 / (n - 1)));
+    const heads = xs.map(x => `<ellipse cx="${x}" cy="18" rx="2.4" ry="1.8" transform="rotate(-20 ${x} 18)" fill="currentColor"/><path d="M${x + 2.2} 17.5V6"/>`).join('');
+    const beams = (n > 2 ? 2 : 1), last = xs[n - 1] + 2.2;
+    return svg(heads + Array.from({ length: beams }, (_, b) => `<path d="M${xs[0] + 2.2} ${6 + b * 3}H${last}" stroke-width="2.2"/>`).join('') + (r === 3 ? '<text x="12" y="3.5" font-size="5" fill="currentColor" stroke="none" text-anchor="middle">3</text>' : ''));
+  },
   help: 'While a step ramp arrives on N, sends a note at its pitch to E; otherwise passes W to E, so a row of steps carries whichever note is playing. '
     + 'N always passes to S. Stretch it over several steps for a longer note (the phase keeps running). Repeats split the whole length into equal notes (2 cells × 3 = triplets); gate length shortens each note.',
   size: { w: 1, h: 1 }, resize: { w: [1, 16], h: [1, 1] },

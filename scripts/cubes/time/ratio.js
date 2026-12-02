@@ -16,8 +16,7 @@ export default {
     { key: 'den', name: 'M (in)', type: 'number', def: 1, min: 1, max: 64, step: 1 },
   ],
   variants: [
-    V('Ramp ratio', 2, 1, ['ratio']),
-    V('Ramp ×2', 2, 1, ['double', 'twice']), V('Ramp ×3', 3, 1), V('Ramp ×4', 4, 1),
+    V('Ramp ×2', 2, 1, ['double', 'twice', 'ratio']), V('Ramp ×3', 3, 1), V('Ramp ×4', 4, 1),
     V('Ramp ÷2', 1, 2, ['half']), V('Ramp ÷3', 1, 3), V('Ramp ÷4', 1, 4, ['bar']),
     V('Ramp 3:2', 3, 2, ['hemiola']), V('Ramp 2:3', 2, 3),
   ],
