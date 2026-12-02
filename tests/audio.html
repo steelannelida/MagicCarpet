@@ -10,7 +10,7 @@ try {
   const sr = 48000, secs = 2.5, notes = [60, 64, 67, 72, 67, 64, 62, 59];
   const p = new Project(), add = (type, x, y, o = {}) => { const c = newCube(type, { x, y, ...o }); p.cubes.set(c.id, c); return c; };
   add('time/clock', 0, 0, { knobs: [120] });
-  add('time/divide', 1, 0, { knobs: [4] });
+  add('time/ratio', 1, 0, { params: { num: 1, den: 4 } });
   add('sequencing/sequencer', 2, 0);
   notes.forEach((m, j) => add('sequencing/note', 2 + j, 1, { knobs: [m] }));
   add('oscillators/sine', 10, 1);

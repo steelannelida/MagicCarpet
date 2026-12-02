@@ -8,16 +8,11 @@ Cubes that make, scale and convert ramps and real time.
 - `E0` is a ramp: one `(0,1]` ramp per beat; the first sample after starting is one increment (never 0 while running); it restarts by dropping.
 - Off = stopped: `E0 = 0` and the position resets, so turning on starts at the beginning of a beat. `S0 = N0`.
 
-## Ramp ×K · `time/multiply` · 1×1
+## Ramp ratio · `time/ratio` · 1×1
 
-- Knob `K` int 1..32, default 2.
-- `E0 = W0·K` wrapped into `(0,1]`; `W0 = 0` gives 0. One input ramp becomes K faster ramps.
-
-## Ramp ÷K · `time/divide` · 1×1
-
-- Knob `K` int 1..64, default 4.
-- Each restart of `W0` (a drop while `W0 > 0`) sets `count = (count + 1) mod K`. `E0 = (count + W0) / K`.
-- `W0 = 0` gives `E0 = 0` and resets `count` to 0. A run starting from 0 begins at `count = 0`.
+- Params (integers, not knobs): `num` N 1..64, default 2; `den` M 1..64, default 1. Output is N ramps for every M input ramps, phase-locked.
+- Each restart of `W0` (a drop while `W0 > 0`) sets `count = (count + 1) mod M`. `E0 = wrap01((count + W0) / M · N)` while `W0 > 0` (so never 0 while running); `W0 = 0` gives `E0 = 0` and `count = 0`.
+- Variants: Ramp ×2/×3/×4 (N:1), Ramp ÷2/÷3/÷4 (1:M), Ramp 3:2, Ramp 2:3. Replaces the old `time/multiply` and `time/divide` (migrated on load).
 
 ## Time → ramp · `time/rt2ramp` · 1×1
 

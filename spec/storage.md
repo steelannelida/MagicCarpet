@@ -5,6 +5,7 @@
 JSON: `{format:'cubegrid', version:1, name, view:{s, ox, oy}, cubes:[{id, type, x, y, w, h, on, knobs:[], params:{}, inputs:{}}]}`.
 
 - Unknown cube types are skipped on load with a warning.
+- Old types are migrated on load: `time/multiply` (knob K) -> `time/ratio` {num: K, den: 1}; `time/divide` (knob K) -> `time/ratio` {num: 1, den: K}.
 - Knob arrays are fitted to the cube's current knob list (missing values take defaults).
 
 ## Where projects live

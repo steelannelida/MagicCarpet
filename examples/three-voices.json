@@ -20,16 +20,17 @@
   },
   {
    "id": "c2",
-   "type": "time/divide",
+   "type": "time/ratio",
    "x": 1,
    "y": 0,
    "w": 1,
    "h": 1,
    "on": true,
-   "knobs": [
-    4
-   ],
-   "params": {},
+   "knobs": [],
+   "params": {
+    "num": 1,
+    "den": 4
+   },
    "inputs": {}
   },
   {

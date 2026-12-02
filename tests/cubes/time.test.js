@@ -19,26 +19,43 @@ test('time/clock: N0 adds BPM; off stops and resets', () => {
   assert(off.E[0].every(v => v === 0), 'off is 0');
 });
 
-test('time/multiply: K faster ramps, 0 stays 0', () => {
-  const r = runCube('time/multiply', { knobs: [3], inputs: { W0: i => (i < 100 ? 0 : ((i - 100) % 600 + 1) / 600) }, n: 800 });
+test('time/ratio: xK makes K faster ramps, 0 stays 0', () => {
+  const r = runCube('time/ratio', { params: { num: 3, den: 1 }, inputs: { W0: i => (i < 100 ? 0 : ((i - 100) % 600 + 1) / 600) }, n: 800 });
   assert(r.E[0].slice(0, 100).every(v => v === 0), 'off');
   approx(r.E[0][100], 3 / 600, 1e-12, 'first');
   approx(r.E[0][299], 1, 1e-9, 'one third through the ramp: 1');
-  approx(r.E[0][300], 3 / 600 * 201 - 1 + 0, 1e-9, 'restarts');
+  approx(r.E[0][300], 3 / 600, 1e-9, 'restarts');
   approx(r.E[0][699], 1, 1e-9, 'ends at 1');
 });
 
-test('time/divide: counts restarts, resets on 0', () => {
+test('time/ratio: divK counts restarts, resets on 0', () => {
   const W0 = i => (i < 400 ? (i % 100 + 1) / 100 : 0);
-  const r = runCube('time/divide', { knobs: [4], inputs: { W0 }, n: 512 });
+  const r = runCube('time/ratio', { params: { num: 1, den: 4 }, inputs: { W0 }, n: 512 });
   approx(r.E[0][49], 0.5 / 4, 1e-12, 'bar start');
   approx(r.E[0][149], (1 + 0.5) / 4, 1e-12, 'second beat');
   approx(r.E[0][399], 1, 1e-12, 'end of the bar');
   assert(r.E[0][400] === 0, 'off');
-  const w = i => (i % 100 + 1) / 100;
-  const q = runCube('time/divide', { knobs: [2], inputs: { W0: w }, n: 400 });
-  approx(q.E[0][199], 1, 1e-12, 'K = 2 wraps');
+  const q = runCube('time/ratio', { params: { num: 1, den: 2 }, inputs: { W0: i => (i % 100 + 1) / 100 }, n: 400 });
+  approx(q.E[0][199], 1, 1e-12, 'M = 2 wraps');
   approx(q.E[0][200], 0.01 / 2, 1e-12, 'count back to 0');
+});
+
+test('time/ratio: 3:2 is phase-locked over several input cycles, never 0 while running', () => {
+  const P = 100, W0 = i => (i < 1000 ? (i % P + 1) / P : 0);
+  const r = runCube('time/ratio', { params: { num: 3, den: 2 }, inputs: { W0 }, n: 1100 });
+  const E = r.E[0];
+  for (let i = 0; i < 1000; i++) {
+    assert(E[i] > 0 && E[i] <= 1, 'in (0,1] at ' + i);
+    const pos = ((i % (2 * P)) + 1) / (2 * P) * 3;      // position within the 2-input-cycle bar, times 3
+    const want = pos - Math.ceil(pos) + 1;
+    approx(E[i], want, 1e-9, 'phase at ' + i);
+  }
+  let drops = 0;
+  for (let i = 1; i < 200; i++) if (E[i] < E[i - 1]) drops++;
+  assert(drops === 2, '3 ramps per 2 inputs (first restart at the bar start): ' + drops);
+  assert(E.slice(1000).every(v => v === 0), 'reset on W = 0');
+  const again = runCube('time/ratio', { params: { num: 3, den: 2 }, inputs: { W0: i => (i < 50 ? (i % P + 1) / P : i < 60 ? 0 : ((i - 60) % P + 1) / P) }, n: 200 });
+  approx(again.E[0][60], 3 / (2 * P), 1e-12, 'count restarts at 0 after W = 0');
 });
 
 test('time/rt2ramp: wraps time by the period', () => {

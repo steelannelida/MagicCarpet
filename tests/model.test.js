@@ -92,3 +92,14 @@ test('model: topoOrder puts producers first', () => {
   const o = topoOrder(['b', 'a', 'c'], [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }]);
   assert(o.join() === 'a,b,c', o.join());
 });
+
+test('model: old time/multiply and time/divide load as time/ratio', () => {
+  const o = { format: 'cubegrid', cubes: [
+    { id: 'a', type: 'time/multiply', x: 0, y: 0, knobs: [3] },
+    { id: 'b', type: 'time/divide', x: 1, y: 0, knobs: [4] },
+  ] };
+  const p = Project.fromJSON(o), a = p.cubes.get('a'), b = p.cubes.get('b');
+  assert(a.type === 'time/ratio' && a.params.num === 3 && a.params.den === 1, 'multiply 3 -> 3:1');
+  assert(b.type === 'time/ratio' && b.params.num === 1 && b.params.den === 4, 'divide 4 -> 1:4');
+  assert(a.knobs.length === 0 && b.knobs.length === 0, 'knobs dropped');
+});

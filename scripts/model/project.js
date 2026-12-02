@@ -4,6 +4,12 @@ import { defOf, portsOf, inputOf, newCube, fixKnobs, clone } from './cube.js';
 export const FORMAT = 'cubegrid';
 export const VERSION = 1;
 
+// Old cube types replaced by another: type -> (saved cube) -> {type, params}. Their knobs are dropped.
+const MIGRATE = {
+  'time/multiply': c => ({ type: 'time/ratio', params: { num: (c.knobs || [])[0] || 2, den: 1 } }),
+  'time/divide': c => ({ type: 'time/ratio', params: { num: 1, den: (c.knobs || [])[0] || 4 } }),
+};
+
 export class Project {
   constructor(name = 'untitled') {
     this.name = name;
@@ -15,7 +21,8 @@ export class Project {
   static fromJSON(o) {
     if (!o || o.format !== FORMAT) throw new Error('not a cube grid project');
     const p = new Project(o.name || 'untitled');
-    for (const c of o.cubes || []) {
+    for (let c of o.cubes || []) {
+      if (MIGRATE[c.type]) { const m = MIGRATE[c.type](c); c = { ...c, type: m.type, params: { ...c.params, ...m.params }, knobs: [] }; }
       if (!defOf(c.type)) { console.warn('skipping unknown cube type', c.type); continue; }
       const cube = newCube(c.type, c);
       cube.x = c.x; cube.y = c.y;

@@ -28,7 +28,7 @@ function builder(name) {
 function threeVoices() {
   const { p, add } = builder('Three voices');
   add('time/clock', 0, 0, { knobs: { tempo: 120 } });
-  add('time/divide', 1, 0, { knobs: { K: 4 } });
+  add('time/ratio', 1, 0, { params: { num: 1, den: 4 } });
   add('sequencing/sequencer', 2, 0, { w: 8 });
   const rows = [
     [36, 36, 36, 39, 36, 36, 43, 34], [1, 0, 0, 1, 0, 1, 0, 1],

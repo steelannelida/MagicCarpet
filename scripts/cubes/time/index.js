@@ -1,7 +1,6 @@
 // Cubes of the 'time' category. Add each cube module here.
 import clock from './clock.js';
-import multiply from './multiply.js';
-import divide from './divide.js';
+import ratio from './ratio.js';
 import rt2ramp from './rt2ramp.js';
 import ramp2rt from './ramp2rt.js';
 import note2rt from './note2rt.js';
@@ -10,8 +9,7 @@ import unwrap from './unwrap.js';
 
 export default [
   clock,
-  multiply,
-  divide,
+  ratio,
   rt2ramp,
   ramp2rt,
   note2rt,
