@@ -4,6 +4,7 @@ import note from './note.js';
 import triggered from './triggered.js';
 import ramp from './ramp.js';
 import rt from './rt.js';
+import constant from './constant.js';
 
 export default [
   sequencer,
@@ -11,4 +12,5 @@ export default [
   triggered,
   ramp,
   rt,
+  constant,
 ];

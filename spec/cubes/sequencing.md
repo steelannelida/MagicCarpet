@@ -37,3 +37,10 @@
 - While any `N_j > 0`: `E0` = seconds since the run started × `speed` (first sample `speed/sr`). The run restarts when all `N` were 0 and some `N` turns positive. Otherwise `E0 = W0`.
 - `S` is undeclared: `N` passes through.
 - Off: `E0 = W0`.
+
+## Constant step · `sequencing/constant` · K×1, K = 1..16 (default 1)
+
+- Knob `value` −1..1 (number, soft), default 0.5.
+- The step plays while any `N_j > 0` (a step ramp from a sequencer column or an envelope timer column). While playing, `E0 = value`; otherwise `E0 = W0`, so a row of constant steps carries whichever value is playing.
+- `S` is undeclared: `N` passes through.
+- Off: `E0 = W0`.

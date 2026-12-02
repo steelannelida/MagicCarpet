@@ -110,3 +110,17 @@ test('sequencing/rt: restarts when all N go 0 then some N turns on', () => {
   const r = runCube('sequencing/rt', { knobs: [1], inputs: { N0 }, n: 600 });
   approx(r.E[0][299 + 1], 1 / 48000, 1e-12, 'restart');
 });
+
+test('sequencing/constant: value while N runs, W otherwise, any column', () => {
+  const r = runCube('sequencing/constant', { knobs: [0.7], inputs: { W0: constant(0.25), N0: i => (i >= 100 && i < 300 ? 0.5 : 0) }, n: 512 });
+  approx(r.E[0][50], 0.25, 1e-12, 'W passes before');
+  approx(r.E[0][100], 0.7, 1e-12, 'value while N > 0');
+  approx(r.E[0][299], 0.7, 1e-12, 'value to the end');
+  approx(r.E[0][300], 0.25, 1e-12, 'W passes after');
+  approx(r.S[0][150], 0.5, 1e-12, 'N passes to S');
+  const m = runCube('sequencing/constant', { w: 3, knobs: [-0.4], inputs: { W0: constant(0.1), N2: i => (i >= 10 && i < 20 ? 1 : 0) }, n: 128 });
+  approx(m.E[0][15], -0.4, 1e-12, 'third column plays');
+  approx(m.E[0][25], 0.1, 1e-12, 'W otherwise');
+  const o = runCube('sequencing/constant', { on: false, inputs: { W0: constant(0.3), N0: constant(0.5) } });
+  approx(o.E[0][5], 0.3, 1e-12, 'off is bypass');
+});
