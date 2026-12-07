@@ -99,6 +99,8 @@ Separate directories for
 * [v0] Erase, delete selection
 * [v0] Cut, Copy, paste, Duplicate selected region
 * [v0] Tile a rectangle with a copy of selected cube or region
+* wire
+* add/remove rows & cols
 * Create a phantom, Paste as phantom, "materialize" a fantom
 * Freeze (also recolors cubes in the grid by CPU consum)
 * Make polyphinic
