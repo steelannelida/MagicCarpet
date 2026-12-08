@@ -69,7 +69,7 @@ Use it as user-facing description, or at least base description on this.
     * The virtual one can be defined in Base
   * Supports tight-loop regions
   * Supports fronzen (JIT-compiled) regions
-  * Supports polyphonic invocation 
+  * Supports polyphonic invocation
 
 ## Project structure
 
@@ -83,7 +83,7 @@ Separate directories for
   * Per-cube, with files
      * Model
      * UI
-     * Audio impl 
+     * Audio impl
 
 
 ## UI
@@ -116,10 +116,10 @@ Separate directories for
 * [v0] Top:
   * [v0] Menu bar
   * [v0] Tool bar
-    * [v0] Top-Right corner: 
-      * [v0] engine on/off 
+    * [v0] Top-Right corner:
+      * [v0] engine on/off
       * [v0] CPU meter
-      
+
 * [v0] Left:
   * [v0] Search box (filters everything below by name or category or description)
   * Set structure (planes)
@@ -128,7 +128,7 @@ Separate directories for
   * Subpatch library w. collapsable categories; subpatch previewable as overlay on main creen on hover
   * Sample library
   * [v0] Action history
-* [v0] Bottom: 
+* [v0] Bottom:
   * [v0] description of selected or hovered cube(s) or library items (hover works both in library and in grid)
   * editable properties for cubes where not everything is in cube's self UI
     * Sample display / editor
@@ -222,7 +222,7 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
   * [v0] wavefolding at +-1
   * [v0] wavewarping at +-1
   * [v0] softplus
-  * more?
+  * Bit crusher
 * Filters:
   * [v0]1pole lp, hp
   * [v0]2pole hp, lp, bp, notch, allpass, loshelf, hishelf (2 knobs & modulation signals from North: cutoff & resonanse)
@@ -246,6 +246,7 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
 * Convolution reverb: colvolves input signal with a given sample
 * Pitch shifter (not finished the concept yet)
 * Analyses: threshold-based trigger, pitch detector etc.
+* Sample reducer
 
 ### Sampling
 

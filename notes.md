@@ -32,4 +32,8 @@ UI:
   * A click on the note shouldn't disable, only on the "enable" topright corner
   * Need an "offset" parameter for the note to start later in the cycle. CMD + Horizontal dragging of the note should also work on that
   * When multiple notes are selected and one is dragged up/down pitchwise, all should do the same (group transpose)
-  
+
+
+* Sequencer should by default do 1 step per ramp, not the whole sequence. The sequence per ramp should be an option
+* similarly, clock gives 1 ramp per beat
+* when pasted or when moving cursor with arrows, don't automatically select the cube. This is more consistent with text editing
