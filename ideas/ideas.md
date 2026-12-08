@@ -366,12 +366,15 @@ internal signals -> MIDI - analogous. For continuous signal converters, we can r
 
 * [v0] Note to MIDI note number
 * [v0] Note to frequency
-* Frequency to Note (continuously running. At 0 or negative frequency - off & reset)
+* Note number to note (phazor)
+* Note numbers to chord
 * Multiple notes to chord
 * Midi to chord
 * Chord to scale (heuristically, 1-note -> major, minor third -> minor etc.)
 * Filter notes to scale
 * Quantize notes to scale
+* Scale step
+* Chord step
 
 ### Polyphony
 

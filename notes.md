@@ -21,3 +21,15 @@ UI:
 * need resize for all elements. When an element is not resizable, tile copies instead (kinda like in spreadsheet)
 * need constant step for seq/envelope
 * we should allow dragging a non-wire cube over a wire with replace
+
+
+* modulation gain shouldn't have limits. the dial should be "infinite", with pseudo-
+* alt + drag = copy
+* double click on a knob = return to default value
+* ramp ratio: let them all look the same, the 2 numbers N:K - each of them dialable
+* Inpector: when params don't fit, scroll horizontally, add a scrollbar
+* Notes:
+  * A click on the note shouldn't disable, only on the "enable" topright corner
+  * Need an "offset" parameter for the note to start later in the cycle. CMD + Horizontal dragging of the note should also work on that
+  * When multiple notes are selected and one is dragged up/down pitchwise, all should do the same (group transpose)
+  
