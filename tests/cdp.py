@@ -5,6 +5,7 @@ Uses the Chrome DevTools Protocol over a minimal stdlib WebSocket client (no vir
 worklets and other off-main-thread work finish normally).
 
 Usage: tests/cdp.py URL [timeout_seconds]   -> prints the #out text, exit code 0 on RESULT: PASS
+(SHOT=file.png also saves a screenshot.)
 """
 import base64, json, os, socket, struct, subprocess, sys, tempfile, time, urllib.request
 
@@ -88,6 +89,9 @@ def main():
                 break
         else:
             text += '\nRESULT: FAIL (timeout)'
+        if os.environ.get('SHOT'):                       # optional screenshot of the page
+            with open(os.environ['SHOT'], 'wb') as f:
+                f.write(base64.b64decode(ws.call('Page.captureScreenshot', format='png')['data']))
         print(text)
         sys.exit(0 if 'RESULT: PASS' in text else 1)
     finally:

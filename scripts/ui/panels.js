@@ -311,7 +311,7 @@ function initInfo(app) {
       grid.append(row(p.name, input));
     }
     const knobs = knobsOf(c);
-    if (knobs.length) grid.append(el('h4', { style: 'grid-column:1/-1' }, 'knobs'));
+    if (knobs.length) grid.append(el('h4', {}, 'knobs'));
     knobs.forEach((k, i) => {
       const input = el('input', { type: 'text', value: k.ui === 'staff' ? noteName(c.knobs[i]) : formatKnob({ ...k, fmt: null, unit: '' }, c.knobs[i]), onchange: e => {
         let v = parseValue(e.target.value, k);
@@ -324,7 +324,7 @@ function initInfo(app) {
     const ports = portsOf(c), ins = [];
     ports.W.forEach((p, i) => ins.push('W' + i)); ports.N.forEach((p, j) => ins.push('N' + j));
     const connected = ins.filter(n => app.edgeInto.has(c.id + ':' + n) || (ports[n[0]][+n.slice(1)] || {}).enabled === false);
-    if (connected.length) grid.append(el('h4', { style: 'grid-column:1/-1' }, 'inputs'));
+    if (connected.length) grid.append(el('h4', {}, 'inputs'));
     for (const n of connected) {
       const s = inputOf(c, n, ports);
       grid.append(row(n + (app.edgeInto.has(c.id + ':' + n) ? '' : ' (not connected)'), el('span', {},

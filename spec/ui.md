@@ -53,7 +53,7 @@
 
 ## Inspector
 
-For one selected cube: on/off, size, params, knob values, and gain/enabled of connected inputs (and of inputs disabled by default).
+For one selected cube: on/off, size, params, knob values, and gain/enabled of connected inputs (and of inputs disabled by default). Rows flow into columns; what does not fit the panel height continues to the right, with a horizontal scrollbar.
 
 ## Computer keyboard
 

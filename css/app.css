@@ -79,7 +79,7 @@ input[type=text], input[type=number], input[type=search], select { background: #
 #bottom { position: fixed; left: var(--left); right: 0; bottom: 0; height: var(--bottom); border-top: 1px solid var(--line); background: var(--panel);
   display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.3fr); overflow: hidden; }
 #info, #inspector { padding: 8px 14px; overflow: auto; }
-#inspector { border-left: 1px solid var(--line); }
+#inspector { border-left: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
 #info h3 { margin: 0 0 4px; font-size: 13px; }
 #info h3 small { color: var(--dim); font-weight: normal; margin-left: 8px; }
 #info p { margin: 0 0 6px; color: #a9bbd4; }
@@ -89,8 +89,11 @@ input[type=text], input[type=number], input[type=search], select { background: #
 #inspector .row { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
 #inspector .row > label { width: 110px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #inspector input[type=number], #inspector input[type=text] { width: 90px; }
-#inspector .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 18px; }
-#inspector h4 { margin: 6px 0 2px; color: var(--dim); font-weight: normal; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+/* columns of rows; what does not fit the height flows into more columns to the right, scrolled horizontally */
+#inspector .grid { height: 100%; column-width: 230px; column-gap: 18px; column-fill: auto; }
+#inspector .row, #inspector h4 { break-inside: avoid; }
+#inspector h4 { break-after: avoid; }
+#inspector h4 { margin: 0 0 2px; padding-top: 6px; color: var(--dim); font-weight: normal; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 
 #dialog { position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center; z-index: 50; }
 #dialog[hidden] { display: none; }
@@ -100,3 +103,7 @@ input[type=text], input[type=number], input[type=search], select { background: #
 #dialog td { padding: 4px 6px; border-top: 1px solid var(--line); }
 #dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 #dialog kbd { color: var(--accent); font: inherit; }
+#inspector::-webkit-scrollbar { height: 9px; }
+#inspector::-webkit-scrollbar-track { background: #0c1119; }
+#inspector::-webkit-scrollbar-thumb { background: #2a3a52; border-radius: 5px; }
+#inspector::-webkit-scrollbar-thumb:hover { background: #3a5070; }
