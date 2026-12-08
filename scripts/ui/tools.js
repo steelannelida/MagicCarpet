@@ -1,6 +1,6 @@
 // Pointer interaction on the grid: tools (select, paint, erase, tile, wire, insert, pan) and direct manipulation
 // (knobs, input gain, on/off, move, resize/fill, placing pasted cubes).
-import { newCube, newId, clone, knobsOf, inputOf, defOf } from '../model/cube.js';
+import { newCube, newId, clone, knobsOf, inputOf, defOf, paramDefs as paramDefsOf } from '../model/cube.js';
 import { knobFraction, fromFraction, parseValue, formatKnob, noteName } from './draw.js';
 import { LOD } from './view.js';
 
@@ -122,10 +122,14 @@ export function initTools(app) {
     if (h.kind === 'led') { app.exec(`${h.def.name}: ${h.c.on ? 'off' : 'on'}`, { op: 'setOn', id: h.c.id, value: !h.c.on }); return null; }
     if (h.c && !ev.shiftKey && !app.selection.has(h.c.id)) { app.selection = new Set([h.c.id]); app.emit('select'); }
     if (h.c) app.setCursor(h.c.x, h.c.y);
+    if (h.kind === 'knob' && h.k.ui === 'staff' && (ev.metaKey || ev.ctrlKey) && paramDefsOf(h.c).some(p => p.key === 'offset'))
+      return { ...base, kind: 'offset', c: h.c, o0: h.c.params.offset || 0, value: h.c.params.offset || 0 };
     if (h.kind === 'knob') {
       const v = h.c.knobs[h.i], k = h.k;
+      // dragging a staff moves the same knob of every selected cube of that type by the same amount (group transpose)
+      const group = k.ui === 'staff' ? [...app.selection].map(id => app.project.cubes.get(id)).filter(o => o.id !== h.c.id && o.type === h.c.type && isFinite(o.knobs[h.i])).map(o => ({ id: o.id, v0: o.knobs[h.i] })) : [];
       const start = isFinite(v) ? v : v > 0 ? k.max : k.min;
-      return { ...base, kind: 'knob', c: h.c, i: h.i, k, v0: v, raw: k.scale === 'log' ? knobFraction(k, start) : start, value: v };
+      return { ...base, kind: 'knob', c: h.c, i: h.i, k, v0: v, raw: k.scale === 'log' ? knobFraction(k, start) : start, value: v, group };
     }
     if (h.kind === 'resize') return { ...base, kind: 'resize', c: h.c, def: h.def };
     if (h.kind === 'body') {
@@ -187,7 +191,17 @@ export function initTools(app) {
         let v = k.scale === 'log' ? fromFraction(k, drag.raw) : drag.raw;
         v = snap(k, v, ev.shiftKey);
         if (k.scale === 'log') v = Math.min(k.max, Math.max(k.min, v));
-        if (v !== drag.value) { drag.value = v; app.applyLive({ op: 'setKnob', id: drag.c.id, i: drag.i, value: v }); }
+        if (v !== drag.value) {
+          drag.value = v; app.applyLive({ op: 'setKnob', id: drag.c.id, i: drag.i, value: v });
+          for (const o of drag.group) app.applyLive({ op: 'setKnob', id: o.id, i: drag.i, value: clampKnob(k, o.v0 + v - drag.v0) });
+        }
+        break;
+      }
+      case 'offset': {                                            // ⌘+drag sideways on a note: start later, in sixteenths (Shift: 32nds)
+        if (!drag.moved) break;
+        const c = drag.c, q = 1 / (c.w * (ev.shiftKey ? 8 : 4));
+        const v = Math.min(0.95, Math.max(0, Math.round((drag.o0 + (px - drag.px) / (c.w * view.s)) / q) * q));
+        if (v !== drag.value) { drag.value = +v.toFixed(6); app.applyLive({ op: 'setParam', id: c.id, key: 'offset', value: drag.value }); }
         break;
       }
       case 'gain': {
@@ -238,9 +252,20 @@ export function initTools(app) {
         commitWire(d);
         break;
       case 'knob':
-        if (d.moved && d.value !== d.v0) app.record(`${defOf(d.c.type).name}: ${d.k.name || 'knob'} = ${formatKnob(d.k, d.value)}`,
-          { op: 'setKnob', id: d.c.id, i: d.i, value: d.value }, { op: 'setKnob', id: d.c.id, i: d.i, value: d.v0 });
-        else if (!d.moved && d.k.ui === 'staff') app.exec(`${defOf(d.c.type).name}: ${d.c.on ? 'bypass' : 'on'}`, { op: 'setOn', id: d.c.id, value: !d.c.on });
+        if (d.moved && d.value !== d.v0) {
+          const name = `${defOf(d.c.type).name}: ${d.k.name || 'knob'}`;
+          if (!d.group.length) app.record(`${name} = ${formatKnob(d.k, d.value)}`, { op: 'setKnob', id: d.c.id, i: d.i, value: d.value }, { op: 'setKnob', id: d.c.id, i: d.i, value: d.v0 });
+          else {
+            const all = [{ id: d.c.id, v0: d.v0 }, ...d.group], delta = d.value - d.v0;
+            app.record(`${name} ${delta > 0 ? '+' : ''}${+delta.toFixed(2)} on ${all.length} cubes`,
+              { op: 'batch', cmds: all.map(o => ({ op: 'setKnob', id: o.id, i: d.i, value: o.id === d.c.id ? d.value : clampKnob(d.k, o.v0 + delta) })) },
+              { op: 'batch', cmds: all.map(o => ({ op: 'setKnob', id: o.id, i: d.i, value: o.v0 })) });
+          }
+        } else if (!d.moved && d.k.ui === 'staff' && app.selection.size > 1) { app.selection = new Set([d.c.id]); app.emit('select'); }
+        break;
+      case 'offset':
+        if (d.moved && d.value !== d.o0) app.record(`${defOf(d.c.type).name}: offset = ${+d.value.toFixed(4)}`,
+          { op: 'setParam', id: d.c.id, key: 'offset', value: d.value }, { op: 'setParam', id: d.c.id, key: 'offset', value: d.o0 });
         break;
       case 'gain':
         if (d.moved) app.record(`input ${d.port} gain ${d.gain}`, { op: 'setInput', id: d.c.id, port: d.port, gain: d.gain }, { op: 'setInput', id: d.c.id, port: d.port, gain: d.g0 });

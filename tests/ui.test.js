@@ -93,12 +93,42 @@ await test('double-click resets a knob; ⌘+double-click opens the value box', a
   box.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); cv.focus();
 });
 
-await test('staff click toggles bypass, LED toggles on', async () => {
+await test('staff click does not bypass; the LED does', async () => {
   const c = cubeAt(1, 1);
   await click(1, 1, 0.5, 0.6);
-  assert(app.project.cubes.get(c.id).on === false, 'bypassed by click on staff');
+  assert(app.project.cubes.get(c.id).on === true, 'still on after a click on the staff');
+  await click(1, 1, 0.9, 0.1);
+  assert(app.project.cubes.get(c.id).on === false, 'LED turns off');
   await click(1, 1, 0.9, 0.1);
   assert(app.project.cubes.get(c.id).on === true, 'LED turns on');
+});
+
+await test('dragging a staff transposes every selected note', async () => {
+  const a = cubeAt(1, 1), b = cubeAt(2, 1), pa = a.knobs[0], pb = b.knobs[0], before = app.history.index;
+  app.exec('k', { op: 'setKnob', id: b.id, i: 0, value: pb + 5 });
+  app.selection = new Set([a.id, b.id]); app.emit('select');
+  const p = at(1, 1, 0.5, 0.6);
+  ptr('pointerdown', p);
+  for (let i = 1; i <= 4; i++) ptr('pointermove', { clientX: p.clientX, clientY: p.clientY - i * 6 });
+  ptr('pointerup', { clientX: p.clientX, clientY: p.clientY - 24 }); await sleep(10);
+  const da = app.project.cubes.get(a.id).knobs[0] - pa, db = app.project.cubes.get(b.id).knobs[0] - (pb + 5);
+  assert(da > 0 && da === db, `both moved by the same amount: ${da}, ${db}`);
+  app.undo();
+  assert(app.project.cubes.get(a.id).knobs[0] === pa && app.project.cubes.get(b.id).knobs[0] === pb + 5, 'one undo step');
+  app.history.index !== before && app.undo();
+});
+
+await test('⌘+drag sideways on a note sets its offset', async () => {
+  const c = cubeAt(1, 1);
+  app.selection = new Set([c.id]); app.emit('select');
+  const p = at(1, 1, 0.3, 0.6);
+  ptr('pointerdown', p, { metaKey: true });
+  for (let i = 1; i <= 4; i++) ptr('pointermove', { clientX: p.clientX + i * app.view.s / 8, clientY: p.clientY }, { metaKey: true });
+  ptr('pointerup', { clientX: p.clientX + app.view.s / 2, clientY: p.clientY }, { metaKey: true }); await sleep(10);
+  assert(app.project.cubes.get(c.id).params.offset === 0.5, 'offset 0.5: ' + app.project.cubes.get(c.id).params.offset);
+  assert(app.project.cubes.get(c.id).knobs[0] === c.knobs[0], 'pitch unchanged');
+  app.undo();
+  assert(!app.project.cubes.get(c.id).params.offset, 'undo');
 });
 
 await test('copy, paste ghost, place', async () => {

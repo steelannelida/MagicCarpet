@@ -46,7 +46,7 @@
 ## Direct manipulation
 
 - Knob: drag vertically (full range in 200 px; Shift = 1/10), Alt+scroll steps, double-click returns it to its default. ⌘+double-click, or Enter with one cube selected (its first knob), types a value (numbers, `inf`, note names like `Eb3`).
-- Staff knob: drag the staff vertically for pitch (6 px per semitone); a click toggles on/off. The title and readout strips move the cube like its body.
+- Staff knob: drag the staff vertically for pitch (6 px per semitone); with several cubes of the same type selected, all of them move by the same interval (group transpose). ⌘+drag sideways sets a note step's offset, in sixteenths (Shift: 32nds). A click does nothing (the LED toggles on/off). The title and readout strips move the cube like its body.
 - Input triangle: click mutes/unmutes, drag sets gain, double-click resets. Gain is unlimited (also when typed in the inspector); the drag is pseudo-logarithmic: fine near 0, about ±1 at 100 px and ±200 at 400 px (Shift = 1/10), rounded to 3 significant digits.
 - LED: click toggles on/off; O toggles the selection.
 - Edits never reset sound; every edit is an undoable step (see [storage.md](storage.md)).
@@ -63,6 +63,7 @@ For one selected cube: on/off, size, params, knob values, and gain/enabled of co
 
 - A `staff` knob shows its pitch on a five-line staff running across the whole cube, with its own clef. Pitch is rounded to the nearest semitone and spelled with flats; the readout below adds cents.
 - Note steps show their rhythm with one cell = one quarter: 2 cells = half, 3 = dotted half, 4 = whole, longer = tied notes. With repeats r each note lasts cells/r quarters, written as the largest plain (or dotted) value that fits, with a tuplet number when it is not exact (1 cell × 3 = sixteenth triplets, 2 cells × 3 = eighth triplets); short repeats are beamed together.
+- Offset: rests for the delay, then the notes over the rest of the length.
 - Off: rests of the same values instead of notes.
 - Clefs: bass 15mb, bass 8vb, bass, treble, treble 8va, treble 15ma. A note keeps its clef while it lies from five staff positions below to thirteen above the bottom line; outside that it takes the clef whose staff centre is nearest (ties go to the higher clef). A note shown for the first time takes the treble or bass clef when it fits one of them. Octave clefs print an "8" or "15".
 - Playing: lit, with a playhead line across the whole length.

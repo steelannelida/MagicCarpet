@@ -63,6 +63,14 @@ test('sequencing/note: repeats split the whole stretched length', () => {
   approx(incOf(r.E[0], 300), 440 / sr, 1e-9, 'no restart at the column change');
 });
 
+test('sequencing/note: offset delays the start; repeats split the rest', () => {
+  // 800 samples, offset 1/4: silent for 200, then 2 repeats of 300
+  const r = runCube('sequencing/note', { knobs: [69], params: { repeats: 2, offset: 0.25 }, inputs: { W0: constant(0.3), N0: i => (i < 800 ? (i + 1) / 800 : 0) }, n: 800 });
+  assert(r.E[0].slice(0, 199).every(v => v === 0), 'silent during the offset (not W)');
+  approx(r.E[0][200], 440 / sr, 1e-12, 'starts after the offset');
+  approx(r.E[0][500], 440 / sr, 1e-12, 'second repeat half-way through the rest');
+});
+
 test('sequencing/note: off is bypass', () => {
   const r = runCube('sequencing/note', { on: false, inputs: { W0: constant(0.3), N0: constant(0.5) } });
   approx(r.E[0][300], 0.3, 1e-12);

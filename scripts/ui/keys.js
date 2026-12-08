@@ -10,7 +10,7 @@ export const SHORTCUTS = [
   ['Space+drag, middle drag, scroll', 'pan'], ['Pinch, Ctrl/⌘+scroll', 'zoom'], ['0', 'zoom to fit'],
   ['⌘Z / ⇧⌘Z', 'undo / redo'], ['⌘X ⌘C ⌘V ⌘D', 'cut, copy, paste, duplicate'], ['⌫ / Del', 'delete selection'], ['⌘A', 'select all'],
   ['Arrows', 'move the selection one cell, or the cursor when nothing is selected'], ['O', 'toggle selection on/off'], ['Esc', 'cancel; back to the select tool; clear selection'],
-  ['Drag knob', 'change (Shift = fine)'], ['Double-click knob', 'back to the default value'], ['⌘+double-click knob, Enter', 'type an exact value (numbers, inf, note names)'], ['Alt+scroll on knob', 'step the knob'],
+  ['Drag knob', 'change (Shift = fine)'], ['Double-click knob', 'back to the default value'], ['⌘+double-click knob, Enter', 'type an exact value (numbers, inf, note names)'], ['Alt+scroll on knob', 'step the knob'], ['Drag a staff', 'pitch (all selected notes together)'], ['⌘+drag a staff sideways', 'note offset'],
   ['Click input triangle', 'mute / unmute input'], ['Drag input triangle', 'input gain'], ['Double-click triangle', 'reset input'],
   ['Alt+drag a selected cube', 'copy the selection'], ['Alt+click (paint tool)', 'pick a cube as brush'],
   ['M', 'computer keyboard plays notes'], ['A…; / W E T Y U O P', 'notes (when M is on)'], ['Z / X', 'octave down / up'], ['C / V', 'velocity down / up'],

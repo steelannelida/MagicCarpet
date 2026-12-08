@@ -120,22 +120,34 @@ function clefFor(id, dsi) {
   return best;
 }
 
-// Rhythm of a note held for `cells` quarters and repeated `repeats` times: a list of events
-// {at, len (fraction of the whole), v (value in quarters), dot, tie (tied to the next)} plus a tuplet number or 0.
+// Rhythm of a note held for `cells` quarters, starting `offset` (fraction) late and repeated `repeats` times: a list of events
+// {at, len (fractions of the whole), v (value in quarters), dot, tie (tied to the next), rest} plus a tuplet number or 0.
 const POW2 = [4, 2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125];
-const splitTied = q => { const out = []; while (q >= 4) { out.push([4, false]); q -= 4; } for (const [v, dot] of [[3, true], [2, false], [1, false]]) while (q >= v) { out.push([dot ? 2 : v, dot]); q -= v; } return out; };
-export function rhythm(cells, repeats) {
-  const d = cells / repeats, ev = [];
-  let tuplet = 0;
+// Split a duration (quarters) into plain or dotted values, largest first; null when it is not a multiple of 1/32.
+function split(q) {
+  if (Math.abs(q * 32 - Math.round(q * 32)) > 1e-6) return null;
+  const out = [];
+  while (q > 1e-9) {
+    const v = POW2.find(x => x <= q + 1e-9), dot = v < 4 && q >= v * 1.5 - 1e-9;
+    out.push([v, dot]); q -= dot ? v * 1.5 : v;
+  }
+  return out;
+}
+export function rhythm(cells, repeats, offset = 0) {
+  const ev = [], rest = cells * offset, d = (cells - rest) / repeats;
+  let tuplet = 0, at = 0;
+  const push = (parts, isRest) => parts.forEach(([v, dot], i) => {
+    const q = dot ? v * 1.5 : v;
+    ev.push({ at: at / cells, len: q / cells, v, dot, tie: !isRest && i < parts.length - 1, rest: isRest }); at += q;
+  });
+  if (rest > 1e-9) { const parts = split(rest); if (parts) push(parts, true); else { ev.push({ at: 0, len: offset, v: POW2.find(x => x <= rest) || POW2[7], dot: false, tie: false, rest: true }); at = rest; } }
   for (let k = 0; k < repeats; k++) {
-    if (d >= 1 && Number.isInteger(d)) {
-      const parts = splitTied(d);
-      let at = k * d;
-      parts.forEach(([v, dot], i) => { const q = dot ? v * 1.5 : v; ev.push({ at: at / cells, len: q / cells, v, dot, tie: i < parts.length - 1 }); at += q; });
-    } else {
+    const parts = split(d);
+    if (parts && parts.length <= 4) push(parts, false);
+    else {
       const v = POW2.find(x => x <= d + 1e-9) || POW2[POW2.length - 1], dot = Math.abs(d - v * 1.5) < 1e-9;
       if (!dot && Math.abs(d - v) > 1e-9) tuplet = repeats;
-      ev.push({ at: k * d / cells, len: d / cells, v, dot, tie: false });
+      ev.push({ at: at / cells, len: d / cells, v, dot, tie: false, rest: false }); at += d;
     }
   }
   return { ev, tuplet };
@@ -162,7 +174,7 @@ function drawRest(g, x, my, sp, v, dot, ink) {
 }
 
 // Notes (or rests when off) on a five-line staff running edge to edge over `cells` cells.
-// opts: {id, on, active, pos (0..1 playhead over the whole length, or null), hue, cells, repeats, label (bool)}
+// opts: {id, on, active, pos (0..1 playhead over the whole length, or null), hue, cells, repeats, offset, label (bool)}
 export function drawStaff(g, r, midi, o) {
   const { dsi, flat } = spell(midi), clef = CLEFS[clefFor(o.id, dsi)], s = r.s, sp = s * 0.08, hue = o.hue;
   const cells = o.cells || 1, W = s * cells;
@@ -172,39 +184,50 @@ export function drawStaff(g, r, midi, o) {
   g.stroke();
   text(g, clef.glyph, r.x + s * 0.17, yOf(clef.mark) + (clef.glyph === G ? sp * 0.8 : 0), sp * 7.2, hsl(hue, 30, 62, dim), 'center', MUSIC_FONT);
   if (clef.ott) text(g, clef.ott, r.x + s * 0.17, clef.below ? bottomY + sp * 1.5 : r.y + s * 0.2, s * 0.1, hsl(hue, 30, 62, dim));
-  const { ev, tuplet } = rhythm(cells, o.repeats || 1);
-  const x0 = r.x + s * 0.36, span = r.x + W - s * 0.06 - x0, n = ev.length;
-  const xs = ev.map((e, k) => x0 + span * (n === 1 ? 0.5 : k / n + 0.5 / n) + (flat && k === 0 ? s * 0.06 : 0));
+  const { ev, tuplet } = rhythm(cells, o.repeats || 1, o.offset || 0);
+  const x0 = r.x + s * 0.36, span = r.x + W - s * 0.06 - x0;
+  const xOf = e => x0 + span * (e.at + e.len / 2);
+  const notes = ev.filter(e => !e.rest), n = notes.length;
+  const xs = notes.map((e, k) => xOf(e) + (flat && k === 0 ? s * 0.06 : 0));
   const ny = yOf(dsi), rx = sp * 0.68, ry = sp * 0.5, lit = o.active && o.on;
-  const ink = hsl(hue, 90, lit ? 75 : 62, dim);
-  if (!o.on) {                                                    // rests
-    const my = yOf(clef.bottom + 4);
-    ev.forEach((e, k) => drawRest(g, xs[k], my, sp, e.v, e.dot, ink));
-  } else {
+  const ink = hsl(hue, 90, lit ? 75 : 62, dim), my = yOf(clef.bottom + 4);
+  for (const e of ev) if (e.rest || !o.on) drawRest(g, xOf(e), my, sp, e.v, e.dot, e.rest ? hsl(hue, 60, 62, dim) : ink);   // off: rests instead of notes
+  if (o.on) {
     g.strokeStyle = hsl(hue, 25, 55, dim); g.beginPath();         // ledger lines
     for (const x of xs) {
       for (let d = clef.bottom - 2; d >= dsi; d -= 2) { const y = Math.round(yOf(d)) + 0.5; g.moveTo(x - rx * 1.7, y); g.lineTo(x + rx * 1.7, y); }
       for (let d = clef.bottom + 10; d <= dsi; d += 2) { const y = Math.round(yOf(d)) + 0.5; g.moveTo(x - rx * 1.7, y); g.lineTo(x + rx * 1.7, y); }
     }
     g.stroke();
-    const up = dsi < clef.bottom + 4, dir = up ? -1 : 1, beams = ev.length > 1 && ev[0].v < 1 ? Math.round(Math.log2(1 / ev[0].v)) : 0;
-    const stemEnd = ny + dir * sp * (3.6 + Math.max(0, beams - 1) * 0.8);
+    // beams join notes shorter than a quarter when all of them are (the repeats)
+    const up = dsi < clef.bottom + 4, dir = up ? -1 : 1, beamed = n > 1 && notes.every(e => e.v < 1);
+    const nb = e => Math.round(Math.log2(1 / e.v)), beams = beamed ? Math.min(...notes.map(nb)) : 0;
+    const stemEnd = ny + dir * sp * (3.6 + Math.max(0, (beamed ? Math.max(...notes.map(nb)) : 0) - 1) * 0.8);
     g.save();
     if (lit) { g.shadowColor = hsl(hue, 100, 60); g.shadowBlur = s * 0.2; }
     g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = 1.6;
     const sx = x => x + (up ? rx * 0.93 : -rx * 0.93);
-    ev.forEach((e, k) => {
+    notes.forEach((e, k) => {
       g.beginPath(); g.ellipse(xs[k], ny, rx, ry, -0.35, 0, Math.PI * 2);
       if (e.v >= 2) { g.lineWidth = 1.4; g.stroke(); g.lineWidth = 1.6; } else g.fill();
       if (e.v < 4) { g.beginPath(); g.moveTo(sx(xs[k]), ny + dir * ry * 0.3); g.lineTo(sx(xs[k]), stemEnd); g.stroke(); }
-      if (e.v < 1 && n === 1) { g.beginPath(); g.moveTo(sx(xs[k]), stemEnd); g.quadraticCurveTo(sx(xs[k]) + rx * 1.4, stemEnd - dir * sp * 1.2, sx(xs[k]) + rx * 0.9, stemEnd - dir * sp * 2.4); g.stroke(); }
+      if (e.v < 1 && !beamed) for (let f = 0; f < Math.round(Math.log2(1 / e.v)); f++) {      // flags
+        const fy = stemEnd - dir * f * sp * 0.8;
+        g.beginPath(); g.moveTo(sx(xs[k]), fy); g.quadraticCurveTo(sx(xs[k]) + rx * 1.4, fy - dir * sp * 1.2, sx(xs[k]) + rx * 0.9, fy - dir * sp * 2.4); g.stroke();
+      }
       if (e.dot) { g.beginPath(); g.arc(xs[k] + rx * 1.8, ny - (((dsi - clef.bottom) & 1) ? 0 : sp * 0.5), sp * 0.22, 0, 7); g.fill(); }
       if (e.tie && k + 1 < n) { g.lineWidth = 1.1; g.beginPath(); g.moveTo(xs[k] + rx, ny - dir * ry * 1.6); g.quadraticCurveTo((xs[k] + xs[k + 1]) / 2, ny - dir * sp * 1.7, xs[k + 1] - rx, ny - dir * ry * 1.6); g.stroke(); g.lineWidth = 1.6; }
     });
-    for (let b = 0; b < beams; b++) {                               // beams join all the repeats
+    for (let b = 0; b < beams; b++) {
       const y = stemEnd - dir * b * sp * 0.8;
       g.fillRect(Math.min(sx(xs[0]), sx(xs[n - 1])) - 0.8, y - (up ? 0 : sp * 0.45), Math.abs(sx(xs[n - 1]) - sx(xs[0])) + 1.6, sp * 0.45);
     }
+    if (beamed) notes.forEach((e, k) => {                         // shorter notes: partial beams towards a neighbour
+      for (let b = beams; b < nb(e); b++) {
+        const y = stemEnd - dir * b * sp * 0.8, x = sx(xs[k]), w = rx * 1.8 * (k > 0 ? -1 : 1);
+        g.fillRect(Math.min(x, x + w) - (k > 0 ? 0 : 0.8), y - (up ? 0 : sp * 0.45), Math.abs(w) + 0.8, sp * 0.45);
+      }
+    });
     g.restore();
     if (flat) text(g, '♭', xs[0] - rx * 2.4, ny - sp * 0.2, sp * 2.6, ink);
     if (tuplet) {

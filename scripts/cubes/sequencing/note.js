@@ -13,7 +13,7 @@ export default {
     return svg(heads + Array.from({ length: beams }, (_, b) => `<path d="M${xs[0] + 2.2} ${6 + b * 3}H${last}" stroke-width="2.2"/>`).join('') + (r === 3 ? '<text x="12" y="3.5" font-size="5" fill="currentColor" stroke="none" text-anchor="middle">3</text>' : ''));
   },
   help: 'While a step ramp arrives on N, sends a note at its pitch to E; otherwise passes W to E, so a row of steps carries whichever note is playing. '
-    + 'N always passes to S. Stretch it over several steps for a longer note (the phase keeps running). Repeats split the whole length into equal notes (2 cells × 3 = triplets); gate length shortens each note.',
+    + 'N always passes to S. Stretch it over several steps for a longer note (the phase keeps running). Repeats split the whole length into equal notes (2 cells × 3 = triplets); gate length shortens each note; offset starts the note later (⌘+drag sideways on the staff).',
   size: { w: 1, h: 1 }, resize: { w: [1, 16], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
   ports: c => ({ W: ['note'], N: fill(c.w, 'ramp'), E: ['note'] }),
@@ -21,18 +21,22 @@ export default {
   params: [
     { key: 'repeats', name: 'repeats', type: 'number', def: 1, min: 1, max: 32, step: 1 },
     { key: 'gate', name: 'gate length', type: 'number', def: 1, min: 0.05, max: 1, step: 0.05 },
+    { key: 'offset', name: 'offset', type: 'number', def: 0, min: 0, max: 0.95, step: 0.0625 },
   ],
   variants: [1, 2, 3, 4].map(r => ({ name: r === 1 ? 'Note step' : `Note ×${r}`, params: { repeats: r }, synonyms: r > 1 ? ['repeat', 'ratchet', r === 3 ? 'triplet' : 'roll'] : [] })),
   init: () => ({ phase: 0, active: false, key: -1 }),
   process(c, n) {
     const st = c.state, W = c.W[0], E = c.E[0], w = c.w;
     const r = Math.max(1, Math.round(c.params.repeats || 1)), gate = c.params.gate === undefined ? 1 : c.params.gate;
+    const off = Math.min(0.95, Math.max(0, c.params.offset || 0));
     const f0 = mtof(c.k0[0]) / c.sr, f1 = mtof(c.k[0]) / c.sr;
     for (let i = 0; i < n; i++) {
       let col = -1, x = 0;
       for (let j = 0; j < w; j++) { const v = c.N[j][i]; if (v > 0) { col = j; x = v; break; } }
       if (col < 0) { st.active = false; E[i] = W[i]; continue; }
       let pos = (col + x) / w, key = 0;              // repeats split the whole length, not each column
+      if (pos <= off) { st.active = true; st.key = -1; E[i] = 0; continue; }   // offset: silent until the note starts
+      pos = (pos - off) / (1 - off);
       if (r > 1) { const sub = pos * r; key = Math.min(r, Math.ceil(sub)) - 1; pos = sub - key; }
       if (!st.active || key !== st.key) st.phase = 0;
       st.active = true; st.key = key;
@@ -45,6 +49,6 @@ export default {
   draw(g, c, ui) {
     let col = -1, p = 0;
     for (let j = 0; j < c.w; j++) { const l = ui.live('S' + j); if (l && l.last > 0) { col = j; p = l.last; break; } }
-    ui.staff(ui.cell(0, 0), c.knobs[0], { on: c.on, active: col >= 0, pos: col >= 0 ? (col + p) / c.w : null, cells: c.w, repeats: Math.max(1, Math.round(c.params.repeats || 1)) });
+    ui.staff(ui.cell(0, 0), c.knobs[0], { on: c.on, active: col >= 0, pos: col >= 0 ? (col + p) / c.w : null, cells: c.w, repeats: Math.max(1, Math.round(c.params.repeats || 1)), offset: c.params.offset || 0 });
   },
 };
