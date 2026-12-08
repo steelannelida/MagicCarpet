@@ -61,9 +61,9 @@ export function initTools(app) {
   // ---- knob editing by typing
   const edit = document.getElementById('knob-edit');
   app.editKnob = (c, i) => {
-    const k = knobsOf(c)[i], r = view.cellRect(c, k.cell[0], k.cell[1]);
+    const k = knobsOf(c)[i], r = view.cellRect(c, k.cell[0], k.cell[1]), [a, b] = k.part || [0, 1];
     edit.hidden = false;
-    Object.assign(edit.style, { left: r.x + 4 + 'px', top: r.y + r.s * 0.4 + 'px', width: r.s - 8 + 'px' });
+    Object.assign(edit.style, { left: r.x + r.s * a + 4 + 'px', top: r.y + r.s * 0.4 + 'px', width: Math.max(36, r.s * (b - a) - 8) + 'px' });
     edit.value = k.ui === 'staff' ? noteName(c.knobs[i]) : formatKnob({ ...k, fmt: null, unit: '' }, c.knobs[i]);
     edit.focus(); edit.select();
     edit.onkeydown = ev => {
@@ -281,7 +281,8 @@ export function initTools(app) {
 
   cv.addEventListener('dblclick', ev => {
     const { px, py } = local(ev), h = view.hit(px, py);
-    if (h.kind === 'knob') app.editKnob(h.c, h.i);
+    if (h.kind === 'knob' && (ev.metaKey || ev.ctrlKey)) app.editKnob(h.c, h.i);
+    else if (h.kind === 'knob') { if (h.c.knobs[h.i] !== h.k.def) app.exec(`${h.def.name}: ${h.k.name || 'knob'} = ${formatKnob(h.k, h.k.def)} (default)`, { op: 'setKnob', id: h.c.id, i: h.i, value: h.k.def }); }
     else if (h.kind === 'input') app.exec(`input ${h.port} reset`, { op: 'setInput', id: h.c.id, port: h.port, gain: 1, enabled: true });
   });
 

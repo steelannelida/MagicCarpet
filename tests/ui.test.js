@@ -82,6 +82,17 @@ await test('knob drag changes the value as one step', async () => {
   app.undo(); assert(seq.knobs[0] === 1 || app.project.cubes.get(seq.id).knobs[0] === 1, 'undo knob');
 });
 
+await test('double-click resets a knob; ⌘+double-click opens the value box', async () => {
+  const seq = cubeAt(1, 0), p = at(1, 0, 0.5, 0.54);
+  app.exec('k', { op: 'setKnob', id: seq.id, i: 0, value: 3 });
+  cv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, ...p })); await sleep(5);
+  assert(app.project.cubes.get(seq.id).knobs[0] === 1, 'back to default: ' + app.project.cubes.get(seq.id).knobs[0]);
+  cv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, metaKey: true, ...p })); await sleep(5);
+  const box = doc.getElementById('knob-edit');
+  assert(!box.hidden, 'value box open');
+  box.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); cv.focus();
+});
+
 await test('staff click toggles bypass, LED toggles on', async () => {
   const c = cubeAt(1, 1);
   await click(1, 1, 0.5, 0.6);

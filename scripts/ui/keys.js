@@ -1,5 +1,6 @@
 // Keyboard: editing shortcuts, and the computer keyboard as a note keyboard (Ableton-style) when enabled.
-import { defOf } from '../model/cube.js';
+import { defOf, knobsOf } from '../model/cube.js';
+import { LOD } from './view.js';
 
 // Ableton layout: A row = white keys, W/E/T/Y/U/O/P = black keys, starting at C.
 const NOTE_KEYS = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15, Semicolon: 16 };
@@ -9,7 +10,7 @@ export const SHORTCUTS = [
   ['Space+drag, middle drag, scroll', 'pan'], ['Pinch, Ctrl/⌘+scroll', 'zoom'], ['0', 'zoom to fit'],
   ['⌘Z / ⇧⌘Z', 'undo / redo'], ['⌘X ⌘C ⌘V ⌘D', 'cut, copy, paste, duplicate'], ['⌫ / Del', 'delete selection'], ['⌘A', 'select all'],
   ['Arrows', 'move the selection one cell, or the cursor when nothing is selected'], ['O', 'toggle selection on/off'], ['Esc', 'cancel; back to the select tool; clear selection'],
-  ['Drag knob', 'change (Shift = fine)'], ['Double-click knob', 'type an exact value (numbers, inf, note names)'], ['Alt+scroll on knob', 'step the knob'],
+  ['Drag knob', 'change (Shift = fine)'], ['Double-click knob', 'back to the default value'], ['⌘+double-click knob, Enter', 'type an exact value (numbers, inf, note names)'], ['Alt+scroll on knob', 'step the knob'],
   ['Click input triangle', 'mute / unmute input'], ['Drag input triangle', 'input gain'], ['Double-click triangle', 'reset input'],
   ['Alt+click (paint tool)', 'pick a cube as brush'],
   ['M', 'computer keyboard plays notes'], ['A…; / W E T Y U O P', 'notes (when M is on)'], ['Z / X', 'octave down / up'], ['C / V', 'velocity down / up'],
@@ -105,6 +106,12 @@ export function initKeys(app) {
         else { app.selection.clear(); app.emit('select'); }
         break;
       case 'Delete': case 'Backspace': a.delete(); break;
+      case 'Enter': {                       // type a value for the selected cube's first knob
+        const c = app.selection.size === 1 && app.project.cubes.get([...app.selection][0]);
+        const i = c ? knobsOf(c).findIndex(k => k.ui !== 'none') : -1;
+        if (i < 0 || app.view.s < LOD.full) return;
+        app.editKnob(c, i); break;
+      }
       case 'ArrowLeft': arrow(-1, 0); break; case 'ArrowRight': arrow(1, 0); break;
       case 'ArrowUp': arrow(0, -1); break; case 'ArrowDown': arrow(0, 1); break;
       case '0': a.zoomFit(); break;
