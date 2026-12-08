@@ -5,9 +5,12 @@ export const FORMAT = 'cubegrid';
 export const VERSION = 1;
 
 // Old cube types replaced by another: type -> (saved cube) -> {type, params}. Their knobs are dropped.
+// Older saved cubes, rewritten on load.
+const ratio = (c, num, den) => { const { num: _n, den: _d, ...params } = c.params || {}; return { ...c, type: 'time/ratio', params, knobs: [num, den] }; };
 const MIGRATE = {
-  'time/multiply': c => ({ type: 'time/ratio', params: { num: (c.knobs || [])[0] || 2, den: 1 } }),
-  'time/divide': c => ({ type: 'time/ratio', params: { num: 1, den: (c.knobs || [])[0] || 4 } }),
+  'time/multiply': c => ratio(c, (c.knobs || [])[0] || 2, 1),
+  'time/divide': c => ratio(c, 1, (c.knobs || [])[0] || 4),
+  'time/ratio': c => (c.params && 'num' in c.params ? ratio(c, c.params.num, c.params.den || 1) : c),   // N:M were params
 };
 
 export class Project {
@@ -22,7 +25,7 @@ export class Project {
     if (!o || o.format !== FORMAT) throw new Error('not a cube grid project');
     const p = new Project(o.name || 'untitled');
     for (let c of o.cubes || []) {
-      if (MIGRATE[c.type]) { const m = MIGRATE[c.type](c); c = { ...c, type: m.type, params: { ...c.params, ...m.params }, knobs: [] }; }
+      if (MIGRATE[c.type]) c = MIGRATE[c.type](c);
       if (!defOf(c.type)) { console.warn('skipping unknown cube type', c.type); continue; }
       const cube = newCube(c.type, c);
       cube.x = c.x; cube.y = c.y;

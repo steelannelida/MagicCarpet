@@ -26,7 +26,7 @@ export function libraryItems() {
   const items = [];
   for (const def of CUBES) {
     if (!def.variants || !def.variants.length) items.push({ type: def.type, name: def.name, params: {}, def });
-    else for (const v of def.variants) items.push({ type: def.type, name: v.name, params: v.params || {}, def, synonyms: v.synonyms, help: v.help });
+    else for (const v of def.variants) items.push({ type: def.type, name: v.name, params: v.params || {}, knobs: v.knobs, def, synonyms: v.synonyms, help: v.help });
   }
   return items;
 }
@@ -188,7 +188,7 @@ function initLibrary(app) {
     const det = el('details', { open: openCats.has(cat.key) }, el('summary', {}, el('b', { style: `background:${hsl(cat.hue, 45, 40)}` }), cat.name), tiles);
     det.addEventListener('toggle', () => { det.open ? openCats.add(cat.key) : openCats.delete(cat.key); storage.setPref('openCats', [...openCats]); });
     for (const it of catItems) {
-      const tmp = newCube(it.type, { params: it.params });
+      const tmp = newCube(it.type, { params: it.params, knobs: it.knobs });
       const node = el('div', { class: 'item', title: it.name, 'data-name': it.name, style: `--hue:${cat.hue}` },
         el('img', { src: symbolImage(symbolOf(it.def, tmp), hsl(cat.hue, 70, 72)).src, alt: it.name }));
       node.item = it;
@@ -207,7 +207,7 @@ function initLibrary(app) {
     for (const det of lib.querySelectorAll('details')) { det.classList.toggle('hidden', !shown.has(det)); if (q && shown.has(det)) det.open = true; }
     app.historyFilter = q; app.emit('change');
   });
-  app.on(() => { for (const { node } of nodes) node.classList.toggle('brush', !!app.brush && !app.brush.cube && app.brush.type === node.item.type && JSON.stringify(app.brush.params) === JSON.stringify(node.item.params)); });
+  app.on(() => { for (const { node } of nodes) node.classList.toggle('brush', !!app.brush && !app.brush.cube && app.brush.type === node.item.type && JSON.stringify(app.brush.params) === JSON.stringify(node.item.params) && JSON.stringify(app.brush.knobs) === JSON.stringify(node.item.knobs)); });
 }
 
 // Drag a library item onto the grid to place one cube; a click picks it as the paint brush.
@@ -215,7 +215,7 @@ function startLibraryDrag(app, item, ev) {
   ev.preventDefault();
   const cv = $('#grid'), x0 = ev.clientX, y0 = ev.clientY;
   let moved = false;
-  const clip = () => { const c = newCube(item.type, { params: item.params }); c.x = 0; c.y = 0; return { w: c.w, h: c.h, cubes: [c] }; };
+  const clip = () => { const c = newCube(item.type, { params: item.params, knobs: item.knobs }); c.x = 0; c.y = 0; return { w: c.w, h: c.h, cubes: [c] }; };
   const over = e => { const b = cv.getBoundingClientRect(); return e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom ? { px: e.clientX - b.left, py: e.clientY - b.top } : null; };
   const move = e => {
     if (Math.hypot(e.clientX - x0, e.clientY - y0) > 4) moved = true;
@@ -228,7 +228,7 @@ function startLibraryDrag(app, item, ev) {
     app.overlay = null;
     const p = over(e);
     if (moved && p) { if (app.place(clip(), app.view.cellAt(p.px, p.py), `add ${item.name}`)) app.emit('select'); }
-    else if (!moved) { app.setBrush({ type: item.type, params: item.params, name: item.name }); app.setTool('paint'); }
+    else if (!moved) { app.setBrush({ type: item.type, params: item.params, knobs: item.knobs, name: item.name }); app.setTool('paint'); }
   };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
 }
@@ -277,7 +277,7 @@ function initInfo(app) {
     const sel = app.selection.size === 1 ? app.project.cubes.get([...app.selection][0]) : null;
     let key, fn;
     if (app.toolHover) { const t = app.toolHover; key = 'tool:' + t.title; fn = () => { info.textContent = ''; info.append(el('h3', {}, t.title), el('p', {}, t.help)); }; }
-    else if (app.libHover) { const it = app.libHover; key = 'lib:' + it.type + JSON.stringify(it.params); fn = () => describe(it.def, newCube(it.type, { params: it.params }), it.name); }
+    else if (app.libHover) { const it = app.libHover; key = 'lib:' + it.type + JSON.stringify(it.params) + JSON.stringify(it.knobs); fn = () => describe(it.def, newCube(it.type, { params: it.params, knobs: it.knobs }), it.name); }
     else if (app.hover && app.hover.c) { const c = app.hover.c; key = 'c:' + c.id + JSON.stringify(c.params) + c.w + c.h; fn = () => describe(defOf(c.type), c); }
     else if (sel) { key = 'c:' + sel.id + JSON.stringify(sel.params) + sel.w + sel.h; fn = () => describe(defOf(sel.type), sel); }
     else if (app.selection.size > 1) { key = 'multi' + app.selection.size; fn = () => { info.textContent = ''; info.append(el('h3', {}, `${app.selection.size} cubes selected`)); }; }

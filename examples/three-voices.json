@@ -26,11 +26,11 @@
    "w": 1,
    "h": 1,
    "on": true,
-   "knobs": [],
-   "params": {
-    "num": 1,
-    "den": 4
-   },
+   "knobs": [
+    1,
+    4
+   ],
+   "params": {},
    "inputs": {}
   },
   {

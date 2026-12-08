@@ -37,8 +37,8 @@ export function symbolImage(svgStr, color) {
 // Display name: the matching variant's name when the cube's params equal a variant's preset.
 export function nameOf(def, c) {
   if (c && def.variants) for (const v of def.variants) {
-    const ps = v.params || {};
-    if (Object.keys(ps).length && Object.entries(ps).every(([k, val]) => c.params[k] === val)) return v.name;
+    const ps = v.params || {}, ks = v.knobs || [];
+    if ((Object.keys(ps).length || ks.length) && Object.entries(ps).every(([k, val]) => c.params[k] === val) && ks.every((val, i) => c.knobs[i] === val)) return v.name;
   }
   return def.name;
 }
@@ -78,7 +78,8 @@ export function drawArcKnob(g, r, k, v, hue, dim = 1) {
 }
 
 export function drawNumberKnob(g, r, k, v, hue, dim = 1) {
-  fitText(g, formatKnob(k, v), r.x + r.s / 2, r.y + r.s * 0.56, r.s * 0.24, r.s * 0.86, hsl(hue, 60, 85, dim));
+  const [a, b] = k.part || [0, 1];
+  fitText(g, formatKnob(k, v), r.x + r.s * (a + b) / 2, r.y + r.s * 0.56, r.s * 0.24, r.s * (b - a) * 0.86, hsl(hue, 60, 85, dim));
 }
 
 // ---- staff notation for pitch knobs (MIDI note numbers)

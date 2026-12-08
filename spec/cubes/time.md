@@ -10,9 +10,9 @@ Cubes that make, scale and convert ramps and real time.
 
 ## Ramp ratio · `time/ratio` · 1×1
 
-- Params (integers, not knobs): `num` N 1..64, default 2; `den` M 1..64, default 1. Output is N ramps for every M input ramps, phase-locked.
+- Knobs `N` and `M` (integers 1..64, defaults 2 and 1), drawn side by side as `N:M`, each dragged on its own half of the cell. Output is N ramps for every M input ramps, phase-locked.
 - Each restart of `W0` (a drop while `W0 > 0`) sets `count = (count + 1) mod M`. `E0 = wrap01((count + W0) / M · N)` while `W0 > 0` (so never 0 while running); `W0 = 0` gives `E0 = 0` and `count = 0`.
-- Variants: Ramp ×2/×3/×4 (N:1), Ramp ÷2/÷3/÷4 (1:M), Ramp 3:2, Ramp 2:3. Replaces the old `time/multiply` and `time/divide` (migrated on load).
+- Variants (preset knobs): 2:1, 3:1, 4:1, 1:2, 1:3, 1:4, 3:2, 2:3. Replaces the old `time/multiply` and `time/divide`; those, and ratios saved with `num`/`den` params, are migrated on load.
 
 ## Time → ramp · `time/rt2ramp` · 1×1
 

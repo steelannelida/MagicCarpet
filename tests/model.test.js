@@ -99,7 +99,12 @@ test('model: old time/multiply and time/divide load as time/ratio', () => {
     { id: 'b', type: 'time/divide', x: 1, y: 0, knobs: [4] },
   ] };
   const p = Project.fromJSON(o), a = p.cubes.get('a'), b = p.cubes.get('b');
-  assert(a.type === 'time/ratio' && a.params.num === 3 && a.params.den === 1, 'multiply 3 -> 3:1');
-  assert(b.type === 'time/ratio' && b.params.num === 1 && b.params.den === 4, 'divide 4 -> 1:4');
-  assert(a.knobs.length === 0 && b.knobs.length === 0, 'knobs dropped');
+  assert(a.type === 'time/ratio' && a.knobs.join() === '3,1', 'multiply 3 -> 3:1');
+  assert(b.type === 'time/ratio' && b.knobs.join() === '1,4', 'divide 4 -> 1:4');
+});
+
+test('model: time/ratio with N:M params loads with N:M knobs', () => {
+  const p = Project.fromJSON({ format: 'cubegrid', cubes: [{ id: 'a', type: 'time/ratio', x: 0, y: 0, knobs: [], params: { num: 1, den: 5 } }] });
+  const a = p.cubes.get('a');
+  assert(a.knobs.join() === '1,5' && !('num' in a.params) && !('den' in a.params), JSON.stringify(a));
 });

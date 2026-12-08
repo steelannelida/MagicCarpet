@@ -38,7 +38,7 @@ export function initTools(app) {
   app.brushCube = () => {
     const b = app.brush;
     if (!b) return null;
-    return b.cube ? clone(b.cube) : newCube(b.type, { params: b.params });
+    return b.cube ? clone(b.cube) : newCube(b.type, { params: b.params, knobs: b.knobs });
   };
 
   // ---- placing (paste/duplicate/library drop)
@@ -176,6 +176,7 @@ export function initTools(app) {
         const fine = ev.shiftKey ? 0.1 : 1;
         if (k.scale === 'log') drag.raw = Math.min(1, Math.max(0, drag.raw + dy / 200 * fine));
         else if (k.ui === 'staff') drag.raw = drag.raw + dy / 6 * fine;
+        else if (k.px) drag.raw = drag.raw + dy / k.px * fine;
         else drag.raw = drag.raw + dy / 200 * (k.max - k.min) * fine;
         if (k.scale !== 'log' && !k.soft) drag.raw = Math.min(k.max, Math.max(k.min, drag.raw));
         let v = k.scale === 'log' ? fromFraction(k, drag.raw) : drag.raw;
