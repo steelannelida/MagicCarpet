@@ -214,6 +214,17 @@ await test('wire tool lays straight wires and turns', async () => {
   key('Escape');
 });
 
+await test('Alt+drag copies the selection', async () => {
+  const note = cubeAt(10, 8), n = app.project.cubes.size;
+  app.selection = new Set([note.id]);
+  await dragCells([10, 8, 0.5, 0.9], [10, 10, 0.5, 0.9], { altKey: true });
+  assert(cubeAt(10, 8) && cubeAt(10, 8).id === note.id, 'original stays');
+  assert(cubeAt(10, 10) && cubeAt(10, 10).id !== note.id && cubeAt(10, 10).type === note.type, 'copy at (10,10)');
+  assert(app.project.cubes.size === n + 1 && app.selection.has(cubeAt(10, 10).id), 'one more cube, selected');
+  app.undo();
+  assert(!cubeAt(10, 10), 'undo');
+});
+
 await test('a cube moved onto a wire replaces it', async () => {
   const note = cubeAt(10, 8);
   app.selection = new Set([note.id]);

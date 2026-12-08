@@ -29,7 +29,7 @@
 
 ## Tools
 
-- Select (V): click selects, Shift+click adds or removes, drag on empty space selects a rectangle, drag a selected cube moves the selection (only where it fits), arrows nudge.
+- Select (V): click selects, Shift+click adds or removes, drag on empty space selects a rectangle, drag a selected cube moves the selection (only where it fits), Alt+drag copies it (Alt may be pressed or released during the drag), arrows nudge.
 - Paint (B): click or drag on empty cells places copies of the brush. The brush is the clicked library item, or the selected cube when B is pressed. Alt+click picks a cube as the brush.
 - Erase (E): click or drag removes cubes.
 - Tile (T): drag a rectangle; it fills with copies of the selection (or the brush) wherever a whole copy fits.

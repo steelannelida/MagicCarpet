@@ -166,9 +166,10 @@ export function initTools(app) {
       case 'move': {
         if (!drag.moved) break;
         const dx = cell.x - drag.cell.x, dy = cell.y - drag.cell.y;
+        const copy = ev.altKey;                                   // Alt+drag copies (the originals stay)
         const cubes = [...app.selection].map(id => app.project.cubes.get(id)).map(c => ({ ...c, x: c.x + dx, y: c.y + dy }));
-        const { ok, replace } = app.placement(cubes, app.selection);
-        drag.dx = dx; drag.dy = dy; drag.ok = ok; drag.replace = replace;
+        const { ok, replace } = app.placement(cubes, copy ? null : app.selection);
+        drag.dx = dx; drag.dy = dy; drag.ok = ok; drag.replace = replace; drag.copy = copy;
         app.overlay = { ghosts: cubes.map(c => ({ ...c, ok })) };
         break;
       }
@@ -217,7 +218,12 @@ export function initTools(app) {
       }
       case 'move':
         app.overlay = null;
-        if (d.moved && d.ok && (d.dx || d.dy)) {
+        if (d.moved && d.ok && d.copy && (d.dx || d.dy)) {
+          const fresh = [...app.selection].map(id => { const c = clone(app.project.cubes.get(id)); return { ...c, id: newId(), x: c.x + d.dx, y: c.y + d.dy }; });
+          app.exec(`copy ${fresh.length > 1 ? fresh.length + ' cubes' : defOf(fresh[0].type).name}`, { op: 'batch', cmds: [...removals(d.replace), ...fresh.map(cube => ({ op: 'add', cube }))] });
+          app.selection = new Set(fresh.map(c => c.id));
+          if (app.cursor) app.setCursor(app.cursor.x + d.dx, app.cursor.y + d.dy);
+        } else if (d.moved && d.ok && (d.dx || d.dy)) {
           const cmds = [...app.selection].map(id => { const c = app.project.cubes.get(id); return { op: 'move', id, x: c.x + d.dx, y: c.y + d.dy }; });
           app.exec(cmds.length > 1 ? `move ${cmds.length} cubes` : `move ${defOf(app.project.cubes.get(cmds[0].id).type).name}`, { op: 'batch', cmds: [...removals(d.replace), ...cmds] });
           if (app.cursor) app.setCursor(app.cursor.x + d.dx, app.cursor.y + d.dy);
