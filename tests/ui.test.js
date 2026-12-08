@@ -146,6 +146,13 @@ await test('input triangle: click mutes, double-click resets', async () => {
   assert(app.project.cubes.get(c.id).inputs.N0.enabled === false, 'muted');
   const p = at(2, 1, 0.5, 0.05); cv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, ...p })); await sleep(5);
   assert(app.project.cubes.get(c.id).inputs.N0.enabled === true, 'reset');
+  const q = at(2, 1, 0.5, 0.05);
+  ptr('pointerdown', q);
+  for (let i = 1; i <= 10; i++) ptr('pointermove', { clientX: q.clientX, clientY: q.clientY - i * 30 });
+  ptr('pointerup', { clientX: q.clientX, clientY: q.clientY - 300 }); await sleep(10);
+  const g = app.project.cubes.get(c.id).inputs.N0.gain;
+  assert(g > 50 && g < 400, 'gain is not limited to 2: ' + g);
+  cv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, ...q })); await sleep(5);
 });
 
 await test('history panel jump', async () => {

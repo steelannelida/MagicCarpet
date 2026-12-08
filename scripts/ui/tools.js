@@ -76,6 +76,10 @@ export function initTools(app) {
     };
     edit.onblur = () => { edit.hidden = true; };
   };
+  // Input gain has no limits: dragging is pseudo-logarithmic (gain = A·sinh(px/B)), fine near 0, about ±1 at 100 px and ±200 at 400 px.
+  const GA = 0.357, GB = 57;
+  const gainToPx = g => GB * Math.asinh(g / GA);
+  const pxToGain = u => { const g = GA * Math.sinh(u / GB); return Math.abs(g) < 0.005 ? 0 : +g.toPrecision(3); };
   const clampKnob = (k, v) => (isFinite(v) ? Math.min(k.max, Math.max(k.min, v)) : v);
   const snap = (k, v, fine) => {
     if (k.scale === 'int') return Math.round(v);
@@ -113,7 +117,7 @@ export function initTools(app) {
     const base = { px, py, moved: false };
     if (h.kind === 'input') {
       const set = inputOf(h.c, h.port);
-      return { ...base, kind: 'gain', c: h.c, port: h.port, g0: set.gain, gain: set.gain, enabled: set.enabled };
+      return { ...base, kind: 'gain', c: h.c, port: h.port, g0: set.gain, gain: set.gain, u: gainToPx(set.gain), enabled: set.enabled };
     }
     if (h.kind === 'led') { app.exec(`${h.def.name}: ${h.c.on ? 'off' : 'on'}`, { op: 'setOn', id: h.c.id, value: !h.c.on }); return null; }
     if (h.c && !ev.shiftKey && !app.selection.has(h.c.id)) { app.selection = new Set([h.c.id]); app.emit('select'); }
@@ -188,7 +192,8 @@ export function initTools(app) {
       case 'gain': {
         if (!drag.moved) break;
         const dy = drag.py - py; drag.py = py; drag.px = px; drag.moved = true;
-        drag.gain = Math.min(2, Math.max(-2, Math.round((drag.gain + dy / 150 * (ev.shiftKey ? 0.1 : 1)) * 1000) / 1000));
+        drag.u += dy * (ev.shiftKey ? 0.1 : 1);
+        drag.gain = pxToGain(drag.u);
         app.applyLive({ op: 'setInput', id: drag.c.id, port: drag.port, gain: drag.gain });
         break;
       }

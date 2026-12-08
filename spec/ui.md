@@ -47,7 +47,7 @@
 
 - Knob: drag vertically (full range in 200 px; Shift = 1/10), Alt+scroll steps, double-click returns it to its default. ⌘+double-click, or Enter with one cube selected (its first knob), types a value (numbers, `inf`, note names like `Eb3`).
 - Staff knob: drag the staff vertically for pitch (6 px per semitone); a click toggles on/off. The title and readout strips move the cube like its body.
-- Input triangle: click mutes/unmutes, drag sets gain (−2..2), double-click resets.
+- Input triangle: click mutes/unmutes, drag sets gain, double-click resets. Gain is unlimited (also when typed in the inspector); the drag is pseudo-logarithmic: fine near 0, about ±1 at 100 px and ±200 at 400 px (Shift = 1/10), rounded to 3 significant digits.
 - LED: click toggles on/off; O toggles the selection.
 - Edits never reset sound; every edit is an undoable step (see [storage.md](storage.md)).
 
