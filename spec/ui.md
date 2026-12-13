@@ -51,6 +51,13 @@
 - LED: click toggles on/off; O toggles the selection.
 - Edits never reset sound; every edit is an undoable step (see [storage.md](storage.md)).
 
+## Clips
+
+- Selecting one clip replaces the description panel with the clip editor (the bottom panel grows): a piano roll for one voice (voice tabs when the clip has several), time in columns with quarter-column lines, other voices faint, the playhead while playing.
+- Click on empty space adds a note (length = the last one set, default one column) and dragging sets its length; drag a note to move it in time and pitch; drag its right end for its length (snap: quarter column; Shift: 1/16). Double-click or ⌫ deletes; arrows nudge (Shift: octave or 1/16). Wheel scrolls the pitch (Shift: octaves). Every gesture is one undo step.
+- ● Rec: while armed and the clip plays, notes from the computer keyboard (M) are recorded at the playhead (start and length rounded to quarter columns).
+- Edit menu: Split clip at cursor (⌘E; at the cursor's column; notes that start before the line stay, cut at the line), Join clips (⌘J; selected clips side by side in the same rows), Clip from note steps (a selected row of note steps becomes one clip; offset, repeats and gate become note times; steps that are off are left out).
+
 ## Inspector
 
 For one selected cube: on/off, size, params, knob values, and gain/enabled of connected inputs (and of inputs disabled by default). Rows flow into columns; what does not fit the panel height continues to the right, with a horizontal scrollbar.
