@@ -108,3 +108,45 @@ test('model: time/ratio with N:M params loads with N:M knobs', () => {
   const a = p.cubes.get('a');
   assert(a.knobs.join() === '1,5' && !('num' in a.params) && !('den' in a.params), JSON.stringify(a));
 });
+
+test('model: empty cells conduct declared outputs right and down; crossings do not interfere', () => {
+  const a = mk('test/const', 0, 0), b = mk('test/gain', 3, 0);            // E across 2 empty cells
+  const up = mk('test/down', 1, -2), down = mk('test/gain', 1, 2);       // S crosses the row at (1,0)
+  const e = computeEdges(project(a, b, up, down));
+  assert(e.some(x => x.from === a.id && x.to === b.id && x.inp === 'W0' && x.gap === 2), 'a -> b across 2 cells');
+  assert(e.some(x => x.from === up.id && x.to === down.id && x.inp === 'N0' && x.gap === 3), 'vertical across the row');
+  assert(e.length === 2, 'nothing else: ' + e.length);
+});
+
+test('model: pass-through outputs reach only adjacent cubes', () => {
+  const a = mk('test/const', 0, 0), g = mk('test/gain', 1, 0), far = mk('test/gain', 4, 0);
+  const e = computeEdges(project(a, g, far));
+  assert(e.some(x => x.from === g.id && x.to === far.id), 'declared same() output conducts');
+  const q = mk('test/pass', 1, 0);
+  const e2 = computeEdges(project(a, q, mk('test/gain', 4, 0)));
+  assert(!e2.some(x => x.from === q.id), 'undeclared output does not cross empty cells');
+});
+
+test('model: insulators stop their axis and are transparent on the other', () => {
+  const a = mk('test/const', 0, 0), b = mk('test/gain', 3, 0), ins = mk('routing/insulator', 1, 0, { params: { dir: 'h' } });
+  const up = mk('test/down', 1, -1), down = mk('test/gain', 1, 2);
+  const e = computeEdges(project(a, b, ins, up, down));
+  assert(!e.some(x => x.from === a.id), 'horizontal blocked');
+  assert(e.some(x => x.from === up.id && x.to === down.id), 'vertical passes the horizontal insulator');
+  ins.params.dir = 'both';
+  const e2 = computeEdges(project(a, b, ins, up, down));
+  assert(e2.length === 0, 'both blocked');
+});
+
+test('model: version 1 projects get insulators so their connections stay', () => {
+  const o = { format: 'cubegrid', version: 1, cubes: [
+    { id: 'a', type: 'test/const', x: 0, y: 0 }, { id: 'b', type: 'test/gain', x: 3, y: 0 },
+    { id: 'c', type: 'test/const', x: 0, y: 5 }, { id: 'd', type: 'test/gain', x: 1, y: 5 },
+  ] };
+  const p = Project.fromJSON(o), e = computeEdges(p);
+  assert(!e.some(x => x.from === 'a'), 'no new connection a -> b');
+  assert(e.some(x => x.from === 'c' && x.to === 'd'), 'adjacent connection kept');
+  const ins = [...p.cubes.values()].filter(c => c.type === 'routing/insulator');
+  assert(ins.length === 1 && ins[0].x === 1 && ins[0].y === 0 && ins[0].params.dir === 'h', JSON.stringify(ins));
+  assert(Project.fromJSON(p.toJSON()).cubes.size === p.cubes.size, 'version 2 loads unchanged');
+});

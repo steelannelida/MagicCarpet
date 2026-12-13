@@ -2,7 +2,7 @@
 import { defOf, portsOf, inputOf, newCube, fixKnobs, clone } from './cube.js';
 
 export const FORMAT = 'cubegrid';
-export const VERSION = 1;
+export const VERSION = 2;            // 2: empty cells conduct
 
 // Old cube types replaced by another: type -> (saved cube) -> {type, params}. Their knobs are dropped.
 // Older saved cubes, rewritten on load.
@@ -32,6 +32,7 @@ export class Project {
       p.cubes.set(cube.id, cube);
     }
     p.view = o.view || null;
+    if ((o.version || 1) < 2) insulateGaps(p);
     return p;
   }
 
@@ -73,22 +74,46 @@ export class Project {
   edges() { return computeEdges(this); }
 }
 
-// Placement is patching: E->W and S->N between neighbouring cells.
-// E of row i feeds the W of the cube whose leftmost column is right of it; S of column j feeds the N of
-// the cube whose top row is below it.
-export function computeEdges(project) {
-  const edges = [];
+// Placement is patching: E->W and S->N between neighbouring cells. Empty cells conduct: a declared output
+// reaches the first cube to its right (E) or below it (S) across any number of empty cells; crossing signals do
+// not interfere. Pass-through (undeclared) outputs reach only an adjacent cube. Insulators stop conduction on
+// their axis and are transparent on the other. Edges across empty cells carry `gap` (the number of cells crossed).
+export const INSULATOR = 'routing/insulator';
+const blocks = (c, axis) => c.type === INSULATOR && (c.params.dir === 'both' || c.params.dir === axis);
+export function computeEdges(project, conduct = true) {
+  const edges = [], b = project.bounds();
   for (const c of project.cubes.values()) {
-    for (let i = 0; i < c.h; i++) {
-      const o = project.at(c.x + c.w, c.y + i);
-      if (o && o.cx === 0) edges.push({ from: c.id, out: 'E' + i, to: o.c.id, inp: 'W' + o.cy });
-    }
-    for (let j = 0; j < c.w; j++) {
-      const o = project.at(c.x + j, c.y + c.h);
-      if (o && o.cy === 0) edges.push({ from: c.id, out: 'S' + j, to: o.c.id, inp: 'N' + o.cx });
-    }
+    if (c.type === INSULATOR) continue;
+    const ports = portsOf(c);
+    const scan = (out, x, y, dx, dy, declared) => {
+      for (let gap = 0; x <= b.x + b.w && y <= b.y + b.h; gap++, x += dx, y += dy) {
+        const o = project.at(x, y);
+        if (o && o.c.type !== INSULATOR) {
+          if (gap === 0 || declared) edges.push({ from: c.id, out, to: o.c.id, inp: dx ? 'W' + o.cy : 'N' + o.cx, ...(gap ? { gap } : {}) });
+          return;
+        }
+        if (!conduct || (o && blocks(o.c, dx ? 'h' : 'v'))) return;
+        if (!declared) return;
+      }
+    };
+    for (let i = 0; i < c.h; i++) scan('E' + i, c.x + c.w, c.y + i, 1, 0, !!ports.E[i]);
+    for (let j = 0; j < c.w; j++) scan('S' + j, c.x + j, c.y + c.h, 0, 1, !!ports.S[j]);
   }
   return edges;
+}
+
+// Version 1 projects had no conduction: put an insulator in the first empty cell of every new connection
+// across empty cells, so the project keeps its connections.
+export function insulateGaps(p) {
+  const old = new Set(computeEdges(p, false).map(e => e.from + e.out));
+  for (const e of computeEdges(p)) {
+    if (!e.gap || old.has(e.from + e.out)) continue;
+    const c = p.cubes.get(e.from), i = +e.out.slice(1), h = e.out[0] === 'E';
+    const x = h ? c.x + c.w : c.x + i, y = h ? c.y + i : c.y + c.h, o = p.at(x, y), axis = h ? 'h' : 'v';
+    if (o) { if (o.c.type === INSULATOR && o.c.params.dir !== axis) o.c.params.dir = 'both'; }
+    else { const ins = newCube(INSULATOR, { x, y, params: { dir: axis } }); p.cubes.set(ins.id, ins); }
+    p.changed();
+  }
 }
 
 // Topological order of cube ids (Kahn); cubes in cycles are appended at the end.

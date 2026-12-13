@@ -19,7 +19,7 @@ test('routing/through: off breaks all connections; variants are well formed', ()
   const r = route(P(1, 1, 1, 1), { on: false });
   assert(r.E[0].every(v => v === 0) && r.S[0].every(v => v === 0), 'off outputs 0');
   const def = REGISTRY['routing/through'];
-  assert(def.variants.length === 10, '10 variants');
+  assert(def.variants.length === 8, '8 variants (straight runs need no wire)');
   for (const v of def.variants) assert(['we', 'ws', 'ne', 'ns'].every(k => typeof v.params[k] === 'boolean'), v.name + ' params');
   assert(typeof def.symbol === 'function' && def.symbol({ params: P(0, 1, 1, 0) }).includes('<svg'), 'symbol draws the routes');
 });

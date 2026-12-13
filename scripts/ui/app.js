@@ -1,6 +1,6 @@
 // Application state and glue: every edit goes through exec()/applyLive(), which keeps the model, the history,
 // the engine and the panels in step.
-import { Project, computeEdges, resolveTypes, topology } from '../model/project.js';
+import { Project, computeEdges, resolveTypes, topology, FORMAT, VERSION } from '../model/project.js';
 import { apply, History, isStructural } from '../model/commands.js';
 import { View } from './view.js';
 import { AudioHost } from './audio.js';
@@ -71,7 +71,7 @@ app.load = json => {
   scheduleSave();
   app.emit('load');
 };
-app.newProject = () => app.load({ format: 'cubegrid', version: 1, name: 'untitled', cubes: [] });
+app.newProject = () => app.load({ format: FORMAT, version: VERSION, name: 'untitled', cubes: [] });
 app.fit = () => { app.view.fit(app.project.bounds()); };
 
 let saveTimer = 0;

@@ -20,3 +20,8 @@ REGISTRY['test/wide'] = { ...base, type: 'test/wide', name: 'Test wide', size: {
 // Writes 3 to the left output bus and NaN to the right, to test the device clamp.
 REGISTRY['test/loud'] = { ...base, type: 'test/loud', name: 'Test loud',
   process(c, n, ctx) { for (let i = 0; i < n; i++) { ctx.outBus[0][i] += 3; ctx.outBus[1][i] = NaN; } } };
+
+// Only pass-through outputs (no declared E): E0 = W0.
+REGISTRY['test/pass'] = { ...base, type: 'test/pass', name: 'Test pass', ports: () => ({ W: ['any'] }) };
+// A source with a declared S: S0 = 1.
+REGISTRY['test/down'] = { ...base, type: 'test/down', name: 'Test down', ports: () => ({ S: ['control'] }), process(c, n) { c.S[0].fill(1, 0, n); } };

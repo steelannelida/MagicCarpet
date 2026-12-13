@@ -3,9 +3,16 @@
 ## Routing · `routing/through` · 1×1
 
 - Bool params `we`, `ws`, `ne`, `ns` (W→E, W→S, N→E, N→S); default `we` only. `E0 = (we?W0:0) + (ne?N0:0)`, `S0 = (ws?W0:0) + (ns?N0:0)`. Output types follow the routed input.
-- Variants: Wire →, Wire ↓, Turn → ↓, Turn ↓ →, Cross (we+ns), Corners (ws+ne), Split W (we+ws), Split N (ne+ns), Merge → (we+ne), Merge ↓ (ws+ns).
+- Variants: Turn → ↓, Turn ↓ →, Cross (we+ns), Corners (ws+ne), Split W (we+ws), Split N (ne+ns), Merge → (we+ne), Merge ↓ (ws+ns).
 - `symbol` draws the active routes as lines between edge midpoints.
 - Off: both outputs are 0 (bypass breaks the connections).
+- Straight runs need no cube (empty cells conduct); a straight piece is still useful after a pass-through output.
+
+## Insulator · `routing/insulator` · 1×1
+
+- Param `dir`: `h` (blocks signals from the left), `v` (blocks signals from above) or `both`. Default `h`.
+- No ports; stops empty-cell conduction on its axis, transparent on the other (see [grid.md](../grid.md)).
+- Variants: Insulator | (h), Insulator — (v), Insulator + (both).
 
 ## Multiplexer · `routing/mux` · 1×K, K = 2..16 (default 2)
 

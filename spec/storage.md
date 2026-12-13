@@ -2,10 +2,11 @@
 
 ## Project file
 
-JSON: `{format:'cubegrid', version:1, name, view:{s, ox, oy}, cubes:[{id, type, x, y, w, h, on, knobs:[], params:{}, inputs:{}}]}`.
+JSON: `{format:'cubegrid', version:2, name, view:{s, ox, oy}, cubes:[{id, type, x, y, w, h, on, knobs:[], params:{}, inputs:{}}]}`.
 
 - Unknown cube types are skipped on load with a warning.
 - Old cubes are migrated on load: `time/multiply` (knob K) -> `time/ratio` with knobs [K, 1]; `time/divide` (knob K) -> `time/ratio` [1, K]; `time/ratio` with params {num, den} -> knobs [num, den].
+- Version 1 files (no conduction across empty cells) load with an insulator in the first empty cell of every connection that conduction would add, so they keep their connections.
 - Knob arrays are fitted to the cube's current knob list (missing values take defaults).
 
 ## Where projects live

@@ -12,7 +12,7 @@ export default {
     const d = ROUTES.filter(([k]) => p[k] !== undefined ? p[k] : k === 'we').map(([, path]) => `<path d="${path}"/>`).join('');
     return svg(d || '<circle cx="12" cy="12" r="2"/>');
   },
-  help: 'Routes signals through the cube: pick which of W and N go to E and S. Several routes into one output are summed. Off breaks every connection (outputs are 0).',
+  help: 'Routes signals through the cube: pick which of W and N go to E and S (turns, splits, merges, crossings). Several routes into one output are summed. Straight runs need no cube: empty cells conduct. Off breaks every connection (outputs are 0).',
   toggle: 'off = all outputs 0',
   ports: c => ({
     W: ['any'], N: ['any'],
@@ -26,8 +26,6 @@ export default {
     { key: 'ns', name: 'N → S', type: 'bool', def: false },
   ],
   variants: [
-    { name: 'Wire →', params: P(1, 0, 0, 0), synonyms: ['wire', 'horizontal'] },
-    { name: 'Wire ↓', params: P(0, 0, 0, 1), synonyms: ['wire', 'vertical'] },
     { name: 'Turn → ↓', params: P(0, 1, 0, 0), synonyms: ['turn', 'corner'] },
     { name: 'Turn ↓ →', params: P(0, 0, 1, 0), synonyms: ['turn', 'corner'] },
     { name: 'Cross', params: P(1, 0, 0, 1), synonyms: ['crossing', 'intersection'] },

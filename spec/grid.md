@@ -15,8 +15,10 @@
 
 ## Edges
 
-- Edges come only from adjacency. `Ei` feeds the `W` of the cube whose leftmost column is the next cell to the right; `Sj` feeds the `N` of the cube whose top row is the next cell down. A cell that is not on the receiving cube's left (top) edge receives nothing.
-- An empty cell passes nothing; an unconnected input reads 0.
+- `Ei` feeds the `W` of the first cube to the right in row i; `Sj` feeds the `N` of the first cube below in column j.
+- Empty cells conduct: a declared output reaches that cube across any number of empty cells. A pass-through (undeclared) output reaches only an adjacent cube. Horizontal and vertical signals crossing the same empty cell do not interfere.
+- An insulator (`routing/insulator`) stops conduction on its axis (horizontal, vertical or both) and is transparent on the other; it has no ports and connects to nothing.
+- An edge across empty cells records how many it crosses (`gap`). An unconnected input reads 0.
 - Edges have no delay. Flow is only right and down, so the graph is a DAG.
 - The rule is the pure function `computeEdges(project)`.
 
