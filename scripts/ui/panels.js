@@ -66,7 +66,9 @@ function initMenu(app) {
       ['Insert column at cursor', () => app.insertLine({ axis: 'x', at: app.cursor.x }), '', () => app.cursor],
       ['Insert row at cursor', () => app.insertLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor],
       ['Delete column at cursor', () => app.deleteLine({ axis: 'x', at: app.cursor.x }), '', () => app.cursor],
-      ['Delete row at cursor', () => app.deleteLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor]],
+      ['Delete row at cursor', () => app.deleteLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor], '-',
+      ['Split clip at cursor', () => app.splitClip(), '⌘E', () => app.cursor], ['Join clips', () => app.joinClips(), '⌘J', () => app.selection.size > 1],
+      ['Clip from note steps', () => app.clipFromSteps(), '', () => app.selection.size]],
     View: [['Zoom in', () => a().zoom(1.25), '+'], ['Zoom out', () => a().zoom(0.8), '−'], ['Zoom to fit', () => a().zoomFit(), '0']],
     Help: [['Shortcuts', menu.shortcuts]],
   };
@@ -302,6 +304,7 @@ function initInfo(app) {
       grid.append(row('size', el('span', {}, size('w'), ' × ', size('h'))));
     }
     for (const p of paramDefs(c)) {
+      if (p.type === 'data') continue;                       // edited elsewhere (the clip editor)
       let input;
       const set = v => app.exec(label(`${p.name} = ${v}`), { op: 'setParam', id: c.id, key: p.key, value: v });
       if (p.type === 'enum') input = el('select', { onchange: e => set(p.options.find(o => String(o.value) === e.target.value).value) },

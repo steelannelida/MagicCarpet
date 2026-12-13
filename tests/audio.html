@@ -37,6 +37,32 @@ try {
   }
 } catch (e) { fail('ERROR ' + (e.stack || e.message)); }
 
+// A clip under the sequencer plays the same melody as the note steps.
+try {
+  const sr = 48000, secs = 2.5, notes = [60, 64, 67, 72, 67, 64, 62, 59];
+  const p = new Project(), add = (type, x, y, o = {}) => { const c = newCube(type, { x, y, ...o }); p.cubes.set(c.id, c); return c; };
+  add('time/clock', 0, 0, { knobs: [120] });
+  add('time/ratio', 1, 0, { knobs: [1, 4] });
+  add('sequencing/sequencer', 2, 0);
+  add('sequencing/clip', 2, 1, { w: 8, params: { notes: notes.map((m, j) => ({ t: j, d: 1, p: m, v: 0 })) } });
+  add('oscillators/sine', 10, 1);
+  add('io/out', 11, 1, { knobs: [-6, -60] });
+  const ctx = new OfflineAudioContext(2, sr * secs, sr);
+  await ctx.audioWorklet.addModule('../scripts/engine/worklet.js');
+  const node = new AudioWorkletNode(ctx, 'cubegrid', { numberOfInputs: 1, outputChannelCount: [2], processorOptions: { topo: topology(p) } });
+  node.connect(ctx.destination);
+  const L = (await ctx.startRendering()).getChannelData(0);
+  const goertzel = (x, f) => { let re = 0, im = 0; for (let i = 0; i < x.length; i++) { const a = 2 * Math.PI * f * i / sr; re += x[i] * Math.cos(a); im += x[i] * Math.sin(a); } return 2 * Math.hypot(re, im) / x.length; };
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  let ok = 0;
+  for (let s = 0; s < 8; s++) {
+    const w = L.subarray(Math.round((s * 0.25 + 0.05) * sr), Math.round((s * 0.25 + 0.2) * sr));
+    if (goertzel(w, hz(notes[s])) > 0.4) ok++;
+  }
+  out.push(`clip: ${ok}/8 steps at pitch`);
+  if (ok < 8) fail('clip pitches');
+} catch (e) { fail('ERROR clip ' + (e.stack || e.message)); }
+
 // The examples render through the worklet as well.
 const rms = (x, a, b) => { a = Math.round(a); b = Math.min(x.length, Math.round(b)); let t = 0; for (let i = a; i < b; i++) t += x[i] * x[i]; return Math.sqrt(t / (b - a)); };
 async function renderExample(file, secs, script) {

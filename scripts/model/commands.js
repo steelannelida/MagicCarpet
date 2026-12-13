@@ -1,6 +1,6 @@
 // Every edit is a serialisable command. apply() mutates the project and returns the inverse command.
 // DOM-free.
-import { clone, fixKnobs, inputOf } from './cube.js';
+import { clone, fixKnobs, inputOf, defOf } from './cube.js';
 
 // Commands that change the topology (the engine needs a new table) rather than a value.
 const STRUCTURAL = new Set(['add', 'remove', 'move', 'resize', 'replace', 'setParam']);
@@ -25,6 +25,7 @@ export function apply(project, cmd) {
     case 'resize':
       inv = { op: 'replace', cube: clone(c) };
       c.w = cmd.w; c.h = cmd.h; fixKnobs(c);
+      if (defOf(c.type).fit) defOf(c.type).fit(c);           // content that follows the size (clips)
       break;
     case 'replace':
       inv = { op: 'replace', cube: clone(cubes.get(cmd.cube.id)) };

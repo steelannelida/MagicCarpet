@@ -287,6 +287,50 @@ await test('resize handle fills copies of a fixed-size cube', async () => {
   assert(cubeAt(21, 5) && cubeAt(22, 5) && cubeAt(22, 5).type === 'oscillators/sine', 'filled 2 copies');
 });
 
+await test('clip editor: shows for a selected clip; click adds a note, double-click deletes', async () => {
+  const c = add('sequencing/clip', 40, 1, { w: 4, params: { notes: [] } });
+  app.selection = new Set([c.id]); app.emit('select'); await sleep(20);
+  const ed = doc.getElementById('clip-editor'), ecv = ed.querySelector('canvas');
+  assert(!ed.hidden && doc.getElementById('bottom').classList.contains('clip'), 'editor visible');
+  const r = ecv.getBoundingClientRect(), p = { clientX: r.left + 44 + (r.width - 44) * 0.3, clientY: r.top + r.height / 2 };
+  ecv.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 2, ...p }));
+  ecv.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 2, ...p })); await sleep(10);
+  let notes = app.project.cubes.get(c.id).params.notes;
+  assert(notes.length === 1 && notes[0].t === 1 && notes[0].d === 1, 'note at column 1: ' + JSON.stringify(notes));
+  ecv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, ...p })); await sleep(10);
+  assert(app.project.cubes.get(c.id).params.notes.length === 0, 'deleted');
+  app.undo();
+  assert(app.project.cubes.get(c.id).params.notes.length === 1, 'undo brings it back');
+  app.selection = new Set(); app.emit('select'); await sleep(10);
+  assert(ed.hidden, 'hidden without a clip');
+});
+
+await test('clips: split at the cursor, join back, resize cuts', async () => {
+  const notes = [{ t: 0, d: 1, p: 60, v: 0 }, { t: 1.5, d: 1, p: 62, v: 0 }, { t: 3, d: 1, p: 64, v: 0 }];
+  const c = add('sequencing/clip', 40, 4, { w: 4, params: { notes } });
+  app.setCursor(42, 4);
+  key('e', { metaKey: true });
+  const l = app.project.cubes.get(c.id), r = cubeAt(42, 4);
+  assert(l.w === 2 && r && r.id !== c.id && r.w === 2, 'two clips of 2');
+  assert(JSON.stringify(l.params.notes.map(n => [n.t, n.d])) === '[[0,1],[1.5,0.5]]', 'left keeps its notes, cut at the line: ' + JSON.stringify(l.params.notes));
+  assert(JSON.stringify(r.params.notes.map(n => [n.t, n.p])) === '[[1,64]]', 'right gets the later notes, shifted');
+  app.selection = new Set([l.id, r.id]);
+  key('j', { metaKey: true });
+  const j = app.project.cubes.get(c.id);
+  assert(j.w === 4 && !app.project.cubes.has(r.id) && j.params.notes.length === 3, 'joined');
+  app.exec('resize', { op: 'resize', id: c.id, w: 3, h: 1 });
+  assert(app.project.cubes.get(c.id).params.notes.length === 2, 'resize cuts the note past the edge');
+});
+
+await test('clips: a row of note steps becomes one clip', async () => {
+  const a = add('sequencing/note', 40, 7, { knobs: [60] }), b = add('sequencing/note', 41, 7, { w: 2, knobs: [67], params: { repeats: 2 } });
+  app.selection = new Set([a.id, b.id]);
+  assert(app.clipFromSteps(), 'converted');
+  const c = cubeAt(40, 7);
+  assert(c.type === 'sequencing/clip' && c.w === 3, 'clip of 3');
+  assert(JSON.stringify(c.params.notes.map(n => [n.t, n.d, n.p])) === '[[0,1,60],[1,1,67],[2,1,67]]', JSON.stringify(c.params.notes));
+});
+
 await test('toolbar hover describes the tool', async () => {
   const b = doc.querySelector('#toolbar button[title^="Wire"]');
   b.dispatchEvent(new win.MouseEvent('mouseenter')); app.emit('hover');

@@ -8,7 +8,7 @@ const NOTE_KEYS = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 
 export const SHORTCUTS = [
   ['V', 'select tool'], ['B', 'paint tool (brush = selected cube or library item)'], ['E', 'erase tool'], ['T', 'tile tool'], ['W', 'wire tool'], ['I', 'insert tool'], ['H', 'pan tool'],
   ['Space+drag, middle drag, scroll', 'pan'], ['Pinch, Ctrl/⌘+scroll', 'zoom'], ['0', 'zoom to fit'],
-  ['⌘Z / ⇧⌘Z', 'undo / redo'], ['⌘X ⌘C ⌘V ⌘D', 'cut, copy, paste, duplicate'], ['⌫ / Del', 'delete selection'], ['⌘A', 'select all'],
+  ['⌘Z / ⇧⌘Z', 'undo / redo'], ['⌘X ⌘C ⌘V ⌘D', 'cut, copy, paste, duplicate'], ['⌫ / Del', 'delete selection'], ['⌘A', 'select all'], ['⌘E / ⌘J', 'split the clip at the cursor / join selected clips'],
   ['Arrows', 'move the selection one cell, or the cursor when nothing is selected'], ['O', 'toggle selection on/off'], ['Esc', 'cancel; back to the select tool; clear selection'],
   ['Drag knob', 'change (Shift = fine)'], ['Double-click knob', 'back to the default value'], ['⌘+double-click knob, Enter', 'type an exact value (numbers, inf, note names)'], ['Alt+scroll on knob', 'step the knob'], ['Drag a staff', 'pitch (all selected notes together)'], ['⌘+drag a staff sideways', 'note offset'],
   ['Click input triangle', 'mute / unmute input'], ['Drag input triangle', 'input gain'], ['Double-click triangle', 'reset input'],
@@ -19,10 +19,12 @@ export const SHORTCUTS = [
 export function initKeys(app) {
   const kb = app.kbd = { octave: 4, velocity: 0.8, held: new Map() };
   const typing = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA'); };
+  const ownKeys = () => { const a = document.activeElement; return a && a.hasAttribute && a.hasAttribute('data-own-keys'); };   // e.g. the clip editor
 
   const keyboardCubes = () => [...app.project.cubes.values()].filter(c => c.type === 'io/keyboard');
   function sendNote(type, note) {
     for (const c of keyboardCubes()) app.audio.sendCmd({ op: 'event', id: c.id, data: { type, note, vel: kb.velocity } });
+    if (app.onNote) app.onNote(type, note);                     // recording into a clip
   }
   app.toggleKeyboard = () => {
     app.keyboard = !app.keyboard;
@@ -86,6 +88,7 @@ export function initKeys(app) {
       if (ev.code === 'KeyC') { kb.velocity = Math.max(0.05, +(kb.velocity - 0.1).toFixed(2)); app.emit('tool'); return; }
       if (ev.code === 'KeyV') { kb.velocity = Math.min(1, +(kb.velocity + 0.1).toFixed(2)); app.emit('tool'); return; }
     }
+    if (ownKeys() && !mod) return;
     const k = ev.key.toLowerCase();
     if (mod) {
       if (k === 'z' && ev.shiftKey || k === 'y') a.redo();
@@ -95,6 +98,8 @@ export function initKeys(app) {
       else if (k === 'v') a.paste();
       else if (k === 'd') a.duplicate();
       else if (k === 'a') a.selectAll();
+      else if (k === 'e') app.splitClip();
+      else if (k === 'j') app.joinClips();
       else if (k === 's') app.menu && app.menu.save();
       else return;
       ev.preventDefault(); return;

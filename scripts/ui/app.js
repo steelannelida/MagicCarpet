@@ -8,6 +8,8 @@ import * as storage from './storage.js';
 import { initTools } from './tools.js';
 import { initPanels } from './panels.js';
 import { initKeys } from './keys.js';
+import { initClips } from './clips.js';
+import { initClipEditor } from './clipeditor.js';
 
 const app = {
   project: new Project(), history: new History(), selection: new Set(),
@@ -105,6 +107,8 @@ async function boot() {
   window.addEventListener('resize', () => app.view.resize());
   initPanels(app);
   initTools(app);
+  initClips(app);
+  initClipEditor(app);
   initKeys(app);
   const saved = storage.loadAutosave();
   let loaded = false;

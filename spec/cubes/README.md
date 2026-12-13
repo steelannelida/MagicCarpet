@@ -12,7 +12,8 @@ Each cube type is one module (`scripts/cubes/<category>/<name>.js`) exporting an
 | `size`, `resize` | default `{w, h}`; allowed ranges `{w:[min,max], h:[min,max]}` for variable-size cubes |
 | `ports(c)` | declared ports per side: `{W:[…h], N:[…w], E:[…h], S:[…w]}`; each entry is a type, `{type, enabled:false}`, or null |
 | `knobs(c)` | one knob per cell, or several with `part:[from,to]` (a horizontal slice of the cell): `{cell:[x,y], name, unit, min, max, def, step, scale:'lin'|'log'|'int', ui:'arc'|'number'|'staff'|'none', soft, part, px}`; `px` = drag pixels per unit |
-| `params` | settings shown in the inspector: `{key, name, type:'enum'|'number'|'bool', options, def}` |
+| `params` | settings shown in the inspector: `{key, name, type:'enum'|'number'|'bool'|'data', options, def}`; `data` params (e.g. clip notes) are edited elsewhere, not in the inspector |
+| `fit(c)` | optional: adjusts params after a resize (clips cut their content) |
 | `variants` | library entries with preset params and/or knobs |
 | `toggle` | what on/off means for this cube |
 | `init(c)`, `process(c, n, ctx)`, `bypass(c, n, ctx)` | audio: state, processing when on, processing when off |
