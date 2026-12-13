@@ -37,8 +37,8 @@ function threeVoices() {
   ];
   for (let v = 0; v < 3; v++) for (let s = 0; s < 8; s++) add('sequencing/note', 2 + s, 1 + v, { knobs: { pitch: rows[2 * v][s] }, on: !!rows[2 * v + 1][s] });
   add('oscillators/saw', 10, 1); add('filters/svf', 11, 1, { knobs: { cutoff: 500, Q: 3 } });
-  add('oscillators/triangle', 10, 2); add('routing/through', 11, 2, { params: { we: true, ws: false, ne: false, ns: false } }); add('routing/through', 12, 2, { params: { we: true, ws: false, ne: false, ns: false } });
-  add('oscillators/square', 10, 3); add('filters/onepole', 11, 3, { knobs: { cutoff: 2500 } }); add('routing/through', 12, 3, { params: { we: true, ws: false, ne: false, ns: false } });
+  add('oscillators/triangle', 10, 2);                                  // empty cells carry it to the mixer
+  add('oscillators/square', 10, 3); add('filters/onepole', 11, 3, { knobs: { cutoff: 2500 } });
   const mix = add('routing/stereo', 13, 1, { h: 3 });
   const ks = knobsOf(mix), set = (name, row, v) => { mix.knobs[ks.findIndex(k => k.name === name && k.cell[1] === row)] = v; };
   set('volume', 0, -6); set('volume', 1, -12); set('volume', 2, -18);
@@ -54,7 +54,7 @@ function keyboardSynth() {
   add('oscillators/saw', 1, 0);
   add('filters/svf', 2, 0, { knobs: { cutoff: 1400, Q: 0.8 } });
   const wire = (x, y, r) => add('routing/through', x, y, { params: { we: false, ws: false, ne: false, ns: false, ...r } });
-  wire(4, 0, { we: true }); wire(5, 0, { we: true }); wire(6, 0, { we: true }); wire(7, 0, { ws: true }); wire(7, 1, { ns: true });
+  wire(7, 0, { ws: true });                                            // the filter's output crosses empty cells, turns down to the VCA
   wire(0, 1, { ne: true });                                            // gate turns from S of the keyboard into W
   add('time/ramp2rt', 1, 1);
   add('envelopes/timer', 2, 1, { w: 3, knobs: { 'length@0': 0.01, 'length@1': 0.35 } });

@@ -1,6 +1,6 @@
 {
  "format": "cubegrid",
- "version": 1,
+ "version": 2,
  "name": "Three voices",
  "view": null,
  "cubes": [
@@ -67,7 +67,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -84,7 +85,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -101,7 +103,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -118,7 +121,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -135,7 +139,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -152,7 +157,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -169,7 +175,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -186,7 +193,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -203,7 +211,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -220,7 +229,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -237,7 +247,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -254,7 +265,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -271,7 +283,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -288,7 +301,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -305,7 +319,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -322,7 +337,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -339,7 +355,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -356,7 +373,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -373,7 +391,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -390,7 +409,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -407,7 +427,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -424,7 +445,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -441,7 +463,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -458,7 +481,8 @@
    ],
    "params": {
     "repeats": 1,
-    "gate": 1
+    "gate": 1,
+    "offset": 0
    },
    "inputs": {}
   },
@@ -509,40 +533,6 @@
   },
   {
    "id": "c31",
-   "type": "routing/through",
-   "x": 11,
-   "y": 2,
-   "w": 1,
-   "h": 1,
-   "on": true,
-   "knobs": [],
-   "params": {
-    "we": true,
-    "ws": false,
-    "ne": false,
-    "ns": false
-   },
-   "inputs": {}
-  },
-  {
-   "id": "c32",
-   "type": "routing/through",
-   "x": 12,
-   "y": 2,
-   "w": 1,
-   "h": 1,
-   "on": true,
-   "knobs": [],
-   "params": {
-    "we": true,
-    "ws": false,
-    "ne": false,
-    "ns": false
-   },
-   "inputs": {}
-  },
-  {
-   "id": "c33",
    "type": "oscillators/square",
    "x": 10,
    "y": 3,
@@ -556,7 +546,7 @@
    "inputs": {}
   },
   {
-   "id": "c34",
+   "id": "c32",
    "type": "filters/onepole",
    "x": 11,
    "y": 3,
@@ -572,24 +562,7 @@
    "inputs": {}
   },
   {
-   "id": "c35",
-   "type": "routing/through",
-   "x": 12,
-   "y": 3,
-   "w": 1,
-   "h": 1,
-   "on": true,
-   "knobs": [],
-   "params": {
-    "we": true,
-    "ws": false,
-    "ne": false,
-    "ns": false
-   },
-   "inputs": {}
-  },
-  {
-   "id": "c36",
+   "id": "c33",
    "type": "routing/stereo",
    "x": 13,
    "y": 1,
@@ -608,7 +581,7 @@
    "inputs": {}
   },
   {
-   "id": "c37",
+   "id": "c34",
    "type": "io/out",
    "x": 15,
    "y": 1,
