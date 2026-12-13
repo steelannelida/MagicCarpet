@@ -19,6 +19,14 @@
 - `S_j = N_j` always.
 - Off: `E0 = W0`.
 
+## Clip · `sequencing/clip` · K×V, K = 1..64 columns (default 4), V = 1..8 voices (default 1)
+
+- A sequence of notes under a timeline header (a sequencer's `S` ramps on its `N` inputs), like a clip on a DAW track. Param `notes` (data): a list of `{t, d, p, v}`: start `t` and length `d` in columns from the clip's left edge, MIDI pitch `p`, voice `v` (row). Default: one C4 lasting the first column.
+- Position = `j + N_j` for the first column `j` with `N_j > 0`. Voice v plays the note with `t < position ≤ t + d` (the later one when notes overlap): `E_v` is a note phase at its pitch, restarting at each new note. Between notes `E_v = 0`.
+- Not playing (all `N = 0`): `E_v = W_v`, so a row of clips carries whichever is playing.
+- The content is as long as the clip: resizing cuts notes past the right edge (and voices past the bottom) or pads with empty time.
+- `S_j = N_j`. Off: `E_v = W_v`.
+
 ## Triggered sequencer · `sequencing/triggered` · K×1, K = 1..32 (default 4)
 
 - Param `switch`: `next` (default) or `now`.

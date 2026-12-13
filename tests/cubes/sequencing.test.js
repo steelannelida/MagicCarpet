@@ -141,3 +141,35 @@ test('sequencing/constant: value while N runs, W otherwise, any column', () => {
   const o = runCube('sequencing/constant', { on: false, inputs: { W0: constant(0.3), N0: constant(0.5) } });
   approx(o.E[0][5], 0.3, 1e-12, 'off is bypass');
 });
+
+// Two columns of 400 samples each.
+const col2 = { N0: i => (i < 400 ? (i + 1) / 400 : 0), N1: i => (i >= 400 && i < 800 ? (i - 399) / 400 : 0) };
+test('sequencing/clip: plays its notes along the columns, rests between, W when not playing', () => {
+  const notes = [{ t: 0, d: 0.5, p: 69, v: 0 }, { t: 1, d: 1, p: 81, v: 0 }];
+  const r = runCube('sequencing/clip', { w: 2, params: { notes }, inputs: { W0: constant(0.25), ...col2 }, n: 1000 });
+  approx(r.E[0][0], 440 / sr, 1e-12, 'first note starts at the first sample');
+  approx(incOf(r.E[0], 100), 440 / sr, 1e-9, 'A4');
+  assert(r.E[0][300] === 0, 'rest after half a column');
+  approx(r.E[0][400], 880 / sr, 1e-12, 'second note restarts at column 1');
+  approx(incOf(r.E[0], 600), 880 / sr, 1e-9, 'A5');
+  approx(r.E[0][900], 0.25, 1e-12, 'W passes when the header has moved on');
+});
+
+test('sequencing/clip: each row is a voice; consecutive notes restart the phase', () => {
+  const notes = [{ t: 0, d: 1, p: 69, v: 0 }, { t: 1, d: 1, p: 69, v: 0 }, { t: 0, d: 2, p: 57, v: 1 }];
+  const r = runCube('sequencing/clip', { w: 2, h: 2, params: { notes }, inputs: col2, n: 800 });
+  approx(r.E[0][400], 440 / sr, 1e-12, 'same pitch, new note: restart');
+  approx(incOf(r.E[1], 400), 220 / sr, 1e-9, 'voice 1 holds A3 across the columns');
+});
+
+test('sequencing/clip: resizing cuts or pads the content on the right', async () => {
+  const { newCube } = await import('../../scripts/model/cube.js');
+  const { apply } = await import('../../scripts/model/commands.js');
+  const { Project } = await import('../../scripts/model/project.js');
+  const p = new Project(), c = newCube('sequencing/clip', { w: 4, params: { notes: [{ t: 0, d: 3, p: 60, v: 0 }, { t: 3, d: 1, p: 62, v: 0 }] } });
+  p.cubes.set(c.id, c);
+  const inv = apply(p, { op: 'resize', id: c.id, w: 2, h: 1 });
+  assert(JSON.stringify(c.params.notes) === JSON.stringify([{ t: 0, d: 2, p: 60, v: 0 }]), 'cut: ' + JSON.stringify(c.params.notes));
+  apply(p, inv);
+  assert(p.cubes.get(c.id).params.notes.length === 2, 'undo restores the content');
+});
