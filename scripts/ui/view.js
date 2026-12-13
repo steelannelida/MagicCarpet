@@ -181,8 +181,9 @@ export class View {
     if (!to) return;
     const row = e.inp[0] === 'W', idx = +e.inp.slice(1);
     const cx = row ? to.x : to.x + idx, cy = row ? to.y + idx : to.y;
-    if (cx < vis.x0 || cx > vis.x1 || cy < vis.y0 || cy > vis.y1) return;
     const type = app.types.get(e.from + ':' + e.out);
+    if (e.gap) this.drawSpan(e, row, cx, cy, type);
+    if (cx < vis.x0 || cx > vis.x1 || cy < vis.y0 || cy > vis.y1) return;
     const bx = this.sx(cx), by = this.sy(cy);
     // signal type: a stripe on the shared boundary
     g.fillStyle = typeColor(type, 58);
@@ -207,6 +208,23 @@ export class View {
       g.fillStyle = fill; g.fill(); g.restore();
       if (set.gain < 0) { g.strokeStyle = hsl(8, 90, 60); g.lineWidth = 1; g.stroke(); }
     } else { g.strokeStyle = fill; g.lineWidth = 1.2; g.stroke(); }
+  }
+
+  // A connection across empty cells: a line along the conducting cells in the colour of its type, brighter while it changes.
+  drawSpan(e, row, cx, cy, type) {
+    const g = this.g, s = this.s, live = this.live(e.from, e.out);
+    const active = live && live.mn !== live.mx, level = active ? Math.min(1, live.pk) : 0;
+    const x1 = this.sx(cx), y1 = this.sy(cy), len = e.gap * s;
+    g.save();
+    g.strokeStyle = typeColor(type, active ? 50 + 25 * level : 40);
+    g.globalAlpha = active ? 0.55 + 0.4 * level : 0.35;
+    g.lineWidth = Math.max(1.5, s * (active ? 0.035 : 0.025));
+    if (active) { g.shadowColor = g.strokeStyle; g.shadowBlur = 6; }
+    if (!live || live.mn === live.mx && live.last === 0) g.setLineDash([s * 0.08, s * 0.08]);
+    g.beginPath();
+    if (row) { const y = y1 + s / 2; g.moveTo(x1 - len, y); g.lineTo(x1, y); }
+    else { const x = x1 + s / 2; g.moveTo(x, y1 - len); g.lineTo(x, y1); }
+    g.stroke(); g.restore();
   }
 
   drawOverlays() {

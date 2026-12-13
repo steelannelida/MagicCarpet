@@ -264,13 +264,20 @@ await test('a cube moved onto a wire replaces it', async () => {
   assert(cubeAt(12, 2) && cubeAt(12, 2).type === 'routing/through', 'undo brings the wire back');
 });
 
-await test('insert column keeps connections with a wire; delete closes up', async () => {
+await test('insert column keeps connections (empty cells conduct); delete closes up', async () => {
   const a = add('oscillators/sine', 20, 0), b = add('routing/gain', 21, 0);
   assert(app.insertLine({ axis: 'x', at: 21 }), 'inserted');
-  assert(app.project.cubes.get(b.id).x === 22 && cubeAt(21, 0) && cubeAt(21, 0).params.we, 'wire at the gap');
-  assert(app.edges.some(e => e.to === b.id && e.inp === 'W0'), 'still connected');
+  assert(app.project.cubes.get(b.id).x === 22 && !cubeAt(21, 0), 'the gap stays empty');
+  assert(app.edges.some(e => e.from === a.id && e.to === b.id && e.inp === 'W0' && e.gap === 1), 'still connected across the gap');
   app.setCursor(21, 0); app.deleteLine({ axis: 'x', at: 21 });
   assert(app.project.cubes.get(b.id).x === 21 && cubeAt(21, 0).id === b.id, 'closed up');
+});
+
+await test('insert column puts a wire after a pass-through output', async () => {
+  add('io/out', 30, 0); const b = add('routing/gain', 31, 0);
+  assert(app.insertLine({ axis: 'x', at: 31 }), 'inserted');
+  assert(cubeAt(31, 0) && cubeAt(31, 0).type === 'routing/through' && cubeAt(31, 0).params.we, 'wire in the gap');
+  assert(app.edges.some(e => e.to === b.id && e.inp === 'W0'), 'still connected');
 });
 
 await test('resize handle fills copies of a fixed-size cube', async () => {

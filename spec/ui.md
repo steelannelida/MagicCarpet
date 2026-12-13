@@ -24,6 +24,7 @@
 ## Edges
 
 - A stripe on the shared boundary shows the signal type of the producing port (colours in `SIGNALS`).
+- A connection across empty cells draws a line along them in the colour of its type: dashed while constant 0 or with the engine off, brighter and glowing with the level while it changes.
 - A blunt triangle inside the receiving cube shows the signal: grey when the engine is off, dark when constant 0, light grey when constant non-zero, brighter with the peak level while changing, red when audio exceeds ±1.
 - A muted input draws a hollow triangle; gain shrinks the triangle; negative gain adds a red outline.
 
@@ -33,8 +34,8 @@
 - Paint (B): click or drag on empty cells places copies of the brush. The brush is the clicked library item, or the selected cube when B is pressed. Alt+click picks a cube as the brush.
 - Erase (E): click or drag removes cubes.
 - Tile (T): drag a rectangle; it fills with copies of the selection (or the brush) wherever a whole copy fits.
-- Wire (W): drag a path over empty cells or wires to lay wire cubes (`routing/through`), with turns where it bends. Paths run right and down only; dragging back removes the last cells. The first piece takes its input from the side with a neighbour, the last sends to the side with a neighbour (otherwise straight on). On an existing wire the route is added, making a crossing or merge.
-- Insert (I): click a grid line to insert an empty column or row across the whole grid; everything beyond shifts by one. Each connection across the line gets a straight wire in the new cell; a resizable cube spanning the line grows by one; a fixed one blocks the insert. Edit → Delete column/row at cursor is the reverse: cubes inside go, spanning resizable cubes shrink, the rest closes up.
+- Wire (W): drag a path over empty cells or wires to lay wire cubes (`routing/through`), with turns where it bends (straight runs are only needed after pass-through outputs; empty cells conduct). Paths run right and down only; dragging back removes the last cells. The first piece takes its input from the side with a neighbour, the last sends to the side with a neighbour (otherwise straight on). On an existing wire the route is added, making a crossing or merge.
+- Insert (I): click a grid line to insert an empty column or row across the whole grid; everything beyond shifts by one. Connections across the line keep working (the new empty cell conducts; a pass-through output gets a straight wire); a resizable cube spanning the line grows by one; a fixed one blocks the insert. Edit → Delete column/row at cursor is the reverse: cubes inside go, spanning resizable cubes shrink, the rest closes up.
 - Pan (H).
 - Esc: cancels placing; otherwise returns to Select from another tool; in Select clears the selection.
 - Cursor: one grid cell, drawn with corner brackets in the Select tool. Clicking an empty cell puts it there; clicking a cube puts it on the cube's top-left cell; a rectangle selection puts it on the rectangle's corner. Arrows move it when nothing is selected (with a selection they move the cubes, and the cursor follows). Esc keeps it.

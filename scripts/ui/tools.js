@@ -1,6 +1,6 @@
 // Pointer interaction on the grid: tools (select, paint, erase, tile, wire, insert, pan) and direct manipulation
 // (knobs, input gain, on/off, move, resize/fill, placing pasted cubes).
-import { newCube, newId, clone, knobsOf, inputOf, defOf, paramDefs as paramDefsOf } from '../model/cube.js';
+import { newCube, newId, clone, knobsOf, inputOf, portsOf, defOf, paramDefs as paramDefsOf } from '../model/cube.js';
 import { knobFraction, fromFraction, parseValue, formatKnob, noteName } from './draw.js';
 import { LOD } from './view.js';
 
@@ -425,7 +425,8 @@ export function initTools(app) {
     return dx <= dy ? { axis: 'x', at: Math.round(w.x) } : { axis: 'y', at: Math.round(w.y) };
   }
   const AX = { x: { pos: 'x', size: 'w', in: 'W', out: 'E', wire: 'we' }, y: { pos: 'y', size: 'h', in: 'N', out: 'S', wire: 'ns' } };
-  // Insert an empty column (axis 'x') or row ('y') before index `at`; connections across it get wires.
+  // Insert an empty column (axis 'x') or row ('y') before index `at`. Empty cells conduct, so only pass-through outputs
+  // that crossed the line need a wire.
   function insertAtLine({ axis, at }) {
     const A = AX[axis], cmds = [];
     for (const c of app.project.cubes.values()) {
@@ -441,6 +442,7 @@ export function initTools(app) {
       if (e.out[0] !== A.out) continue;
       const from = app.project.cubes.get(e.from);
       if (from[A.pos] + from[A.size] !== at) continue;
+      if (portsOf(from)[e.out[0]][+e.out.slice(1)]) continue;            // declared outputs conduct across the new empty cell
       const i = +e.out.slice(1), x = axis === 'x' ? at : from.x + i, y = axis === 'x' ? from.y + i : at;
       cmds.push({ op: 'add', cube: { ...newCube('routing/through', { params: { we: false, ws: false, ne: false, ns: false, [A.wire]: true } }), x, y } });
     }
