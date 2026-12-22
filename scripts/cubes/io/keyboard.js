@@ -8,7 +8,7 @@ export default {
   help: 'Press M (or the ⌨ button) to play it from the computer keyboard: A–; are white keys, W E T Y U O P black keys, Z/X octave, C/V velocity. '
     + 'E is a note at the pitch of the key held (the newest key wins), S is the gate with the key\'s velocity.',
   toggle: 'off = silent',
-  ports: () => ({ E: [port('note')], S: [port('gate')] }),
+  ports: () => ({ E: [port('note')], S: [port('level')] }),
   knobs: () => [knob(0, 0, { name: 'transpose', min: -24, max: 24, def: 0, step: 1, scale: 'int', unit: 'st', fmt: v => (v > 0 ? '+' : '') + Math.round(v) })],
   init: () => ({ held: [], ph: 0, cur: null }),
   process(c, n) {

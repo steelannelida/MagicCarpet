@@ -1,7 +1,8 @@
 import { test, assert, approx } from './harness.js';
 import './fixtures.js';
 import { Project, computeEdges, resolveTypes, topology, topoOrder } from '../scripts/model/project.js';
-import { newCube } from '../scripts/model/cube.js';
+import { newCube, portsOf } from '../scripts/model/cube.js';
+import { signature } from '../scripts/cubes/lib.js';
 import { apply, History, isStructural } from '../scripts/model/commands.js';
 
 const mk = (type, x, y, o = {}) => newCube(type, { x, y, ...o });
@@ -42,8 +43,8 @@ test('model: occupancy and free()', () => {
 test('model: types follow inputs through same() and passthrough', () => {
   const a = mk('test/const', 0, 0), b = mk('test/gain', 1, 0), d = mk('test/gain', 1, 1);
   const p = project(a, b, d), t = resolveTypes(p);
-  assert(t.get(b.id + ':E0') === 'control', 'same:W0 gives control, got ' + t.get(b.id + ':E0'));
-  assert(t.get(d.id + ':E0') === 'control', 'unconnected same() uses fallback');
+  assert(t.get(b.id + ':E0') === 'level', 'same:W0 gives control, got ' + t.get(b.id + ':E0'));
+  assert(t.get(d.id + ':E0') === 'level', 'unconnected same() uses fallback');
   assert(t.get(b.id + ':S0') === null, 'S passthrough with nothing above is null');
 });
 
@@ -149,4 +150,12 @@ test('model: version 1 projects get insulators so their connections stay', () =>
   const ins = [...p.cubes.values()].filter(c => c.type === 'routing/insulator');
   assert(ins.length === 1 && ins[0].x === 1 && ins[0].y === 0 && ins[0].params.dir === 'h', JSON.stringify(ins));
   assert(Project.fromJSON(p.toJSON()).cubes.size === p.cubes.size, 'version 2 loads unchanged');
+});
+
+test('model: port signature in letter notation', () => {
+  const sig = type => signature(portsOf(newCube(type)));
+  assert(sig('routing/gain') === 'W*E*NL', 'gain, got ' + sig('routing/gain'));
+  assert(sig('oscillators/square') === 'WOEANL', 'square, got ' + sig('oscillators/square'));
+  assert(sig('envelopes/timer') === 'WTETNLSRT', 'timer, got ' + sig('envelopes/timer'));
+  assert(sig('time/clock').startsWith('E'), 'clock has no W input');
 });

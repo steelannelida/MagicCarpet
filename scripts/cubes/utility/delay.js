@@ -5,7 +5,7 @@ export default {
   synonyms: ['echo', 'delay line', 'tap', 'time shift', 'wait'],
   symbol: svg('<path d="M3 15c2 0 2-8 4-8s2 8 4 8" /><path d="M13 15c2 0 2-8 4-8s2 8 4 8" opacity=".5"/>'),
   help: 'Delays W by the time knob (plus N in seconds), up to 4 s, without feedback. Chain it for echo taps.',
-  ports: () => ({ W: ['any'], N: [off('control')], E: [same('W0')] }),
+  ports: () => ({ W: ['any'], N: [off('level')], E: [same('W0')] }),
   knobs: () => [knob(0, 0, { name: 'time', min: 0.001, max: 4, def: 0.25, scale: 'log', unit: 's', fmt: fmt.s })],
   init: c => ({ buf: new Float64Array(Math.ceil(4.5 * c.sr) + 2), pos: 0 }),
   process(c, n) {

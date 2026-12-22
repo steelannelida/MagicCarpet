@@ -5,7 +5,7 @@ export default {
   synonyms: ['midi', 'pitch', 'note number', 'semitone', 'convert'],
   symbol: svgText('♪#', 13),
   help: 'Converts a note on W to its MIDI note number on E (A4 = 69). While there is no note (W = 0), E is 0.',
-  ports: () => ({ W: ['note'], E: ['control'] }),
+  ports: () => ({ W: ['note'], E: ['level'] }),
   init: () => ({ prev: 0 }),
   process(c, n) {
     const st = c.state, W = c.W[0], E = c.E[0];

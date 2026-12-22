@@ -22,7 +22,7 @@ export default {
     { name: 'Low shelf EQ', params: { shape: 'lowshelf' }, synonyms: ['low shelf', 'bass'] },
     { name: 'High shelf EQ', params: { shape: 'highshelf' }, synonyms: ['high shelf', 'treble'] },
   ],
-  ports: () => ({ W: ['audio'], N: ['control', 'control', 'control'], E: ['audio'], S: [null, null, null] }),
+  ports: () => ({ W: ['audio'], N: ['level', 'level', 'level'], E: ['audio'], S: [null, null, null] }),
   knobs: () => [
     knob(0, 0, { name: 'freq', unit: 'Hz', min: 10, max: 20000, def: 1000, step: 1, scale: 'log', fmt: fmt.hz }),
     knob(1, 0, { name: 'gain', unit: 'dB', min: -24, max: 24, def: 0, step: 0.1, fmt: v => v.toFixed(1) }),

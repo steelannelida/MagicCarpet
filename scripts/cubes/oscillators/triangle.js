@@ -5,7 +5,7 @@ export default {
   synonyms: ['tri', 'waveshaper', 'skew', 'ramp'],
   symbol: svg('<path d="M3 17 9 6l12 11"/>'),
   help: 'Waveshaper: turns a phase on W into a triangle on E. Skew moves the peak (0 = falling saw, 1 = rising saw); N adds to it. A phase of 0 gives 0.',
-  ports: () => ({ W: ['note'], N: ['control'], E: ['audio'] }),
+  ports: () => ({ W: ['note'], N: ['level'], E: ['audio'] }),
   knobs: () => [knob(0, 0, { name: 'skew', min: 0, max: 1, def: 0.5, step: 0.01 })],
   process(c, n) {
     const W = c.W[0], N = c.N[0], E = c.E[0], k0 = c.k0[0], k1 = c.k[0];

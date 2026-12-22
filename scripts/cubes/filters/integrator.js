@@ -5,7 +5,7 @@ export default {
   synonyms: ['accumulator', 'sum', 'ramp', 'running total', 'integrate'],
   symbol: svg('<path d="M14 4c-3 0-3 2-3 6v4c0 4 0 6-3 6"/>'),
   help: 'Running total of W: adds W × gain ÷ sample rate every sample. A trigger on N resets it to 0. The total is limited to ±1,000,000.',
-  ports: () => ({ W: ['any'], N: ['control'], E: ['control'] }),
+  ports: () => ({ W: ['any'], N: ['level'], E: ['level'] }),
   knobs: () => [knob(0, 0, { name: 'gain', min: 0.001, max: 1000, def: 1, step: 0.001, scale: 'log', fmt: v => +v.toPrecision(3) + '' })],
   init: () => ({ y: 0, pn: 0 }),
   process(c, n) {

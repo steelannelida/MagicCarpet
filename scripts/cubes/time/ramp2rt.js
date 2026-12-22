@@ -5,7 +5,7 @@ export default {
   synonyms: ['ramp to real time', 'ramp to seconds', 'timer', 'elapsed'],
   symbol: svg('<path d="M3 20L21 4"/><path d="M3 20h18"/><path d="M15 20v-3"/>'),
   help: 'Turns a ramp on W into real time on E: the seconds since W became positive. While W is 0 (off), E is 0.',
-  ports: () => ({ W: [port('ramp')], E: [port('rt')] }),
+  ports: () => ({ W: [port('ramp')], E: [port('time')] }),
   init: () => ({ prev: 0, t: 0 }),
   process(c, n) {
     const st = c.state, W = c.W[0], E = c.E[0], dt = 1 / c.sr;

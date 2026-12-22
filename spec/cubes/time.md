@@ -35,4 +35,4 @@ Cubes that make, scale and convert ramps and real time.
 
 ## Ramp → count · `time/unwrap` · 1×1
 
-- `E0 = count + W0`, where `count` increments at each restart of `W0`; `W0 = 0` gives 0 and resets `count`. Output is control.
+- `E0 = count + W0`, where `count` increments at each restart of `W0`; `W0 = 0` gives 0 and resets `count`. Output is level.

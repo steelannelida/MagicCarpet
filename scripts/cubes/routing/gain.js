@@ -6,7 +6,7 @@ export default {
   synonyms: ['amp', 'amplifier', 'vca', 'volume', 'level', 'attenuator', 'db'],
   symbol: svg('<path d="M5 6l14 6-14 6z"/>'),
   help: 'Amplifier in dB: E = W × gain, where gain is the knob plus N (both in dB). The knob at its minimum (−inf) mutes.',
-  ports: () => ({ W: ['any'], N: ['control'], E: [same('W0', 'audio')] }),
+  ports: () => ({ W: ['any'], N: ['level'], E: [same('W0', 'audio')] }),
   knobs: () => [knob(0, 0, { name: 'gain', min: -60, max: 24, def: 0, step: 0.1, unit: 'dB', fmt: fmt.db })],
   process(c, n) {
     const W = c.W[0], N = c.N[0], E = c.E[0], k0 = c.k0[0], k1 = c.k[0];

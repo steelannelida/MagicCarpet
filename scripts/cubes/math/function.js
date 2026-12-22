@@ -15,7 +15,7 @@ export default {
   synonyms: ['sine', 'cosine', 'tangent', 'logarithm', 'square root', 'absolute', 'round', 'fraction', 'negate', 'invert', 'trig', 'unary'],
   symbol: c => { const f = fnOf(c); return svgText(f, f.length <= 3 ? 11 : f.length === 4 ? 9 : 7.5); },
   help: 'E = f(W) for the function chosen in the inspector: trig and hyperbolic functions (with inverses), exp, ln, log2, log10, sqrt, abs, sign, floor, ceil, trunc, frac, neg, not. Invalid input (e.g. sqrt of a negative) gives 0.',
-  ports: c => ({ W: ['any'], E: [fnOf(c) === 'not' ? 'control' : same('W0')] }),
+  ports: c => ({ W: ['any'], E: [fnOf(c) === 'not' ? 'level' : same('W0')] }),
   params: [{ key: 'fn', name: 'function', type: 'enum', def: 'sin', options: NAMES.map(v => ({ value: v, label: v })) }],
   variants: NAMES.map(fn => ({ name: fn, params: { fn }, synonyms: fn === 'not' ? ['invert', 'inverse gate'] : undefined })),
   process(c, n) {

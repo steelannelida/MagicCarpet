@@ -7,7 +7,7 @@ export default {
   symbol: svg('<path d="M3 19h4l10-13h4"/><path d="M3 21h18" stroke-width="1" opacity=".5"/>'),
   help: 'Passes W to E. While the phase ramp on N runs, E moves in a straight line from the level W had when the phase started to the target. '
     + 'Put a row of these under a phase timer to build attack / decay / sustain, or under a second timer for release.',
-  ports: () => ({ W: ['control'], N: ['ramp'], E: ['control'] }),
+  ports: () => ({ W: ['level'], N: ['ramp'], E: ['level'] }),
   knobs: () => [knob(0, 0, { name: 'target', min: -1, max: 1, def: 1, step: 0.01, ui: 'number', soft: true })],
   init: () => ({ prevN: 0, lastW: 0, start: 0 }),
   process(c, n) {

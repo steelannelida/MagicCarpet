@@ -5,14 +5,12 @@ export const TAU = 2 * Math.PI;
 
 // ---- signal types (spec/signals.md). hue is used for edge colouring in the UI.
 export const SIGNALS = {
-  audio:   { name: 'audio',     hue: 320, help: 'audio, nominally -1..1' },
-  ramp:    { name: 'ramp',      hue: 190, help: '(0,1] while running, 0 = off' },
-  note:    { name: 'note',      hue: 38,  help: 'wrapped phase (0,1] at the note frequency, 0 = off' },
-  rt:      { name: 'real time', hue: 150, help: 'seconds since start, 0 = off' },
-  gate:    { name: 'gate',      hue: 58,  help: '(0,1] = on with velocity, 0 = off' },
-  freq:    { name: 'frequency', hue: 12,  help: 'Hz' },
-  control: { name: 'control',   hue: 220, help: 'any value, mostly -1..1' },
-  any:     { name: 'any',       hue: 0,   help: 'takes any signal' },
+  ramp:  { name: 'ramp',  letter: 'R', hue: 190, help: 'time within an interval: (0,1] while running, 0 = off' },
+  time:  { name: 'time',  letter: 'T', hue: 150, help: 'time from a fixed moment: seconds in (0,+inf), 0 = off' },
+  note:  { name: 'note',  letter: 'O', hue: 38,  help: 'wrapped phase (0,1] at the note frequency, 0 = off' },
+  level: { name: 'level', letter: 'L', hue: 220, help: 'any number: level, multiplier, frequency, pitch...' },
+  audio: { name: 'audio', letter: 'A', hue: 320, help: 'audio, nominally -1..1' },
+  any:   { name: 'any',   letter: '*', hue: 0,   help: 'takes any signal' },
 };
 
 // ---- ports
@@ -21,7 +19,22 @@ export const port = (type, opts = {}) => ({ type, ...opts });
 export const off = (type, opts = {}) => ({ type, enabled: false, ...opts });   // input disabled by default
 export const fill = (n, v) => Array.from({ length: n }, (_, i) => (typeof v === 'function' ? v(i) : v));
 // Output type that follows the type connected to an input, e.g. same('W0').
-export const same = (inp, fallback = 'control') => ({ type: 'same:' + inp, fallback });
+export const same = (inp, fallback = 'level') => ({ type: 'same:' + inp, fallback });
+
+// Port signature in the 1-letter notation, main flow first: W, E, then N, S. "WAEANL" = audio in on W and out on E,
+// level on N. An output that follows an input takes that input's letter; a side with several types lists each once.
+export function signature(ports) {
+  const letter = (t, side) => {
+    if (t.startsWith('same:')) { const s = t.slice(5), d = ports[s[0]] && ports[s[0]][+s.slice(1)]; return d ? letter(d.type) : '*'; }
+    return SIGNALS[t] ? SIGNALS[t].letter : '*';
+  };
+  let out = '';
+  for (const side of ['W', 'E', 'N', 'S']) {
+    const ls = [...new Set((ports[side] || []).filter(Boolean).map(p => letter(p.type)))];
+    if (ls.length) out += side + ls.join('');
+  }
+  return out;
+}
 
 // ---- knobs
 // {cell:[x,y], name, unit, min, max, def, step, scale:'lin'|'log'|'int', ui:'arc'|'number'|'staff', fmt, soft}

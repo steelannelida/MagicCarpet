@@ -9,7 +9,7 @@ export default {
     + 'N always passes to S. Use it for control values per step, or as a level jump/hold under a timer column.',
   size: { w: 1, h: 1 }, resize: { w: [1, 16], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
-  ports: c => ({ W: ['control'], N: fill(c.w, 'ramp'), E: ['control'] }),
+  ports: c => ({ W: ['level'], N: fill(c.w, 'ramp'), E: ['level'] }),
   knobs: () => [knob(0, 0, { name: 'value', min: -1, max: 1, def: 0.5, step: 0.01, ui: 'number', soft: true })],
   process(c, n) {
     const W = c.W[0], E = c.E[0], w = c.w, k0 = c.k0[0], k1 = c.k[0];

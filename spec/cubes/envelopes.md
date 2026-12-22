@@ -4,15 +4,15 @@ Envelopes are built from a phase timer plus stage cubes under it: each timer col
 
 ## Phase timer · `envelopes/timer` · K×1, K = 2..16 (default 3)
 
-- `W0` is real time (`rt`: seconds since the trigger, 0 = off). Knob `length` on columns 0..K−2: seconds, log 0.001..30, default 0.1. `N_j` (disabled by default) adds seconds to phase j; the total length of a phase is clamped to ≥ 0. The last column is the sustain phase (no knob, no N).
+- `W0` is real time (`time`: seconds since the trigger, 0 = off). Knob `length` on columns 0..K−2: seconds, log 0.001..30, default 0.1. `N_j` (disabled by default) adds seconds to phase j; the total length of a phase is clamped to ≥ 0. The last column is the sustain phase (no knob, no N).
 - `S_j` (j < K−1, ramp) = position within phase j in `(0,1]` while `cum_j < W0 ≤ cum_j + len_j`, else 0. Zero-length phases never play.
-- `S_{K−1}` (rt) = `W0 − total` (seconds since sustain started) while `W0 > total`, else 0.
-- `E0` (rt) = release time: seconds since `W0` went from >0 to 0 (first sample = 1/sr), counting on until `W0` turns on again (then 0); 0 before the first release. A second timer on `E0` gives release phases.
+- `S_{K−1}` (time) = `W0 − total` (seconds since sustain started) while `W0 > total`, else 0.
+- `E0` (time) = release time: seconds since `W0` went from >0 to 0 (first sample = 1/sr), counting on until `W0` turns on again (then 0); 0 before the first release. A second timer on `E0` gives release phases.
 - Off: all `S` and `E0` are 0.
 
 ## Linear stage · `envelopes/linear` · 1×1
 
-- `W0` (control) is the level coming from the stage to the left; `N0` is this stage's ramp (from a timer's `S`). Knob `target` −1..1 (number, soft), default 1.
+- `W0` (level) is the level coming from the stage to the left; `N0` is this stage's ramp (from a timer's `S`). Knob `target` −1..1 (number, soft), default 1.
 - `N0 = 0`: `E0 = W0`.
 - When `N0` triggers, the start level is captured from `W0` of the previous sample (kept across blocks; the stage to the left has already switched to passing 0). While `N0 > 0`: `E0 = start + (target − start)·min(N0, 1)`.
 - Off: `E0 = W0`.

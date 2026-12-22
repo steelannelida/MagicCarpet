@@ -16,7 +16,7 @@
 
 ## Multiplexer · `routing/mux` · 1×K, K = 2..16 (default 2)
 
-- Inputs `W_i`, control `N0`. Knobs `t_i` on rows 0..K−2: thresholds (number, soft), default `(i+1)/K`.
+- Inputs `W_i`, level `N0`. Knobs `t_i` on rows 0..K−2: thresholds (number, soft), default `(i+1)/K`.
 - Index = number of thresholds `≤ N0`. `E0 = W_index`. `E_i` (i ≥ 1) are declared and 0.
 - Off: all `E` are 0.
 

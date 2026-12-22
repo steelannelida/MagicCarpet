@@ -7,7 +7,7 @@ export default {
   symbol: svg('<path d="M3 12h7l4-7h7M10 12h11M10 12l4 7h7"/>'),
   help: 'Sends W to one of the E outputs; the control on N is compared to the thresholds to choose which. The other outputs are 0.',
   size: { w: 1, h: 2 }, resize: { w: [1, 1], h: [2, 16] },
-  ports: c => ({ W: ['any'], N: ['control'], E: fill(c.h, same('W0')) }),
+  ports: c => ({ W: ['any'], N: ['level'], E: fill(c.h, same('W0')) }),
   knobs: thresholdKnobs,
   process(c, n) {
     const W = c.W[0], N = c.N[0];

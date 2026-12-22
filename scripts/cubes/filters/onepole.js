@@ -11,7 +11,7 @@ export default {
     { name: 'Lowpass 1-pole', params: { mode: 'lowpass' }, synonyms: ['lowpass', 'lp', 'smooth'] },
     { name: 'Highpass 1-pole', params: { mode: 'highpass' }, synonyms: ['highpass', 'hp'] },
   ],
-  ports: () => ({ W: ['any'], N: ['control'], E: [same('W0', 'audio')] }),
+  ports: () => ({ W: ['any'], N: ['level'], E: [same('W0', 'audio')] }),
   knobs: () => [knob(0, 0, { name: 'cutoff', unit: 'Hz', min: 10, max: 20000, def: 1000, step: 1, scale: 'log', fmt: fmt.hz })],
   init: () => ({ s: 0 }),
   process(c, n) {

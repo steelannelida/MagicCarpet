@@ -8,7 +8,7 @@ export default {
   help: 'While a step ramp arrives on N, sends real time (seconds since the run started, times speed) on E, e.g. to play a sample; otherwise passes W to E. Stretch it over several steps for a longer run.',
   size: { w: 1, h: 1 }, resize: { w: [1, 16], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
-  ports: c => ({ W: [port('rt')], N: fill(c.w, 'ramp'), E: [port('rt')] }),
+  ports: c => ({ W: [port('time')], N: fill(c.w, 'ramp'), E: [port('time')] }),
   knobs: () => [knob(0, 0, { name: 'speed', min: 0.0625, max: 16, def: 1, step: 0.01, scale: 'log', fmt: fmt.x })],
   init: () => ({ active: false, t: 0 }),
   process(c, n) {

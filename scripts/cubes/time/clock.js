@@ -7,7 +7,7 @@ export default {
   symbol: svg('<circle cx="12" cy="13" r="8"/><path d="M12 13V8M12 13l3.5 2M9.5 3h5"/>'),
   help: 'Sends one ramp per beat down E at the tempo set by the knob (beats per minute). A signal on N adds to the tempo. Turn it off to stop; turning it on starts at the beginning of a beat.',
   toggle: 'off = stopped',
-  ports: () => ({ N: [port('control', { name: 'BPM' })], E: [port('ramp')] }),
+  ports: () => ({ N: [port('level', { name: 'BPM' })], E: [port('ramp')] }),
   knobs: () => [knob(0, 0, { name: 'tempo', min: 20, max: 300, def: 120, step: 1, unit: 'BPM' })],
   init: () => ({ ph: 0 }),
   process(c, n) {

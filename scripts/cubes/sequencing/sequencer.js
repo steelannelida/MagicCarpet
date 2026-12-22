@@ -9,7 +9,7 @@ export default {
     + 'Each step\'s knob (plus its N input) sets its relative length; 0 skips the step. E passes W on. Resize to change the number of steps.',
   size: { w: 8, h: 1 }, resize: { w: [1, 32], h: [1, 1] },
   toggle: 'off = all steps silent, W passes to E',
-  ports: c => ({ W: ['ramp'], N: fill(c.w, 'control'), E: ['ramp'], S: fill(c.w, 'ramp') }),
+  ports: c => ({ W: ['ramp'], N: fill(c.w, 'level'), E: ['ramp'], S: fill(c.w, 'ramp') }),
   knobs: c => fill(c.w, j => knob(j, 0, { name: 'length', min: 0, max: 4, def: 1, step: 0.05, fmt: fmt.x })),
   init: c => ({ len: new Float64Array(c.w) }),
   process(c, n) {

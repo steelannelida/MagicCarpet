@@ -5,7 +5,7 @@ export default {
   synonyms: ['unwrap', 'count', 'counter', 'phase accumulate', 'ramp to number'],
   symbol: svg('<path d="M3 19L9 6v13l6-13v13l6-13"/>'),
   help: 'Counts the restarts of the ramp on W and adds the ramp itself: 0.5, then 1, 1.5 … 2.5 and so on. Stopping W (0) resets to 0.',
-  ports: () => ({ W: [port('ramp')], E: [port('control')] }),
+  ports: () => ({ W: [port('ramp')], E: [port('level')] }),
   init: () => ({ prev: 0, count: 0 }),
   process(c, n) {
     const st = c.state, W = c.W[0], E = c.E[0];

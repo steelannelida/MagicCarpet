@@ -5,7 +5,7 @@ export default {
   synonyms: ['lfo', 'phase', 'clock', 'free running', 'vco', 'phasor'],
   symbol: svg('<circle cx="12" cy="12" r="8"/><path d="M12 12 17 8"/>'),
   help: 'Free-running phase source, usable as LFO or audio oscillator: E is a phase (0,1] at knob + W Hz. Feed it to a waveshaper. N triggers reset the phase.',
-  ports: () => ({ W: ['freq'], N: ['control'], E: ['note'] }),
+  ports: () => ({ W: ['level'], N: ['level'], E: ['note'] }),
   knobs: () => [knob(0, 0, { name: 'freq', unit: 'Hz', min: 0.01, max: 20000, def: 1, step: 0.01, scale: 'log', fmt: fmt.hz })],
   init: () => ({ phase: 0, pn: 0 }),
   process(c, n) {

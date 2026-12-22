@@ -5,7 +5,7 @@ export default {
   synonyms: ['frequency', 'hz', 'pitch', 'convert', 'cv'],
   symbol: svgText('♪Hz', 10),
   help: 'Converts a note on W to its frequency in Hz on E. While there is no note (W = 0), E is 0.',
-  ports: () => ({ W: ['note'], E: ['freq'] }),
+  ports: () => ({ W: ['note'], E: ['level'] }),
   init: () => ({ prev: 0 }),
   process(c, n) {
     const st = c.state, W = c.W[0], E = c.E[0];

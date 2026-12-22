@@ -5,7 +5,7 @@ export default {
   synonyms: ['derivative', 'slope', 'rate of change', 'edge', 'diff'],
   symbol: svg('<path d="M3 18 12 6l9 12"/>'),
   help: 'Outputs how fast W changes: (W − previous W) × sample rate × scale. Use a small scale (default 0.001) to bring audio-rate slopes back to a sensible size.',
-  ports: () => ({ W: ['any'], E: ['control'] }),
+  ports: () => ({ W: ['any'], E: ['level'] }),
   knobs: () => [knob(0, 0, { name: 'scale', min: 1e-5, max: 10, def: 0.001, step: 0.0001, scale: 'log', fmt: v => +v.toPrecision(3) + '' })],
   init: () => ({ prev: 0, started: false }),
   process(c, n) {

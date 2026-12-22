@@ -7,7 +7,7 @@ export default {
   symbol: svg('<ellipse cx="8" cy="17" rx="3.2" ry="2.3" transform="rotate(-20 8 17)" fill="currentColor"/><path d="M11 16V6"/><path d="M16 11l3-4 3 4M19 7v10" />'),
   help: 'Shifts the note on W by semitones and cents. N0 adds semitones (e.g. vibrato), N1 adds cents. The new note restarts when the input note turns on.',
   size: { w: 2, h: 1 },
-  ports: () => ({ W: ['note'], N: ['control', 'control'], E: ['note'], S: [null, null] }),
+  ports: () => ({ W: ['note'], N: ['level', 'level'], E: ['note'], S: [null, null] }),
   knobs: () => [
     knob(0, 0, { name: 'semitones', min: -48, max: 48, def: 0, step: 1, unit: 'st', ui: 'number', fmt: fmt.int }),
     knob(1, 0, { name: 'cents', min: -100, max: 100, def: 0, step: 1, unit: 'ct', ui: 'number', fmt: fmt.int }),

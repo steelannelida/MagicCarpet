@@ -10,22 +10,21 @@
 
 The type of an output is declared by its cube; it only drives colour and help. Any output may feed any input.
 
-| Type | Values |
-| --- | --- |
-| `audio` | nominally -1..1 |
-| `ramp` | `(0,1]` while running, 0 = off. Restarts by dropping. |
-| `note` | wrapped phase `(0,1]` at the note's frequency, 0 = off |
-| `rt` | real time: seconds since start, 0 = off |
-| `gate` | `(0,1]` = on with that velocity, 0 = off |
-| `freq` | Hz |
-| `control` | any value, mostly -1..1 or 0..1 |
+| Type | Letter | Values |
+| --- | --- | --- |
+| `ramp` | R | time within an interval (note, beat, bar, clip, envelope phase): `(0,1]` while running, 0 = off. Restarts by dropping. |
+| `time` | T | time from a fixed moment, in seconds: `(0,+inf)`, 0 = off |
+| `note` | O | wrapped phase `(0,1]` at the note's frequency, 0 = off |
+| `level` | L | any number; units are contextual (level, multiplier, Hz, MIDI pitch, velocity…) |
+| `audio` | A | nominally -1..1 |
 
 - An output declared "same as an input" takes the type of whatever feeds that input.
+- Port signature: the side letter followed by its type letters, main flow first (W, E, then N, S). `WAEANL` = audio in on W, audio out on E, level on N. Shown in the info panel.
 - Pitch knobs use MIDI note numbers (60 = C4, 69 = A4 = 440 Hz).
 
 ## Conventions
 
-- Cubes that read ramps, notes, real time or gates distinguish 0 (off) strictly from any positive value.
+- Cubes that read ramps, time or notes distinguish 0 (off) strictly from any positive value.
 - Trigger: a signal turns on (0 → positive) or restarts (drops while staying positive).
 - The frequency of a note is its per-sample phase increment, wrapped: `(x − prev) mod 1`, and `x` itself on the first sample after 0.
 

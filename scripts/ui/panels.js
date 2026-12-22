@@ -1,7 +1,7 @@
 // DOM panels: menu bar, toolbar, engine/CPU, library, history, info and inspector, dialogs.
 import { CUBES } from '../cubes/index.js';
 import { CATEGORIES, CATEGORY } from '../cubes/categories.js';
-import { SIGNALS } from '../cubes/lib.js';
+import { SIGNALS, signature } from '../cubes/lib.js';
 import { defOf, portsOf, knobsOf, paramDefs, inputOf, newCube } from '../model/cube.js';
 import { symbolImage, symbolOf, nameOf, hsl, formatKnob, parseValue, noteName } from './draw.js';
 import { SHORTCUTS } from './keys.js';
@@ -272,7 +272,7 @@ function initInfo(app) {
     });
     const toggle = def.toggle ? ` · on/off: ${def.toggle}` : '';
     info.textContent = '';
-    info.append(el('h3', {}, title || nameOf(def, c), el('small', {}, `${cat ? cat.name : def.category} · ${def.type}${c ? ` · ${c.w}×${c.h}` : ''}${toggle}`)),
+    info.append(el('h3', {}, title || nameOf(def, c), el('small', {}, `${cat ? cat.name : def.category} · ${def.type}${c ? ` · ${c.w}×${c.h}` : ''}${ports ? ' · ' + signature(ports) : ''}${toggle}`)),
       el('p', {}, def.help), el('div', { class: 'ports' }, portList));
   };
   const renderInfo = () => {

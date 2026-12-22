@@ -11,7 +11,7 @@ export default {
   symbol: c => { const o = opOf(c); return svgText(esc(o), o.length > 1 ? 9 : 18); },
   help: 'E0 = W0 op W1 for the operation chosen in the inspector (+ − × ÷ mod pow min max > < = and or xor). Invalid results, such as dividing by 0, give 0.',
   size: { w: 1, h: 2 },
-  ports: c => ({ W: ['any', 'any'], E: [CONTROL_OPS.has(opOf(c)) ? 'control' : same('W0'), 'control'] }),
+  ports: c => ({ W: ['any', 'any'], E: [CONTROL_OPS.has(opOf(c)) ? 'level' : same('W0'), 'level'] }),
   params: [{ key: 'op', name: 'operation', type: 'enum', def: '+', options: LIST.map(v => ({ value: v, label: v })) }],
   variants: LIST.map(op => ({ name: 'W0 ' + op + ' W1', params: { op } })),
   process(c, n) {

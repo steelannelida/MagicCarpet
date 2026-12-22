@@ -138,7 +138,7 @@ export function resolveTypes(project, edges = computeEdges(project)) {
     const src = inp => { const e = into.get(id + ':' + inp); return e ? types.get(e.from + ':' + e.out) || null : null; };
     const resolve = (decl, opposite) => {
       if (!decl) return src(opposite);                                  // undeclared output passes its input through
-      if (decl.type.startsWith('same:')) return src(decl.type.slice(5)) || decl.fallback || 'control';
+      if (decl.type.startsWith('same:')) return src(decl.type.slice(5)) || decl.fallback || 'level';
       return decl.type;
     };
     ports.E.forEach((d, i) => types.set(id + ':E' + i, resolve(d, 'W' + i)));

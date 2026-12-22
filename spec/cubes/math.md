@@ -10,7 +10,7 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 ## Constant · `math/constant` · 1×1
 
 - Knob `value`, -10..10 (soft), default 0.
-- `E0 = value`, whatever arrives at W0; type `control`. N is undeclared (passes to S).
+- `E0 = value`, whatever arrives at W0; type `level`. N is undeclared (passes to S).
 
 ## Minus · `math/minus` · 1×1
 
@@ -61,39 +61,39 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 
 - Param `op`: `>`, `≥`, `<`, `≤`, `=`, `≠` (default `>`); one library variant per op. Symbol shows the op.
 - Knob `than`, default 0 (number, soft).
-- `E0 = 1` if `W0 op (N0 + than)` else 0; type `control`. `=`/`≠` compare within 1e-9.
+- `E0 = 1` if `W0 op (N0 + than)` else 0; type `level`. `=`/`≠` compare within 1e-9.
 
 ## And · `math/and` · 1×1
 
 - Knob `with`, default 1 (number, soft).
-- Truth = value > 0. `E0 = 1` if `W0 > 0` and `N0 + with > 0`, else 0; type `control`.
+- Truth = value > 0. `E0 = 1` if `W0 > 0` and `N0 + with > 0`, else 0; type `level`.
 
 ## Or · `math/or` · 1×1
 
 - Knob `with`, default 0 (number, soft).
-- Truth = value > 0. `E0 = 1` if `W0 > 0` or `N0 + with > 0`, else 0; type `control`.
+- Truth = value > 0. `E0 = 1` if `W0 > 0` or `N0 + with > 0`, else 0; type `level`.
 
 ## Xor · `math/xor` · 1×1
 
 - Knob `with`, default 0 (number, soft).
-- Truth = value > 0. `E0 = 1` if exactly one of `W0 > 0` and `N0 + with > 0`, else 0; type `control`.
+- Truth = value > 0. `E0 = 1` if exactly one of `W0 > 0` and `N0 + with > 0`, else 0; type `level`.
 
 ## Binary · `math/binary` · 1×2
 
 - Size 1×2: inputs W0, W1; no knob. Param `op`: `+ − × ÷ mod pow min max > < = and or xor` (default `+`); one library variant per op. Symbol shows the op.
-- `E0 = W0 op W1` with the same rules as the single-operand cubes (÷0 and mod 0 give 0, invalid results 0; comparisons and logic give 1/0 as `control`, others take the type of W0).
+- `E0 = W0 op W1` with the same rules as the single-operand cubes (÷0 and mod 0 give 0, invalid results 0; comparisons and logic give 1/0 as `level`, others take the type of W0).
 - `E1` is declared and always 0.
 
 ## Reduce · `math/reduce` · 1×K
 
 - Size 1×4, stretchable to 1×2..16 (rows). Param `op`: `sum`, `product`, `min`, `max`, `and`, `or` (default `sum`); one library variant per op.
-- `E0` = op over the connected (and enabled) inputs `W_i`; unconnected rows are ignored, none connected gives 0. `and`/`or` use truth = value > 0 and give 1/0 as `control`; the others take the type of W0.
+- `E0` = op over the connected (and enabled) inputs `W_i`; unconnected rows are ignored, none connected gives 0. `and`/`or` use truth = value > 0 and give 1/0 as `level`; the others take the type of W0.
 - `E_i` for i ≥ 1 are declared and always 0.
 
 ## Function · `math/function` · 1×1
 
 - Param `fn`: `sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh exp ln log2 log10 sqrt abs sign floor ceil trunc frac neg not` (default `sin`); one library variant per function. Symbol shows the name.
-- `E0 = fn(W0)`; `frac(x) = x − floor(x)`, `not(x) = 1` if `x ≤ 0` else 0. Invalid results (sqrt of a negative, acos(2), ln(0), …) give 0. Type of W0, except `not` which is `control`.
+- `E0 = fn(W0)`; `frac(x) = x − floor(x)`, `not(x) = 1` if `x ≤ 0` else 0. Invalid results (sqrt of a negative, acos(2), ln(0), …) give 0. Type of W0, except `not` which is `level`.
 
 ## Breakpoints · `math/breakpoints` · 3×2
 

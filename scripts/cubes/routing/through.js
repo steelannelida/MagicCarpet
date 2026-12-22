@@ -16,8 +16,8 @@ export default {
   toggle: 'off = all outputs 0',
   ports: c => ({
     W: ['any'], N: ['any'],
-    E: [outType(c.params.we, c.params.ne, 'W0', 'N0') || 'control'],
-    S: [outType(c.params.ws, c.params.ns, 'W0', 'N0') || 'control'],
+    E: [outType(c.params.we, c.params.ne, 'W0', 'N0') || 'level'],
+    S: [outType(c.params.ws, c.params.ns, 'W0', 'N0') || 'level'],
   }),
   params: [
     { key: 'we', name: 'W → E', type: 'bool', def: true },

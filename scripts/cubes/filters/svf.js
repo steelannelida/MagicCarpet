@@ -26,7 +26,7 @@ export default {
     { name: 'Lowpass 4-pole', params: { mode: 'lowpass', poles: 4 }, synonyms: ['24 db', 'ladder'] },
     { name: 'Lowpass 8-pole', params: { mode: 'lowpass', poles: 8 }, synonyms: ['48 db', 'steep'] },
   ],
-  ports: () => ({ W: ['audio'], N: ['control', 'control'], E: ['audio'], S: [null, null] }),
+  ports: () => ({ W: ['audio'], N: ['level', 'level'], E: ['audio'], S: [null, null] }),
   knobs: () => [
     knob(0, 0, { name: 'cutoff', unit: 'Hz', min: 10, max: 20000, def: 1000, step: 1, scale: 'log', fmt: fmt.hz }),
     knob(1, 0, { name: 'Q', min: 0.5, max: 20, def: 0.707, step: 0.01, scale: 'log', fmt: v => v.toFixed(2) }),

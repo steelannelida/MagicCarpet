@@ -5,7 +5,7 @@ export default {
   synonyms: ['rephase', 'hard sync', 'sync', 'ratio', 'multiplier', 'harmonic'],
   symbol: svg('<path d="M3 19 11 5v14L21 5"/>'),
   help: 'Re-phaser: makes a new phase from the note on W running at W × ratio. It restarts when the note turns on and whenever N triggers (hard sync).',
-  ports: () => ({ W: ['note'], N: ['control'], E: ['note'] }),
+  ports: () => ({ W: ['note'], N: ['level'], E: ['note'] }),
   knobs: () => [knob(0, 0, { name: 'ratio', min: 0.125, max: 16, def: 1, step: 0.001, scale: 'log', fmt: fmt.x })],
   init: () => ({ phase: 0, pw: 0, pn: 0 }),
   process(c, n) {
