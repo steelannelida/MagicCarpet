@@ -233,7 +233,7 @@ await test('paste goes to the cursor; arrows move the cursor', async () => {
   app.selection = new Set([cubeAt(2, 1).id]); app.actions.copy();
   await click(9, 8); key('ArrowRight');
   assert(app.cursor.x === 10 && app.cursor.y === 8, 'cursor ' + JSON.stringify(app.cursor));
-  key('v', { metaKey: true });
+  key('v', { metaKey: true }); await sleep(200);                     // no paste event here: the fallback pastes
   assert(cubeAt(10, 8) && cubeAt(10, 8).type === 'sequencing/clip' && !app.placing, 'pasted at cursor');
   assert(app.selection.size === 0 && app.cursor.x === 11 && app.cursor.y === 8, 'nothing selected, cursor after the paste: ' + JSON.stringify(app.cursor));
   key('ArrowRight');
@@ -351,6 +351,30 @@ await test('⇧T transposes the selection; the cubes keep working sideways; undo
   assert(app.edges.some(e => e.from === a.id && e.to === b.id && e.out === 'E0' && e.inp === 'W0' && e.ginp === 'N0'), 'sine E feeds the filter from above');
   app.undo();
   assert(!app.project.cubes.get(a.id).tr && app.project.cubes.get(b.id).x === 31, 'undone');
+});
+
+await test('a paste event with cubes from another tab pastes them at the cursor', async () => {
+  const clip = { w: 1, h: 1, cubes: [{ ...app.newCube('oscillators/sine'), x: 0, y: 0 }] };
+  app.selection = new Set(); app.setCursor(30, 14);
+  const dt = new win.DataTransfer(); dt.setData('text/plain', JSON.stringify({ cubegridClip: clip }));
+  win.dispatchEvent(new win.ClipboardEvent('paste', { clipboardData: dt, bubbles: true })); await sleep(10);
+  assert(cubeAt(30, 14) && cubeAt(30, 14).type === 'oscillators/sine', 'pasted the sine');
+});
+
+await test('help page: a card per cube; Try it runs the example in the embedded app', async () => {
+  const f = doc.createElement('iframe'); f.style.cssText = 'width:1100px;height:700px'; f.src = '../help.html';
+  document.body.append(f);
+  await new Promise(r => f.addEventListener('load', r, { once: true }));
+  for (let i = 0; i < 100 && !f.contentWindow.helpReady; i++) await sleep(50);
+  const d = f.contentDocument, { CUBES } = await import('../scripts/cubes/index.js');
+  assert(d.querySelectorAll('.cube').length === CUBES.length, 'cards ' + d.querySelectorAll('.cube').length + ' of ' + CUBES.length);
+  d.querySelector('#oscillators-sine .try').click();
+  let app2 = null;
+  for (let i = 0; i < 100 && !(app2 && app2.project.cubes.size); i++) { await sleep(50); const fr = d.querySelector('#oscillators-sine iframe'); app2 = fr && fr.contentWindow.cubeGrid; }
+  assert(app2 && [...app2.project.cubes.values()].some(c => c.type === 'oscillators/sine'), 'the example runs in the frame');
+  d.querySelector('#oscillators-saw .try').click(); await sleep(20);
+  assert(d.querySelectorAll('.cube iframe').length === 1, 'one live example at a time');
+  f.remove();
 });
 
 await test('transport buttons play, pause and stop without touching the history', async () => {

@@ -70,7 +70,7 @@ function initMenu(app) {
       ['Transpose selection', () => a().transpose(), '⇧T', () => app.selection.size],
       ['Split clip at cursor', () => app.splitClip(), '⌘E', () => app.cursor], ['Join clips', () => app.joinClips(), '⌘J', () => app.selection.size > 1]],
     View: [['Zoom in', () => a().zoom(1.25), '+'], ['Zoom out', () => a().zoom(0.8), '−'], ['Zoom to fit', () => a().zoomFit(), '0']],
-    Help: [['Shortcuts', menu.shortcuts]],
+    Help: [['Cube help and examples', () => window.open('help.html', 'cubegrid-help')], ['Shortcuts', menu.shortcuts]],
   };
   const bar = $('#menubar');
   let open = null;
@@ -273,7 +273,7 @@ function initInfo(app) {
     const toggle = def.toggle ? ` · on/off: ${def.toggle}` : '';
     info.textContent = '';
     info.append(el('h3', {}, title || nameOf(def, c), el('small', {}, `${cat ? cat.name : def.category} · ${def.type}${c ? ` · ${c.w}×${c.h}` : ''}${ports ? ' · ' + signature(ports) : ''}${toggle}`)),
-      el('p', {}, def.help), el('div', { class: 'ports' }, portList));
+      el('p', {}, def.help, ' ', el('a', { href: 'help.html#' + def.type.replace('/', '-'), target: 'cubegrid-help', class: 'help-link' }, 'help & example ↗')), el('div', { class: 'ports' }, portList));
   };
   const renderInfo = () => {
     const sel = app.selection.size === 1 ? app.project.cubes.get([...app.selection][0]) : null;

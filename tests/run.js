@@ -1,6 +1,7 @@
 import { TESTS } from './harness.js';
 import './model.test.js';
 import './engine.test.js';
+import './examples.test.js';
 import './cubes/sequencing.test.js';
 import './cubes/time.test.js';
 import './cubes/oscillators.test.js';

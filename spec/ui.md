@@ -39,7 +39,7 @@
 - Pan (H).
 - Esc: cancels placing; otherwise returns to Select from another tool; in Select clears the selection.
 - Cursor: one grid cell, drawn with corner brackets in the Select tool. Clicking an empty cell puts it there; clicking a cube puts it on the cube's top-left cell; a rectangle selection puts it on the rectangle's corner. Arrows move it when nothing is selected (with a selection they move the cubes, and the cursor follows). Esc keeps it.
-- Cut, copy, paste, duplicate (⌘X/C/V/D): paste places at the cursor when it fits there; otherwise, and for duplicate, a ghost follows the pointer; click places it if it fits, Esc cancels. As in a text editor, a paste leaves nothing selected and puts the cursor just right of what it placed, so the arrows move the cursor.
+- Cut, copy, paste, duplicate (⌘X/C/V/D): copy also puts the cubes on the system clipboard as `{cubegridClip}` text, so ⌘V pastes them in another Cube Grid tab; paste places at the cursor when it fits there; otherwise, and for duplicate, a ghost follows the pointer; click places it if it fits, Esc cancels. As in a text editor, a paste leaves nothing selected and puts the cursor just right of what it placed, so the arrows move the cursor.
 - Wires give way: a non-wire cube moved, nudged, pasted, painted, dropped or resized onto wire cubes replaces them (one undo step). Other cubes block.
 - Library: click an item to make it the brush (Paint tool); drag an item onto the grid to place one.
 - Resize: a selected cube shows a handle in its bottom-right corner. Dragging it resizes along the cube's resizable sides and fills identical copies along fixed sides, like a spreadsheet fill handle (copies that do not fit are skipped). Size can also be typed in the inspector.
@@ -63,6 +63,13 @@
   - Ramp curve and time curve cubes use the same breakpoint editor, with their input across (0..1, or seconds) and the live input as the playhead.
   - Bar: ● Rec arms recording (as the cube's ● button), overdub, takes (pick one to make it the content again).
 - Edit menu: Split clip at cursor (⌘E; at the cursor's column), Join clips (⌘J; selected clips of one kind side by side in a row).
+
+## Help page
+
+- `help.html`: concepts (grid, conduction, gain, on/off, transposition, signal types with their letters and port signatures, transport → clock → sequencer), then every cube by category with its name, type, port signature, help text, ports, variants and on/off meaning. A side index and a search box (name, type, category, help, synonyms, variants).
+- Each cube has an example patch generated from its definition (`scripts/model/examples.js`): a source suited to its main input, a sequencer header when it reads step ramps, and its output made audible (audio out as is; a note through a sine; level, ramp and time values as the pitch of a sine). A few cubes have hand-made examples. The card shows a picture of it.
+- Try it runs the example in the card: the app embedded (`index.html?embed`: no library, menus, toolbar or autosave; the page sends the project by message). Only one example runs at a time. Copy puts it on the clipboard; ⌘V in the app pastes it at the cursor.
+- The app links to it from Help → Cube help and examples, and from the description of the hovered or selected cube.
 
 ## Inspector
 

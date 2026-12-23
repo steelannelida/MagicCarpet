@@ -15,7 +15,7 @@ python3 -m http.server 8765
 open http://localhost:8765/
 ```
 
-Press **ENGINE** to start audio. Help → Shortcuts lists the controls.
+Press **ENGINE** to start audio. Help → Shortcuts lists the controls; `help.html` (Help → Cube help and examples) describes every cube with a live example.
 
 ## Spec
 

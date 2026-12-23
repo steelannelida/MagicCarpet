@@ -123,3 +123,8 @@ input[type=text], input[type=number], input[type=search], select { background: #
 #clip-editor .bar [hidden] { display: none; }
 #clip-editor canvas { flex: 1; width: 100%; min-height: 0; display: block; outline: none; cursor: crosshair; }
 #clip-editor canvas:focus { box-shadow: inset 0 0 0 1px #2d4766; }
+
+/* embedded in the help page: no library, history or menus */
+body.embed { --left: 0px; --top: 40px; --bottom: 110px; }
+body.embed #left, body.embed #menubar, body.embed #toolbar { display: none; }
+#info a.help-link { color: var(--accent); white-space: nowrap; }

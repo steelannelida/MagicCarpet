@@ -84,6 +84,16 @@ export function initKeys(app) {
     app.setCursor(c.x + dx, c.y + dy);
   }
   const a = () => app.actions;
+  // ⌘V: cubes copied in any Cube Grid tab arrive as {cubegridClip} text on the system clipboard; otherwise the
+  // internal clipboard is pasted (also when the browser sends no paste event).
+  let pendingPaste = 0;
+  window.addEventListener('paste', ev => {
+    if (typing()) return;
+    clearTimeout(pendingPaste);
+    try { const o = JSON.parse(ev.clipboardData.getData('text/plain')); if (o && o.cubegridClip && o.cubegridClip.cubes) { app.clipboard = o.cubegridClip; app.emit('clipboard'); } } catch {}
+    ev.preventDefault();
+    app.actions.paste();
+  });
   window.addEventListener('keydown', ev => {
     if (typing()) return;
     const mod = ev.metaKey || ev.ctrlKey, a = app.actions;
@@ -105,7 +115,7 @@ export function initKeys(app) {
       else if (k === 'z') a.undo();
       else if (k === 'c') a.copy();
       else if (k === 'x') a.cut();
-      else if (k === 'v') a.paste();
+      else if (k === 'v') { pendingPaste = setTimeout(() => a.paste(), 120); return; }   // the paste event below usually comes first
       else if (k === 'd') a.duplicate();
       else if (k === 'a') a.selectAll();
       else if (k === 'e') app.splitClip();

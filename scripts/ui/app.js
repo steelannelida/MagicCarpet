@@ -18,6 +18,8 @@ const app = {
   hover: null, listeners: new Set(),
 };
 window.cubeGrid = app;          // for debugging and UI tests
+// Embedded (help page examples): no library or history, no autosave; the parent sends the project to show.
+const EMBED = new URLSearchParams(location.search).has('embed');
 
 app.on = fn => app.listeners.add(fn);
 app.emit = what => { for (const fn of app.listeners) fn(what); };
@@ -78,6 +80,7 @@ app.fit = () => { app.view.fit(app.project.bounds()); };
 
 let saveTimer = 0;
 function scheduleSave() {
+  if (EMBED) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { app.project.view = { s: app.view.s, ox: app.view.ox, oy: app.view.oy }; storage.autosave(app.project.toJSON()); }, 400);
 }
@@ -110,8 +113,13 @@ async function boot() {
   initClips(app);
   initClipEditor(app);
   initKeys(app);
-  const saved = storage.loadAutosave();
-  let loaded = false;
+  if (EMBED) {
+    document.body.classList.add('embed'); app.view.resize();
+    window.addEventListener('message', ev => { if (ev.origin === location.origin && ev.data && ev.data.t === 'cubegrid:load') { app.load(ev.data.json); app.fit(); } });
+  }
+  const saved = EMBED ? null : storage.loadAutosave();
+  let loaded = EMBED;
+  if (EMBED) app.newProject();
   if (saved) { try { app.load(saved); loaded = true; } catch (e) { console.warn(e); } }
   if (!loaded) {
     const ex = await storage.listExamples();
@@ -120,6 +128,7 @@ async function boot() {
   const frame = () => { app.view.render(); requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
   app.ready = true;
+  if (EMBED && window.parent !== window) window.parent.postMessage({ t: 'cubegrid:ready' }, location.origin);
 }
 boot();
 

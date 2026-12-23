@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cube Grid Help</title>
+<link rel="stylesheet" href="css/help.css">
+</head>
+<body>
+<header>
+  <h1>Cube Grid <small>help</small></h1>
+  <input id="find" type="search" placeholder="Find a cube…" autocomplete="off">
+  <a href="index.html">open the app →</a>
+</header>
+<nav id="toc"></nav>
+<main>
+  <section id="concepts">
+    <h2>Concepts</h2>
+    <h3>The grid</h3>
+    <p>A patch is a grid of cubes. Each row of a cube has an input on the left (W) and an output on the right (E); each column has an input on top (N) and an output at the bottom (S). Placing cubes next to each other connects them: E feeds the W to its right, S feeds the N below. Signals only flow right and down.</p>
+    <p>Empty cells conduct: an output reaches the first cube to its right (or below) across any number of empty cells, and signals crossing in an empty cell do not mix. An output a cube does not use passes its opposite input through, and reaches only a cube right next to it. An <b>insulator</b> stops conduction across or down; wires (turns, splits, merges) change direction.</p>
+    <p>Each input has a gain (drag its triangle up or down; click mutes). The LED in a cube's corner turns it off; what “off” means depends on the cube, usually it passes its inputs through. <b>⇧T</b> transposes the selection: rows become columns, and each cube takes W from above and sends E down.</p>
+    <h3>Signals</h3>
+    <p>Every connection carries one number per sample. Its type only colours the connection and explains it; any output can feed any input. A cube's <b>port signature</b> lists side and type letters, main flow first: <code>WAEANL</code> = audio in on W, audio out on E, a level on N.</p>
+    <table id="signals"></table>
+    <h3>Time and sequencing</h3>
+    <p>A song starts with <b>transport → clock → sequencer</b>: the transport counts seconds while playing, the clock turns them into a ramp per beat and per bar, the sequencer plays one step per ramp. Clips (notes, ramps, time, levels) under the sequencer's columns play along, like clips on a timeline; each clip row carries whichever clip is playing.</p>
+  </section>
+  <section id="cubes"></section>
+</main>
+<script type="module" src="scripts/ui/help.js"></script>
+</body>
+</html>
