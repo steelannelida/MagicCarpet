@@ -64,3 +64,8 @@
 
 - Knob `gain` −60..+24 dB, default 0; −60 is −inf (mutes).
 - `E0 = W0 · 10^((gain + N0)/20)`; N0 is in dB. Below −120 dB in total the output is 0.
+
+## VCA · `routing/vca` · 1×1
+
+- `W0` any, `N0` level (linear, e.g. an envelope), `E0` same as W0. Knob `gain` −60..+24 dB, default 0; −60 mutes.
+- `E0 = W0 · N0 · 10^(gain/20)`. Nothing on N gives silence.

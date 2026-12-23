@@ -120,3 +120,12 @@ test('routing/gain: knob plus N in dB, minimum mutes', () => {
   const m = runCube('routing/gain', { knobs: [-60], inputs: { W0: constant(1), N0: constant(40) } });
   approx(m.E[0][600], 0, 0, 'muted at minimum');
 });
+
+test('routing/vca: E = W × N × gain', () => {
+  const r = runCube('routing/vca', { inputs: { W0: constant(0.5), N0: constant(0.4) }, n: 256 });
+  approx(r.E[0][100], 0.2, 1e-12, '0 dB');
+  const g = runCube('routing/vca', { knobs: [6.0206], inputs: { W0: constant(0.5), N0: constant(0.4) }, n: 256 });
+  approx(g.E[0][200], 0.4, 1e-4, '+6 dB doubles');
+  const z = runCube('routing/vca', { inputs: { W0: constant(0.5) }, n: 256 });
+  approx(z.E[0][100], 0, 1e-12, 'no N: silent');
+});

@@ -9,6 +9,7 @@ import mixerk from './mixerk.js';
 import stereo from './stereo.js';
 import ab from './ab.js';
 import gain from './gain.js';
+import vca from './vca.js';
 import insulator from './insulator.js';
 
 export default [
@@ -22,5 +23,6 @@ export default [
   stereo,
   ab,
   gain,
+  vca,
   insulator,
 ];
