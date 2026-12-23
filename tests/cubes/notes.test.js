@@ -55,3 +55,32 @@ test('notes/transpose: semitones and cents scale the increment, off is 0, restar
   assert(up.E[0].every(v => v >= 0 && v <= 1), 'in range');
   assert(runCube('notes/transpose', { knobs: [12, 0], inputs: { W0 }, n: 3000, on: false }).E[0][1000] === W0[1000], 'off passes W');
 });
+
+// a note at increment inc from sample a to b (first value = inc), else 0
+const span = (a, b, inc) => i => (i >= a && i < b ? (((i - a) + 1) * inc) % 1 || 1 : 0);
+
+test('notes/length: fixed lengthens and cuts notes; extend adds a tail', () => {
+  const sr = 48000, len = 100 / sr;
+  const short = runCube('notes/length', { knobs: [len], inputs: { W0: span(10, 30, 0.01) }, n: 512 });
+  approx(short.E[0][10], 0.01, 1e-12, 'starts at first increment');
+  assert(short.E[0][80] > 0, 'held past the end of W');
+  approx(short.E[0][115], 0, 0, 'stops after length');
+  const long = runCube('notes/length', { knobs: [len], inputs: { W0: span(10, 400, 0.01) }, n: 512 });
+  approx(long.E[0][200], 0, 0, 'cut while W still holds');
+  const ext = runCube('notes/length', { params: { mode: 'extend' }, knobs: [len], inputs: { W0: span(10, 200, 0.01) }, n: 512 });
+  assert(ext.E[0][250] > 0, 'tail');
+  approx(ext.E[0][320], 0, 0, 'tail ends');
+  approx(ext.E[0][250] - ext.E[0][249], 0.01, 1e-9, 'tail keeps the pitch');
+});
+
+test('notes/legato: holds the last pitch through silence without restarting', () => {
+  const W = i => (i < 10 ? 0 : i < 100 ? span(10, 100, 0.01)(i) : i < 200 ? 0 : span(200, 400, 0.02)(i));
+  const r = runCube('notes/legato', { inputs: { W0: W }, n: 400 });
+  approx(r.E[0][5], 0, 0, 'silent before the first note');
+  let d = r.E[0][150] - r.E[0][149]; if (d < 0) d += 1;
+  approx(d, 0.01, 1e-9, 'holds pitch in the gap');
+  d = r.E[0][201] - r.E[0][200]; if (d < 0) d += 1;
+  approx(d, 0.02, 1e-9, 'new pitch');
+  let j = r.E[0][200] - r.E[0][199]; if (j < 0) j += 1;
+  approx(j, 0.02, 1e-9, 'no restart: phase continues');
+});
