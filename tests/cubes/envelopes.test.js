@@ -5,13 +5,13 @@ import { runCube, constant, ramp } from '../helpers.js';
 const sr = 48000;
 const rtOn = (a, b) => i => (i >= a && i < b ? (i - a + 1) / sr : 0);
 
-test('envelopes/timer: phases play in order, then sustain counts seconds', () => {
+test('envelopes/timer: phases play in order, then sustain approaches 1', () => {
   const r = runCube('envelopes/timer', { w: 3, knobs: [0.01, 0.02], inputs: { W0: rtOn(10, 3000) }, n: 3200 });
   approx(r.S[0][10 + 239], 0.5, 1e-9, 'phase 0 halfway');
   approx(r.S[0][10 + 479], 1, 1e-9, 'phase 0 ends at 1');
   assert(r.S[1][10 + 479] === 0 && r.S[0][10 + 480] === 0, 'exactly one phase at a time');
   approx(r.S[1][10 + 479 + 480], 0.5, 1e-9, 'phase 1 halfway');
-  approx(r.S[2][10 + 1439 + 481], 481 / sr, 1e-9, 'sustain counts seconds since it started');
+  approx(r.S[2][10 + 1439 + 481], 1 - Math.exp(-481 / sr), 1e-9, 'sustain = 1 − e^−t');
   assert(r.S[2][10 + 1000] === 0 && r.S[0][5] === 0 && r.S[2][5] === 0, 'sustain 0 before it starts, all 0 while idle');
   assert(r.S[0][3100] === 0 && r.S[2][3100] === 0, 'all 0 after release');
 });
@@ -31,7 +31,9 @@ test('envelopes/timer: N adds seconds, zero-length phases never play', () => {
   approx(r.S[1][1439], 1, 1e-9, 'phase 1 lasts 0.03 s with N1');
   const neg = runCube('envelopes/timer', { w: 2, knobs: [0.01], inputs: { W0: rtOn(0, 600), N0: constant(-1) }, settings: { N0: { gain: 1, enabled: true } }, n: 600 });
   assert(neg.S[0].every(v => v === 0), 'negative total clamps to 0');
-  approx(neg.S[1][99], 100 / sr, 1e-12, 'sustain starts at once');
+  approx(neg.S[1][99], 1 - Math.exp(-100 / sr), 1e-12, 'sustain starts at once');
+  const long = runCube('envelopes/timer', { w: 2, knobs: [0.001], inputs: { W0: i => (i + 1) * 0.01 }, n: 2000 });
+  assert(long.S[1].slice(1).every((v, i) => v > 0 && v < 1 && v >= long.S[1][i]), 'sustain rises inside (0,1)');
 });
 
 test('envelopes/linear: passes W, then glides from the previous level to the target', () => {

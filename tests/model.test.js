@@ -156,7 +156,7 @@ test('model: port signature in letter notation', () => {
   const sig = type => signature(portsOf(newCube(type)));
   assert(sig('routing/gain') === 'W*E*NL', 'gain, got ' + sig('routing/gain'));
   assert(sig('oscillators/square') === 'WOEANL', 'square, got ' + sig('oscillators/square'));
-  assert(sig('envelopes/timer') === 'WTETNLSRT', 'timer, got ' + sig('envelopes/timer'));
+  assert(sig('envelopes/timer') === 'WTETNLSR', 'timer, got ' + sig('envelopes/timer'));
   assert(sig('time/clock') === 'WTERNL', 'clock, got ' + sig('time/clock'));
   assert(sig('time/transport') === 'ET', 'transport, got ' + sig('time/transport'));
 });
