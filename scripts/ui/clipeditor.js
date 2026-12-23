@@ -4,15 +4,17 @@
 import { defOf, knobsOf, logical } from '../model/cube.js';
 import { hsl, catHue, noteName, drawStaff } from './draw.js';
 import { interp } from '../cubes/sequencing/cliplib.js';
+import { mapCurve } from '../cubes/math/util.js';
 
 const KEYW = 44, ROWH = 11, LANE = 64, BLACK = new Set([1, 3, 6, 8, 10]), HIT = 6;
-const KIND = { 'sequencing/clip': 'note', 'sequencing/rampclip': 'ramp', 'sequencing/timeclip': 'time', 'sequencing/levelclip': 'level', 'time/rampmap': 'map', 'time/timemap': 'map' };
+const KIND = { 'sequencing/clip': 'note', 'sequencing/rampclip': 'ramp', 'sequencing/timeclip': 'time', 'sequencing/levelclip': 'level', 'time/rampmap': 'map', 'time/timemap': 'map', 'math/curve': 'map' };
 const HINT = {
   note: 'click: add · drag: move · drag the end: length · double-click / ⌫: delete · arrows: nudge · Shift: fine · wheel: pitch · bend lane: click adds a point, drag moves, double-click deletes',
   ramp: 'click: add a segment · drag: move · drag the end: length · drag a point: value · click the line: bend point · double-click: delete · Shift: fine',
   time: 'click: add a segment · drag: move · drag the end: length · start and speed above · double-click / ⌫: delete · Shift: fine',
   level: 'click: add a point · drag: move · double-click / ⌫: delete · wheel: value range · Shift: fine',
   map: 'input → output · click: add a point · drag: move · double-click / ⌫: delete · wheel: value range · Shift: fine',
+  curve: 'input → output · click: add a point · drag: move · Alt+drag a segment: bend it · double-click / ⌫: delete · wheel: output range · Shift: fine',
 };
 
 export function initClipEditor(app) {
@@ -57,9 +59,21 @@ export function initClipEditor(app) {
   const isMap = c => kind(c) === 'map', rampMap = c => c.type === 'time/rampmap';
   const ptsKey = c => (isMap(c) ? 'pts' : 'points');
   // x span: columns for clips; ramp units (0..1) or seconds for curves
-  const spanOf = c => (!isMap(c) ? c.w : rampMap(c) ? 1 : Math.max(1, ...P(c, 'pts').map(p => p[0] * 1.25)));
+  const mathCurve = c => c.type === 'math/curve';
+  // x range: columns for clips; 0..1 for a ramp curve; 0.. seconds for a time curve; around the points for a math curve
+  const xRange = c => {
+    if (!isMap(c)) return [0, c.w];
+    if (rampMap(c)) return [0, 1];
+    const xs = P(c, 'pts').map(p => p[0]);
+    if (!mathCurve(c)) return [0, Math.max(1, ...xs.map(x => x * 1.25))];
+    if (!st.xr) st.xr = new Map();
+    if (!st.xr.has(c.id)) { const lo = Math.min(0, ...xs), hi = Math.max(1, ...xs), pad = (hi - lo) * 0.1; st.xr.set(c.id, [lo - pad, hi + pad]); }
+    return st.xr.get(c.id);
+  };
+  const spanOf = c => { const [a, b] = xRange(c); return b - a; };
   const colW = c => (W - KEYW) / spanOf(c);
-  const xOf = (c, t) => KEYW + t * colW(c), tOf = (c, x) => (x - KEYW) / colW(c);
+  const xOf = (c, t) => KEYW + (t - xRange(c)[0]) * colW(c), tOf = (c, x) => (x - KEYW) / colW(c) + xRange(c)[0];
+  const curveAt = (c, pts, t) => (mathCurve(c) ? mapCurve(pts, t) : interp(pts, t));
   const snapQ = fine => (fine ? 1 / 16 : 1 / 4);
   const snap = (t, fine) => Math.round(t / snapQ(fine)) * snapQ(fine);
   const rollH = c => (kind(c) === 'note' && !st.score ? H - LANE : H);
@@ -106,8 +120,8 @@ export function initClipEditor(app) {
     renderBar(c, k);
   }
   function drawGrid(c, y0, h) {
-    const span = spanOf(c), per = span > 8 ? 1 : 4;
-    for (let q = 0; q <= span * per; q++) { const x = Math.round(xOf(c, q / per)) + 0.5; g.fillStyle = q % per ? '#18212e' : '#2c3a50'; g.fillRect(x - 0.5, y0, 1, h); }
+    const [a, b] = xRange(c), per = b - a > 8 ? 1 : 4;
+    for (let q = Math.ceil(a * per); q <= b * per; q++) { const x = Math.round(xOf(c, q / per)) + 0.5; g.fillStyle = q % per ? '#18212e' : '#2c3a50'; g.fillRect(x - 0.5, y0, 1, h); }
   }
   function drawRoll(c, hue) {
     const top = topOf(c), h = rollH(c), rows = Math.ceil(h / ROWH) + 1;
@@ -147,12 +161,12 @@ export function initClipEditor(app) {
   }
   function drawLevel(c, hue) {
     const pts = P(c, ptsKey(c)), [lo, hi] = rangeOf(c);
-    if (isMap(c)) { g.fillStyle = '#6c7a90'; g.font = '9px ui-monospace, Menlo, monospace'; g.textBaseline = 'bottom'; for (const x of [0, spanOf(c)]) g.fillText(String(+x.toFixed(2)) + (rampMap(c) ? '' : ' s'), Math.min(W - 30, xOf(c, x) + 2), H - 2); }
+    if (isMap(c)) { g.fillStyle = '#6c7a90'; g.font = '9px ui-monospace, Menlo, monospace'; g.textBaseline = 'bottom'; for (const x of xRange(c)) g.fillText(String(+x.toFixed(2)) + (c.type === 'time/timemap' ? ' s' : ''), Math.min(W - 30, xOf(c, x) + 2), H - 2); }
     g.fillStyle = '#6c7a90'; g.font = '9px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle';
     for (const v of [lo, 0, hi]) { const y = yOfV(c, v); g.fillText(String(+v.toFixed(2)), 3, Math.max(8, Math.min(H - 8, y))); g.fillStyle = '#1d2838'; g.fillRect(KEYW, y, W - KEYW, 1); g.fillStyle = '#6c7a90'; }
     if (!pts.length) return;
     g.strokeStyle = hsl(hue, 80, 62); g.lineWidth = 1.6; g.beginPath();
-    for (let x = KEYW; x <= W; x += 2) { const y = yOfV(c, interp(pts, tOf(c, x))); if (x === KEYW) g.moveTo(x, y); else g.lineTo(x, y); }
+    for (let x = KEYW; x <= W; x += 2) { const y = yOfV(c, curveAt(c, pts, tOf(c, x))); if (x === KEYW) g.moveTo(x, y); else g.lineTo(x, y); }
     g.stroke();
     for (const p of pts) { g.fillStyle = hsl(hue, 85, p === st.sel ? 85 : 65); g.beginPath(); g.arc(xOf(c, p[0]), yOfV(c, p[1]), 4, 0, 7); g.fill(); }
   }
@@ -195,7 +209,7 @@ export function initClipEditor(app) {
     $('.seg').hidden = !seg;
     if (seg && document.activeElement !== $('.start')) $('.start').value = seg.start;
     if (seg && document.activeElement !== $('.speed')) $('.speed').value = seg.speed;
-    $('.hint').textContent = k === 'note' && st.score ? 'read-only score; switch Score off to edit' : HINT[k];
+    $('.hint').textContent = k === 'note' && st.score ? 'read-only score; switch Score off to edit' : mathCurve(c) ? HINT.curve : HINT[k];
   }
 
   // ---- bar controls
@@ -252,11 +266,17 @@ export function initClipEditor(app) {
         live(c, 'notes', next); st.sel = n;
         drag = { key: 'notes', old, i: next.length - 1, mode: 'len', x, y, base: { ...n }, created: true, moved: true };
       }
+    } else if (k === 'map' && mathCurve(c) && ev.altKey) {          // Alt+drag on a segment: bend it (its left point's bend)
+      const old = P(c, 'pts'), sorted = old.slice().sort((a, b) => a[0] - b[0]), t = tOf(c, x);
+      const j = sorted.findIndex((q, i) => i < sorted.length - 1 && q[0] <= t && t < sorted[i + 1][0]);
+      if (j < 0) return;
+      live(c, 'pts', sorted); st.sel = sorted[j];
+      drag = { key: 'pts', old, i: j, mode: 'bend', x, y, b0: sorted[j][2] || 0 };
     } else if (k === 'level' || k === 'map') {
       const key = ptsKey(c), old = P(c, key), p = hitPoint(c, old, x, y, v => yOfV(c, v));
       if (p) { st.sel = p; drag = { key, old, i: old.indexOf(p), mode: 'pt', x, y }; }
       else {
-        const pt = [Math.max(0, Math.min(spanOf(c), fine ? tOf(c, x) : snap(tOf(c, x), true))), +vOf(c, y).toFixed(3)], next = [...old, pt].sort((a, b) => a[0] - b[0]);
+        const [xa, xb] = xRange(c), pt = [Math.max(mathCurve(c) ? -Infinity : xa, Math.min(isMap(c) && !rampMap(c) ? Infinity : xb, fine ? tOf(c, x) : snap(tOf(c, x), true))), +vOf(c, y).toFixed(3)], next = [...old, pt].sort((a, b) => a[0] - b[0]);
         live(c, key, next); st.sel = pt;
         drag = { key, old, i: next.indexOf(pt), mode: 'pt', x, y, created: true, moved: true };
       }
@@ -285,10 +305,13 @@ export function initClipEditor(app) {
     if (Math.hypot(x - drag.x, y - drag.y) > 3) drag.moved = true;
     if (!drag.moved) return;
     const dt = (x - drag.x) / colW(c), list = P(c, drag.key).slice();
-    if (drag.mode === 'pt') {                                        // a breakpoint (bend or level)
-      const isBend = drag.key === 'bend', t = Math.max(0, Math.min(isMap(c) && !rampMap(c) ? Infinity : spanOf(c), fine ? tOf(c, x) : snap(tOf(c, x), true)));
+    if (drag.mode === 'bend') {
+      const q = list[drag.i], b = +Math.max(-1, Math.min(1, drag.b0 + (drag.y - y) / 80)).toFixed(2);
+      list[drag.i] = b ? [q[0], q[1], b] : [q[0], q[1]]; st.sel = list[drag.i];
+    } else if (drag.mode === 'pt') {                                        // a breakpoint (bend or level)
+      const isBend = drag.key === 'bend', t = Math.max(mathCurve(c) ? -Infinity : 0, Math.min(isMap(c) && !rampMap(c) ? Infinity : spanOf(c), fine ? tOf(c, x) : snap(tOf(c, x), true)));
       const v = isBend ? (fine ? +laneV(y).toFixed(2) : Math.round(laneV(y) * 2) / 2) : +vOf(c, y).toFixed(fine ? 4 : 3);
-      const p = [t, v]; list[drag.i] = p; list.sort((a, b) => a[0] - b[0]); drag.i = list.indexOf(p); st.sel = p;
+      const prev = list[drag.i], p = prev && prev.length > 2 ? [t, v, prev[2]] : [t, v]; list[drag.i] = p;   // keep a curve point's bend list.sort((a, b) => a[0] - b[0]); drag.i = list.indexOf(p); st.sel = p;
     } else if (drag.mode === 'curve') {                             // a ramp segment's curve point: ends move vertically only
       const s = drag.base, pts = s.pts.map(p => p.slice()), j = drag.j, last = pts.length - 1;
       const u = j === 0 ? 0 : j === last ? 1 : Math.max(pts[j - 1][0] + 0.01, Math.min(pts[j + 1][0] - 0.01, (tOf(c, x) - s.t) / s.d));
@@ -311,8 +334,8 @@ export function initClipEditor(app) {
     if (!c || !d || !d.moved) return;
     const item = P(c, d.key)[d.i], name = defOf(c.type).name;
     if ((d.mode === 'len' || d.created) && item && item.d) st.lastLen = item.d;
-    const what = d.key === 'notes' ? noteName(item.p) : d.key === 'bend' ? 'bend point' : d.key === 'points' ? 'point' : d.mode === 'curve' ? 'curve point' : 'segment';
-    done(c, d.key, P(c, d.key), d.old, `${name}: ${d.created ? 'add' : d.mode === 'len' ? 'length of' : 'move'} ${what}`);
+    const what = d.mode === 'bend' ? 'segment bend' : d.key === 'notes' ? noteName(item.p) : d.key === 'bend' ? 'bend point' : d.key === 'points' ? 'point' : d.mode === 'curve' ? 'curve point' : 'segment';
+    done(c, d.key, P(c, d.key), d.old, `${name}: ${d.created ? 'add' : d.mode === 'len' ? 'length of' : d.mode === 'bend' ? 'set' : 'move'} ${what}`);
   });
   cv.addEventListener('dblclick', ev => {
     const c = clip(); if (!c) return;

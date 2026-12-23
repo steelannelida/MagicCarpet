@@ -142,27 +142,21 @@ test('math/function: every function, invalid = 0', () => {
   approx(f(undefined, Math.PI / 2), 1, 1e-9, 'default sin');
 });
 
-test('math/breakpoints: identity, sorting, ends hold', () => {
-  const f = (x, k, w = 3) => at(runCube('math/breakpoints', { w, h: 2, knobs: k, inputs: { W0: constant(x) } }));
-  approx(f(0.3, [0, 0.5, 1, 0, 0.5, 1]), 0.3, 1e-9, 'identity');
-  approx(f(0.25, [0, 0.5, 1, 0, 1, 0]), 0.5, 1e-9, 'segment 1');
-  approx(f(0.75, [0, 0.5, 1, 0, 1, 0]), 0.5, 1e-9, 'segment 2');
-  approx(f(-3, [0, 0.5, 1, 2, 1, 0]), 2, 1e-9, 'below first');
-  approx(f(9, [0, 0.5, 1, 2, 1, 0]), 0, 1e-9, 'above last');
-  approx(f(0.25, [1, 0, 0.5, 0, 10, 4]), 7, 1e-9, 'x sorted: points (0,10) (0.5,4) (1,0)');
-  approx(f(0.5, [0, 1, 0.2, 0.8], 2), 0.5, 1e-9, 'two points');
-  approx(runCube('math/breakpoints', { inputs: { W0: constant(0.4) } }).E[1][600], 0, 1e-12, 'E1 silent');
-  approx(at(runCube('math/breakpoints', { inputs: { W0: constant(0.4) } })), 0.4, 1e-9, 'default identity');
+test('math/curve: points, bends, ends hold, identity default', () => {
+  const f = (x, pts) => at(runCube('math/curve', { params: { pts }, inputs: { W0: constant(x) } }));
+  approx(f(0.25, [[0, 0], [0.5, 1], [1, 0]]), 0.5, 1e-9, 'segment 1');
+  approx(f(0.75, [[0, 0], [0.5, 1], [1, 0]]), 0.5, 1e-9, 'segment 2');
+  approx(f(-3, [[0, 2], [1, 0]]), 2, 1e-9, 'below the first point');
+  approx(f(9, [[0, 2], [1, 0]]), 0, 1e-9, 'above the last');
+  approx(f(0.25, [[1, 0], [0, 10], [0.5, 4]]), 7, 1e-9, 'points in any order');
+  approx(f(0.5, [[0, 0, 0.5], [1, 1]]), 0.125, 1e-9, 'bend > 0: t^3');
+  approx(f(0.5, [[0, 0, -0.5], [1, 1]]), 0.875, 1e-9, 'bend < 0');
+  approx(at(runCube('math/curve', { inputs: { W0: constant(0.3) } })), 0.3, 1e-9, 'default identity');
 });
 
-test('math/curve: segment shaping, identity default, silent extra outputs', () => {
-  const f = (x, c) => at(runCube('math/curve', { w: 2, h: 3, knobs: [0, 1, 0, 1, c], inputs: { W0: constant(x) } }));
-  approx(f(0.5, 0), 0.5, 1e-9, 'straight');
-  approx(f(0.5, 0.5), 0.125, 1e-9, 'c > 0: t^3');
-  approx(f(0.5, -0.5), 0.875, 1e-9, 'c < 0');
-  approx(f(0.5, 1), Math.pow(0.5, 5), 1e-9, 'c = 1');
-  approx(f(2, 0.5), 1, 1e-9, 'above last');
-  const r = runCube('math/curve', { inputs: { W0: constant(0.3) } });
-  approx(at(r), 0.3, 1e-9, 'default identity');
-  assert(r.E[1][600] === 0 && r.E[2][600] === 0, 'E1, E2 silent');
+test('math/curve: old knob curves load as points', async () => {
+  const { Project } = await import('../../scripts/model/project.js');
+  const p = Project.fromJSON({ format: 'cubegrid', version: 2, cubes: [{ id: 'a', type: 'math/breakpoints', x: 0, y: 0, w: 3, h: 2, knobs: [0, 0.5, 1, 0, 1, 0] }] });
+  const c = p.cubes.get('a');
+  assert(c.type === 'math/curve' && c.w === 1 && JSON.stringify(c.params.pts) === '[[0,0],[0.5,1],[1,0]]', JSON.stringify(c));
 });

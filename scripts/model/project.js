@@ -13,7 +13,15 @@ const noteStep = c => {
   const p = (c.knobs || [])[0] === undefined ? 60 : c.knobs[0];
   return { ...c, type: 'sequencing/clip', knobs: [], params: { notes: Array.from({ length: r }, (_, k) => ({ t: w * off + k * part, d: part * gate, p })) } };
 };
+// Old knob-driven curves: K points as knobs x_0..x_K-1, y_0..y_K-1[, bend_0..bend_K-2] -> one Curve with its points.
+const knobCurve = bends => c => {
+  const K = c.w || 3, k = c.knobs || [], pts = [];
+  for (let j = 0; j < K; j++) pts.push([k[j] ?? j / (K - 1), k[K + j] ?? j / (K - 1), ...(bends && j < K - 1 && k[2 * K + j] ? [k[2 * K + j]] : [])]);
+  return { ...c, type: 'math/curve', w: 1, h: 1, knobs: [], params: { pts } };
+};
 const MIGRATE = {
+  'math/breakpoints': knobCurve(false),
+  'math/curve': c => (c.knobs && c.knobs.length ? knobCurve(true)(c) : c),
   'sequencing/clip': c => (c.h > 1 ? { ...c, h: 1, params: { ...c.params, notes: ((c.params || {}).notes || []).filter(n => !n.v) } } : c),   // clips had voices
   'sequencing/note': noteStep,
   'sequencing/ramp': c => { const w = c.w || 1, k = Math.max(1, Math.round((c.knobs || [])[0] || 1)); return { ...c, type: 'sequencing/rampclip', knobs: [], params: { segs: Array.from({ length: k }, (_, i) => ({ t: i * w / k, d: w / k, pts: [[0, 0], [1, 1]] })) } }; },
@@ -92,7 +100,7 @@ export class Project {
 // their axis and are transparent on the other. Edges across empty cells carry `gap` (the number of cells crossed).
 export const INSULATOR = 'routing/insulator';
 const FLIP = { h: 'v', v: 'h', both: 'both' };
-const blocks = (c, axis) => { if (c.type !== INSULATOR) return false; const d = c.tr ? FLIP[c.params.dir] : c.params.dir; return d === 'both' || d === axis; };
+const blocks = (c, axis) => { if (c.type !== INSULATOR || c.on === false) return false; const d = c.tr ? FLIP[c.params.dir] : c.params.dir; return d === 'both' || d === axis; };
 export function computeEdges(project, conduct = true) {
   const edges = [], b = project.bounds();
   for (const c of project.cubes.values()) {

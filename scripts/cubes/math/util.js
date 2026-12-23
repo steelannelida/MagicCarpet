@@ -48,6 +48,17 @@ export function sortedPoints(k, K, curve) {
   return { xs: idx.map(j => k[j]), ys: idx.map(j => k[K + j]), cs: idx.map(j => (curve && j < K - 1 ? k[2 * K + j] : 0)) };
 }
 export const shape = (t, c) => (c >= 0 ? Math.pow(t, 1 + 4 * c) : 1 - Math.pow(1 - t, 1 - 4 * c));
+// Points [[x, y, bend?]] (unsorted is fine): y at x, each segment shaped by its left point's bend.
+export function mapCurve(pts, x) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0]), n = p.length;
+  if (!n) return 0;
+  if (!(x > p[0][0])) return p[0][1];
+  if (x >= p[n - 1][0]) return p[n - 1][1];
+  let j = 0;
+  while (p[j + 1][0] <= x) j++;
+  const t = (x - p[j][0]) / (p[j + 1][0] - p[j][0]);
+  return p[j][1] + (p[j + 1][1] - p[j][1]) * shape(t, p[j][2] || 0);
+}
 export function mapPoints(p, x) {
   const { xs, ys, cs } = p, K = xs.length;
   if (!(x > xs[0])) return ys[0];

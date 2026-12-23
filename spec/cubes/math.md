@@ -95,14 +95,8 @@ Cubes that take any signal. Unless noted, outputs take the type of W0, the knob 
 - Param `fn`: `sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh exp ln log2 log10 sqrt abs sign floor ceil trunc frac neg not` (default `sin`); one library variant per function. Symbol shows the name.
 - `E0 = fn(W0)`; `frac(x) = x − floor(x)`, `not(x) = 1` if `x ≤ 0` else 0. Invalid results (sqrt of a negative, acos(2), ln(0), …) give 0. Type of W0, except `not` which is `level`.
 
-## Breakpoints · `math/breakpoints` · 3×2
+## Curve · `math/curve` · 1×1
 
-- Size 3×2, stretchable to 2..16 columns (2 rows). Row 0 knobs `x_j`, row 1 knobs `y_j` (number, soft, -10..10), default `j/(K−1)` for both (identity).
-- `E0 = f(W0)`: piecewise-linear through the points sorted by x (ties keep column order); below the first / above the last point the output holds the end y. Type of W0. Knobs are read at the end of each block (no per-sample interpolation).
-- `E1` is declared and always 0. N is undeclared (passes to S).
-
-## Curve · `math/curve` · 3×3
-
-- Size 3×3, stretchable to 2..16 columns (3 rows). Rows 0 and 1 are `x_j` and `y_j` as in Breakpoints (identity by default). Row 2 knobs `curve_j` (arc, -1..1, default 0) for each segment j→j+1; the last column has none.
-- `E0 = f(W0)` through the points sorted by x; within a segment `t' = t^(1+4c)` for c ≥ 0 (slow start) and `t' = 1 − (1−t)^(1−4c)` for c < 0 (fast start), with c the left point's curve; ends hold the end y. Type of W0.
-- `E1`, `E2` are declared and always 0. N is undeclared (passes to S).
+- Param `pts` (data): points `[[x, y, bend?]]`, default `[[0,0],[1,1]]` (identity), edited in the bottom panel (input across, output up; Alt+drag a segment sets its bend).
+- `E0 = f(W0)` through the points sorted by x; within a segment `t' = t^(1+4b)` for b ≥ 0 (slow start) and `t' = 1 − (1−t)^(1−4b)` for b < 0 (fast start), with b the left point's bend (−1..1, none = straight); below the first / above the last point the output holds the end y. Type of W0. N is undeclared (passes to S).
+- Variants: Curve, Ease in, Ease out, Steps. The old knob-driven Breakpoints and Curve (`x`, `y`, `curve` knobs per column) load as this cube with their points.
