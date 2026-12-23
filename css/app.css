@@ -128,3 +128,5 @@ input[type=text], input[type=number], input[type=search], select { background: #
 body.embed { --left: 0px; --top: 40px; --bottom: 110px; }
 body.embed #left, body.embed #menubar, body.embed #toolbar { display: none; }
 #info a.help-link { color: var(--accent); white-space: nowrap; }
+#power.nudge { animation: nudge 1s ease-in-out infinite; }
+@keyframes nudge { 50% { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); } }

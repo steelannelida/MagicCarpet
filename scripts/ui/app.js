@@ -115,7 +115,18 @@ async function boot() {
   initKeys(app);
   if (EMBED) {
     document.body.classList.add('embed'); app.view.resize();
-    window.addEventListener('message', ev => { if (ev.origin === location.origin && ev.data && ev.data.t === 'cubegrid:load') { app.load(ev.data.json); app.fit(); } });
+    window.addEventListener('message', ev => {
+      if (ev.origin !== location.origin || !ev.data || ev.data.t !== 'cubegrid:load') return;
+      app.load(ev.data.json); app.fit();
+      // Start the engine right away: the click that opened the example counts as the gesture in most browsers.
+      // Where it does not, the ENGINE button pulses until pressed.
+      if (ev.data.power) {
+        const btn = document.getElementById('power');
+        app.power(true);
+        setTimeout(() => { if (!app.audio.powered) btn.classList.add('nudge'); }, 600);
+        app.on(w => { if (w === 'power' && app.audio.powered) btn.classList.remove('nudge'); });
+      }
+    });
   }
   const saved = EMBED ? null : storage.loadAutosave();
   let loaded = EMBED;

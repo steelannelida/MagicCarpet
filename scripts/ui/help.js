@@ -41,7 +41,7 @@ function tryIt(card, json) {
   if (live && live.card === card) return;
   if (live) { live.frame.remove(); live.card.classList.remove('live'); }
   const frame = el('iframe', { src: 'index.html?embed', title: 'live example' });
-  const send = () => frame.contentWindow.postMessage({ t: 'cubegrid:load', json }, location.origin);
+  const send = () => frame.contentWindow.postMessage({ t: 'cubegrid:load', json, power: true }, location.origin);
   const onMsg = ev => { if (ev.source === frame.contentWindow && ev.data && ev.data.t === 'cubegrid:ready') { send(); window.removeEventListener('message', onMsg); } };
   window.addEventListener('message', onMsg);
   card.querySelector('.stage').append(frame);
@@ -84,7 +84,7 @@ for (const cat of CATEGORIES) {
       def.variants && def.variants.length > 1 ? el('p', { class: 'variants' }, 'Variants: ' + def.variants.map(x => x.name).join(', ')) : null,
       def.toggle ? el('p', { class: 'variants' }, 'On/off: ' + def.toggle) : null,
       el('div', { class: 'stage' }, canvas),
-      el('div', { class: 'actions' }, tryBtn, copyBtn, el('span', { class: 'hint' }, 'Try it runs the example here (press ENGINE in it); Copy puts it on the clipboard for the app.')));
+      el('div', { class: 'actions' }, tryBtn, copyBtn, el('span', { class: 'hint' }, 'Try it runs the example here with the engine on (if your browser blocks sound, press the pulsing ENGINE); Copy puts it on the clipboard for the app.')));
     tryBtn.onclick = () => tryIt(card, json);
     copyBtn.onclick = () => copy(json, copyBtn);
     card.search = [def.name, def.type, cat.name, def.help, ...(def.synonyms || []), ...(def.variants || []).map(x => x.name)].join(' ').toLowerCase();
