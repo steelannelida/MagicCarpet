@@ -118,7 +118,7 @@ export class View {
     g.lineWidth = 1; g.strokeStyle = hsl(hue, c.on ? 60 : 15, c.on ? (asleep ? 30 : 44) : 26);
     if (!c.on) g.setLineDash([4, 3]);
     g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); g.setLineDash([]);
-    if (s >= LOD.symbol) this.drawOutputMarks(c, c.on ? 1 : 0.45);
+    if (s >= LOD.symbol) { this.drawFlow(c, c.on ? 1 : 0.4); this.drawOutputMarks(c, c.on ? 1 : 0.45); }
     if (c.tr && s >= LOD.symbol) {                                            // transposed: a diagonal in the bottom-left corner
       g.strokeStyle = hsl(hue, 50, 60, 0.8); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 2, y + h - s * 0.16); g.lineTo(x + s * 0.16, y + h - 2); g.stroke();
     }
@@ -156,6 +156,40 @@ export class View {
       g.fillStyle = hsl(0, 0, 85, 0.8);
       g.beginPath(); g.moveTo(x + w - 2, y + h - s * 0.14); g.lineTo(x + w - 2, y + h - 2); g.lineTo(x + w - s * 0.14, y + h - 2); g.fill();
     }
+  }
+
+  // Signal flow inside a cube, faint, behind its controls: each row that takes W and makes E is a line in the
+  // signal's colour (a gradient when the cube converts one type into another); inputs on N that modulate it are
+  // short arrows pointing in. Drawn in logical cells, so a transposed cube runs top to bottom.
+  drawFlow(c, a) {
+    const g = this.g, s = this.s, app = this.app, ports = portsOf(c), L = logical(c);
+    const typeIn = name => { const e = app.edgeInto.get(c.id + ':' + name); const t = e ? app.types.get(e.from + ':' + e.out) : null; return t || null; };
+    const color = (t, al) => typeColor(t, 55, al * a);
+    const edge = (r, side) => (c.tr ? { W: [r.x + s / 2, r.y], E: [r.x + s / 2, r.y + s], N: [r.x, r.y + s / 2] } : { W: [r.x, r.y + s / 2], E: [r.x + s, r.y + s / 2], N: [r.x + s / 2, r.y] })[side];
+    g.save(); g.lineCap = 'round';
+    let rows = 0;
+    for (let i = 0; i < L.h; i++) {
+      const pin = ports.W[i], pout = ports.E[i];
+      if (!pin || !pout) continue;
+      rows++;
+      const tin = typeIn('W' + i) || (pin.type !== 'any' ? pin.type : null), tout = app.types.get(c.id + ':E' + i) || tin;
+      const [x0, y0] = edge(this.cellRect(c, 0, i), 'W'), [x1, y1] = edge(this.cellRect(c, L.w - 1, i), 'E');
+      let stroke = color(tin, 0.32);
+      if (tin !== tout) { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0.2, color(tin, 0.32)); gr.addColorStop(0.8, color(tout, 0.32)); stroke = gr; }
+      g.strokeStyle = stroke; g.lineWidth = Math.max(1.5, s * 0.045);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    }
+    if (rows) for (let j = 0; j < L.w; j++) {
+      const p = ports.N[j];
+      if (!p || !app.edgeInto.has(c.id + ':N' + j)) continue;
+      const [x, y] = edge(this.cellRect(c, j, 0), 'N'), d = s * 0.2, [dx, dy] = c.tr ? [1, 0] : [0, 1];
+      g.strokeStyle = color(typeIn('N' + j) || p.type, 0.5); g.lineWidth = Math.max(1, s * 0.025);
+      g.beginPath(); g.moveTo(x + dx * s * 0.08, y + dy * s * 0.08); g.lineTo(x + dx * d, y + dy * d);
+      g.lineTo(x + dx * d - dy * s * 0.04 - dx * s * 0.05, y + dy * d - dx * s * 0.04 - dy * s * 0.05);
+      g.moveTo(x + dx * d, y + dy * d); g.lineTo(x + dx * d + dy * s * 0.04 - dx * s * 0.05, y + dy * d + dx * s * 0.04 - dy * s * 0.05);
+      g.stroke();
+    }
+    g.restore();
   }
 
   // Declared outputs (not pass-throughs): a small type-coloured tab pointing out of the edge.

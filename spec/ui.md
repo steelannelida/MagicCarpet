@@ -19,6 +19,7 @@
 - Colour = category. On: full colour; off: dark with a dashed border; sleeping (all outputs constant since the last report): dimmed.
 - The title strip shows symbol and name (the variant's name when the cube's params and knobs match a library variant); the LED in the top-right corner shows and toggles on/off.
 - A declared output (not a pass-through) shows a small tab in the colour of its signal type, pointing out of the edge at the port.
+- Signal flow (from 24 px, faint, behind the controls): every row that has a declared W input and a declared E output is a line from W to E in its signal's colour, a gradient from the input's type to the output's when the cube converts; connected N inputs feeding such a cube are short arrows pointing in. A transposed cube's lines run top to bottom.
 - Knobs draw as an arc with the value below (`arc`), a large number (`number`), or a note on a staff (`staff`, see Notation).
 
 ## Edges
