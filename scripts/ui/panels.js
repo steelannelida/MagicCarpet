@@ -2,7 +2,7 @@
 import { CUBES } from '../cubes/index.js';
 import { CATEGORIES, CATEGORY } from '../cubes/categories.js';
 import { SIGNALS, signature } from '../cubes/lib.js';
-import { defOf, portsOf, knobsOf, paramDefs, inputOf, newCube } from '../model/cube.js';
+import { defOf, portsOf, knobsOf, paramDefs, inputOf, newCube, resizeRange } from '../model/cube.js';
 import { symbolImage, symbolOf, nameOf, hsl, formatKnob, parseValue, noteName } from './draw.js';
 import { SHORTCUTS } from './keys.js';
 import { icon } from './icons.js';
@@ -67,6 +67,7 @@ function initMenu(app) {
       ['Insert row at cursor', () => app.insertLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor],
       ['Delete column at cursor', () => app.deleteLine({ axis: 'x', at: app.cursor.x }), '', () => app.cursor],
       ['Delete row at cursor', () => app.deleteLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor], '-',
+      ['Transpose selection', () => a().transpose(), '⇧T', () => app.selection.size],
       ['Split clip at cursor', () => app.splitClip(), '⌘E', () => app.cursor], ['Join clips', () => app.joinClips(), '⌘J', () => app.selection.size > 1]],
     View: [['Zoom in', () => a().zoom(1.25), '+'], ['Zoom out', () => a().zoom(0.8), '−'], ['Zoom to fit', () => a().zoomFit(), '0']],
     Help: [['Shortcuts', menu.shortcuts]],
@@ -296,7 +297,8 @@ function initInfo(app) {
     const grid = el('div', { class: 'grid' });
     grid.append(row('on', el('input', { type: 'checkbox', checked: c.on, onchange: e => app.exec(label(e.target.checked ? 'on' : 'off'), { op: 'setOn', id: c.id, value: e.target.checked }) })));
     if (def.resize) {
-      const size = (dim) => el('input', { type: 'number', value: c[dim], min: (def.resize[dim] || [c[dim]])[0], max: (def.resize[dim] || [c[dim]])[1], disabled: !def.resize[dim], onchange: e => {
+      const rr = resizeRange(c);
+      const size = (dim) => el('input', { type: 'number', value: c[dim], min: (rr[dim] || [c[dim]])[0], max: (rr[dim] || [c[dim]])[1], disabled: !rr[dim], onchange: e => {
         const w = dim === 'w' ? +e.target.value : c.w, h = dim === 'h' ? +e.target.value : c.h;
         if (app.project.free(c.x, c.y, w, h, new Set([c.id]))) app.exec(label(`resize ${w}×${h}`), { op: 'resize', id: c.id, w, h }); else { app.toast('no room to resize'); renderInspector(true); }
       } });

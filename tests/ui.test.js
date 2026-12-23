@@ -342,6 +342,17 @@ await test('clips: a level clip edits points; the ● button arms recording with
   assert(app.history.index === before, 'not in the history');
 });
 
+await test('⇧T transposes the selection; the cubes keep working sideways; undo', async () => {
+  const a = add('oscillators/sine', 30, 10), b = add('filters/onepole', 31, 10);
+  app.selection = new Set([a.id, b.id]); cv.focus();
+  key('T', { shiftKey: true });
+  const A = app.project.cubes.get(a.id), B = app.project.cubes.get(b.id);
+  assert(A.tr && B.tr && B.x === 30 && B.y === 11, 'stacked vertically: ' + JSON.stringify([B.x, B.y]));
+  assert(app.edges.some(e => e.from === a.id && e.to === b.id && e.out === 'E0' && e.inp === 'W0' && e.ginp === 'N0'), 'sine E feeds the filter from above');
+  app.undo();
+  assert(!app.project.cubes.get(a.id).tr && app.project.cubes.get(b.id).x === 31, 'undone');
+});
+
 await test('transport buttons play, pause and stop without touching the history', async () => {
   app.newProject(); app.view.s = 72; app.view.ox = 20; app.view.oy = 20;
   add('time/transport', 0, 0);

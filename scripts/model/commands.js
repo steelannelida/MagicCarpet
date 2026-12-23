@@ -1,9 +1,9 @@
 // Every edit is a serialisable command. apply() mutates the project and returns the inverse command.
 // DOM-free.
-import { clone, fixKnobs, inputOf, defOf } from './cube.js';
+import { clone, fixKnobs, inputOf, defOf, logical } from './cube.js';
 
 // Commands that change the topology (the engine needs a new table) rather than a value.
-const STRUCTURAL = new Set(['add', 'remove', 'move', 'resize', 'replace', 'setParam']);
+const STRUCTURAL = new Set(['add', 'remove', 'move', 'resize', 'replace', 'setParam', 'transpose']);
 export const isStructural = cmd => (cmd.op === 'batch' ? cmd.cmds.some(isStructural) : STRUCTURAL.has(cmd.op));
 
 export function apply(project, cmd) {
@@ -25,8 +25,19 @@ export function apply(project, cmd) {
     case 'resize':
       inv = { op: 'replace', cube: clone(c) };
       c.w = cmd.w; c.h = cmd.h; fixKnobs(c);
-      if (defOf(c.type).fit) defOf(c.type).fit(c);           // content that follows the size (clips)
+      if (defOf(c.type).fit) defOf(c.type).fit(logical(c));  // content that follows the size (clips); shares params
       break;
+    case 'transpose': {
+      // Mirror cubes across the diagonal through (x, y): positions swap their offsets, footprints swap w and h,
+      // and each cube's ports swap W<->N, E<->S. Its own inverse.
+      for (const id of cmd.ids) {
+        const k = cubes.get(id), dx = k.x - cmd.x, dy = k.y - cmd.y;
+        k.x = cmd.x + dy; k.y = cmd.y + dx; [k.w, k.h] = [k.h, k.w];
+        if (k.tr) delete k.tr; else k.tr = true;
+      }
+      inv = { ...cmd };
+      break;
+    }
     case 'replace':
       inv = { op: 'replace', cube: clone(cubes.get(cmd.cube.id)) };
       cubes.set(cmd.cube.id, clone(cmd.cube));

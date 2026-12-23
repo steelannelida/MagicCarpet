@@ -9,7 +9,7 @@ export const SHORTCUTS = [
   ['V', 'select tool'], ['B', 'paint tool (brush = selected cube or library item)'], ['E', 'erase tool'], ['T', 'tile tool'], ['W', 'wire tool'], ['I', 'insert tool'], ['H', 'pan tool'],
   ['Space+drag, middle drag, scroll', 'pan'], ['Pinch, Ctrl/⌘+scroll', 'zoom'], ['0', 'zoom to fit'],
   ['⌘Z / ⇧⌘Z', 'undo / redo'], ['⌘X ⌘C ⌘V ⌘D', 'cut, copy, paste, duplicate'], ['⌫ / Del', 'delete selection'], ['⌘A', 'select all'], ['⌘E / ⌘J', 'split the clip at the cursor / join selected clips'],
-  ['Arrows', 'move the selection one cell, or the cursor when nothing is selected'], ['O', 'toggle selection on/off'], ['Esc', 'cancel; back to the select tool; clear selection'],
+  ['Arrows', 'move the selection one cell, or the cursor when nothing is selected'], ['O', 'toggle selection on/off'], ['⇧T', 'transpose the selection (rows become columns, W↔N, E↔S)'], ['Esc', 'cancel; back to the select tool; clear selection'],
   ['Drag knob', 'change (Shift = fine)'], ['Double-click knob', 'back to the default value'], ['⌘+double-click knob, Enter', 'type an exact value (numbers, inf, note names)'], ['Alt+scroll on knob', 'step the knob'], ['Drag a staff', 'pitch (all selected notes together)'], ['⌘+drag a staff sideways', 'note offset'],
   ['Click input triangle', 'mute / unmute input'], ['Drag input triangle', 'input gain'], ['Double-click triangle', 'reset input'],
   ['Alt+drag a selected cube', 'copy the selection'], ['Alt+click (paint tool)', 'pick a cube as brush'],
@@ -61,6 +61,17 @@ export function initKeys(app) {
       const pl = app.placement(cubes.map(c => ({ ...c, x: c.x + dx, y: c.y + dy })), app.selection);
       if (!pl.ok) return;
       app.exec('nudge', { op: 'batch', cmds: [...pl.replace.map(id => ({ op: 'remove', id })), ...cubes.map(c => ({ op: 'move', id: c.id, x: c.x + dx, y: c.y + dy }))] });
+    },
+    // Mirror the selection across the diagonal through its top-left corner: rows become columns and every
+    // cube swaps W<->N and E<->S (one undo step; wires in the way give way).
+    transpose: () => {
+      const ids = app.selection, b = app.project.bounds(ids);
+      if (!b) return;
+      const moved = [...ids].map(id => { const c = app.project.cubes.get(id); return { ...c, x: b.x + (c.y - b.y), y: b.y + (c.x - b.x), w: c.h, h: c.w }; });
+      const pl = app.placement(moved, ids);
+      if (!pl.ok) { app.toast('no room to transpose here'); return; }
+      app.exec(`transpose ${ids.size > 1 ? ids.size + ' cubes' : defOf(app.project.cubes.get([...ids][0]).type).name}`,
+        { op: 'batch', cmds: [...pl.replace.map(id => ({ op: 'remove', id })), { op: 'transpose', ids: [...ids], x: b.x, y: b.y }] });
     },
     zoomFit: () => app.fit(),
     zoom: f => app.view.zoomAt(app.view.W / 2, app.view.H / 2, f),
@@ -121,7 +132,8 @@ export function initKeys(app) {
       case '0': a.zoomFit(); break;
       case '=': case '+': a.zoom(1.25); break; case '-': a.zoom(0.8); break;
       default:
-        if (k === 'v') app.setTool('select');
+        if (k === 't' && ev.shiftKey) a.transpose();
+        else if (k === 'v') app.setTool('select');
         else if (k === 'b') { if (app.selection.size === 1) { const c = app.project.cubes.get([...app.selection][0]); app.setBrush({ cube: JSON.parse(JSON.stringify(c)), name: defOf(c.type).name }); } app.setTool('paint'); }
         else if (k === 'e') app.setTool('erase');
         else if (k === 't') app.setTool('tile');

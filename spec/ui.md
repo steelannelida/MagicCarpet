@@ -51,6 +51,7 @@
 - Input triangle: click mutes/unmutes, drag sets gain, double-click resets. Gain is unlimited (also when typed in the inspector); the drag is pseudo-logarithmic: fine near 0, about ±1 at 100 px and ±200 at 400 px (Shift = 1/10), rounded to 3 significant digits.
 - LED: click toggles on/off; O toggles the selection.
 - Cube buttons (e.g. the transport's ▶ ■): a click acts at once and is not recorded in the history.
+- Transpose selection (⇧T, Edit menu): see grid.md; wires in the way give way, other cubes block it. A transposed cube shows ⤡ before its name and a diagonal in its bottom-left corner; its knobs and buttons move to the mirrored cells and stay upright; custom drawing is kept for 1×1 cubes and replaced by the symbol for larger ones. Clips cannot be split or joined while transposed.
 - Edits never reset sound; every edit is an undoable step (see [storage.md](storage.md)).
 
 ## Clips

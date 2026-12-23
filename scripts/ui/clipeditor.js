@@ -1,7 +1,7 @@
 // The clip editor in the bottom panel, for the selected clip. Time runs in columns of the clip (the sequencer steps
 // above it). Note clips: piano roll, bend lane below, or a read-only score. Ramp and time clips: segments. Level clips:
 // breakpoints. The bar holds recording (arm, overdub, takes) and the selected time segment's start and speed.
-import { defOf, knobsOf } from '../model/cube.js';
+import { defOf, knobsOf, logical } from '../model/cube.js';
 import { hsl, catHue, noteName, drawStaff } from './draw.js';
 import { interp } from '../cubes/sequencing/cliplib.js';
 
@@ -32,7 +32,7 @@ export function initClipEditor(app) {
   const st = { id: null, top: new Map(), range: new Map(), sel: null, lastLen: 1, score: false };
   app.clipEditor = st;
 
-  const clip = () => { const c = st.id && app.project.cubes.get(st.id); return c && KIND[c.type] ? c : null; };
+  const clip = () => { const c = st.id && app.project.cubes.get(st.id); return c && KIND[c.type] ? logical(c) : null; };   // columns are logical
   const kind = c => KIND[c.type];
   const P = (c, key) => c.params[key] || [];
   // live edits during a drag, then one recorded step for the gesture

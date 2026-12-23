@@ -160,3 +160,27 @@ test('model: port signature in letter notation', () => {
   assert(sig('time/clock') === 'WTERNL', 'clock, got ' + sig('time/clock'));
   assert(sig('time/transport') === 'ET', 'transport, got ' + sig('time/transport'));
 });
+
+test('model: a transposed cube takes W from above and sends E down; edges name ports logically', () => {
+  const src = mk('test/const', 0, 0), g = mk('test/gain', 0, 1, { tr: true }), below = mk('test/gain', 0, 2);
+  const e = computeEdges(project(src, g, below));
+  const into = e.find(x => x.to === g.id), out = e.find(x => x.from === g.id && x.to === below.id);
+  assert(into && into.inp === 'W0' && into.ginp === 'N0', 'S of the source feeds logical W0: ' + JSON.stringify(into));
+  assert(out && out.out === 'E0' && out.gout === 'S0', 'logical E0 leaves at the bottom: ' + JSON.stringify(out));
+});
+
+test('model: transpose mirrors positions and footprints, and is its own inverse', () => {
+  const a = mk('test/wide', 2, 1), b = mk('test/const', 5, 1), p = project(a, b);   // wide is 3x2
+  const cmd = { op: 'transpose', ids: [a.id, b.id], x: 2, y: 1 }, inv = apply(p, cmd);
+  assert(a.x === 2 && a.y === 1 && a.w === 2 && a.h === 3 && a.tr, 'wide: ' + JSON.stringify([a.x, a.y, a.w, a.h, a.tr]));
+  assert(b.x === 2 && b.y === 4 && b.tr, 'const moved down: ' + JSON.stringify([b.x, b.y]));
+  assert(portsOf(a).W.length === 2 && portsOf(a).N.length === 3, 'logical ports keep the logical size');
+  apply(p, inv);
+  assert(a.x === 2 && a.y === 1 && a.w === 3 && a.h === 2 && !a.tr && b.x === 5 && b.y === 1 && !b.tr, 'undone');
+});
+
+test('model: topology gives the engine logical sizes', () => {
+  const a = mk('test/wide', 0, 0, { tr: true });
+  const t = topology(project(a));
+  assert(t.cubes[0].w === a.h && t.cubes[0].h === a.w, 'logical size: ' + JSON.stringify([t.cubes[0].w, t.cubes[0].h]));
+});

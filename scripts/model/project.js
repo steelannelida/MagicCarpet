@@ -1,5 +1,5 @@
 // A project: the cubes on the grid plus metadata. DOM-free.
-import { defOf, portsOf, inputOf, newCube, fixKnobs, clone } from './cube.js';
+import { defOf, portsOf, gridPorts, inputOf, newCube, fixKnobs, clone, logical, toLogical } from './cube.js';
 
 export const FORMAT = 'cubegrid';
 export const VERSION = 2;            // 2: empty cells conduct
@@ -91,17 +91,20 @@ export class Project {
 // not interfere. Pass-through (undeclared) outputs reach only an adjacent cube. Insulators stop conduction on
 // their axis and are transparent on the other. Edges across empty cells carry `gap` (the number of cells crossed).
 export const INSULATOR = 'routing/insulator';
-const blocks = (c, axis) => c.type === INSULATOR && (c.params.dir === 'both' || c.params.dir === axis);
+const FLIP = { h: 'v', v: 'h', both: 'both' };
+const blocks = (c, axis) => { if (c.type !== INSULATOR) return false; const d = c.tr ? FLIP[c.params.dir] : c.params.dir; return d === 'both' || d === axis; };
 export function computeEdges(project, conduct = true) {
   const edges = [], b = project.bounds();
   for (const c of project.cubes.values()) {
     if (c.type === INSULATOR) continue;
-    const ports = portsOf(c);
+    const ports = gridPorts(c);
+    // edges name ports logically (out, inp) and keep the grid sides (gout, ginp) for drawing
     const scan = (out, x, y, dx, dy, declared) => {
       for (let gap = 0; x <= b.x + b.w && y <= b.y + b.h; gap++, x += dx, y += dy) {
         const o = project.at(x, y);
         if (o && o.c.type !== INSULATOR) {
-          if (gap === 0 || declared) edges.push({ from: c.id, out, to: o.c.id, inp: dx ? 'W' + o.cy : 'N' + o.cx, ...(gap ? { gap } : {}) });
+          const ginp = dx ? 'W' + o.cy : 'N' + o.cx;
+          if (gap === 0 || declared) edges.push({ from: c.id, out: toLogical(c, out), to: o.c.id, inp: toLogical(o.c, ginp), gout: out, ginp, ...(gap ? { gap } : {}) });
           return;
         }
         if (!conduct || (o && blocks(o.c, dx ? 'h' : 'v'))) return;
@@ -117,10 +120,10 @@ export function computeEdges(project, conduct = true) {
 // Version 1 projects had no conduction: put an insulator in the first empty cell of every new connection
 // across empty cells, so the project keeps its connections.
 export function insulateGaps(p) {
-  const old = new Set(computeEdges(p, false).map(e => e.from + e.out));
+  const old = new Set(computeEdges(p, false).map(e => e.from + e.gout));
   for (const e of computeEdges(p)) {
-    if (!e.gap || old.has(e.from + e.out)) continue;
-    const c = p.cubes.get(e.from), i = +e.out.slice(1), h = e.out[0] === 'E';
+    if (!e.gap || old.has(e.from + e.gout)) continue;
+    const c = p.cubes.get(e.from), i = +e.gout.slice(1), h = e.gout[0] === 'E';
     const x = h ? c.x + c.w : c.x + i, y = h ? c.y + i : c.y + c.h, o = p.at(x, y), axis = h ? 'h' : 'v';
     if (o) { if (o.c.type === INSULATOR && o.c.params.dir !== axis) o.c.params.dir = 'both'; }
     else { const ins = newCube(INSULATOR, { x, y, params: { dir: axis } }); p.cubes.set(ins.id, ins); }
@@ -166,7 +169,8 @@ export function topology(project, edges = computeEdges(project)) {
       const ports = portsOf(c), inputs = {};
       ports.W.forEach((_, i) => (inputs['W' + i] = inputOf(c, 'W' + i, ports)));
       ports.N.forEach((_, j) => (inputs['N' + j] = inputOf(c, 'N' + j, ports)));
-      return { id: c.id, type: c.type, w: c.w, h: c.h, on: c.on, knobs: c.knobs.slice(), params: { ...c.params }, inputs };
+      const L = logical(c);
+      return { id: c.id, type: c.type, w: L.w, h: L.h, on: c.on, knobs: c.knobs.slice(), params: { ...c.params }, inputs };
     }),
     edges: edges.map(({ from, out, to, inp }) => ({ from, out, to, inp })),
   };

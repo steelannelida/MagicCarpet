@@ -12,6 +12,7 @@ export default {
     const d = ROUTES.filter(([k]) => p[k] !== undefined ? p[k] : k === 'we').map(([, path]) => `<path d="${path}"/>`).join('');
     return svg(d || '<circle cx="12" cy="12" r="2"/>');
   },
+  mirrorSymbol: true,                                  // its routes are geometry: mirror them on a transposed cube
   help: 'Routes signals through the cube: pick which of W and N go to E and S (turns, splits, merges, crossings). Several routes into one output are summed. Straight runs need no cube: empty cells conduct. Off breaks every connection (outputs are 0).',
   toggle: 'off = all outputs 0',
   ports: c => ({

@@ -1,5 +1,5 @@
 // The grid view: world<->screen transforms, rendering with level of detail, hit testing.
-import { defOf, portsOf, knobsOf, inputOf } from '../model/cube.js';
+import { defOf, portsOf, gridPorts, knobsOf, inputOf, logical, toLogical } from '../model/cube.js';
 import { hsl, catHue, typeColor, text, fitText, drawSymbol, symbolOf, nameOf, drawArcKnob, drawNumberKnob, drawStaff, knobGeom } from './draw.js';
 
 export const LOD = { tiny: 14, symbol: 24, full: 48 };
@@ -40,16 +40,18 @@ export class View {
     const base = { c, def, cell, cx: o.cx, cy: o.cy };
     if (s >= LOD.symbol) {
       // input triangles of connected ports
-      if (o.cx === 0 && fx < 0.17 && Math.abs(fy - 0.5) < 0.17 && app.edgeInto.has(c.id + ':W' + o.cy)) return { ...base, kind: 'input', port: 'W' + o.cy };
-      if (o.cy === 0 && fy < 0.17 && Math.abs(fx - 0.5) < 0.17 && app.edgeInto.has(c.id + ':N' + o.cx)) return { ...base, kind: 'input', port: 'N' + o.cx };
+      const pw = toLogical(c, 'W' + o.cy), pn = toLogical(c, 'N' + o.cx);      // ports are named logically
+      if (o.cx === 0 && fx < 0.17 && Math.abs(fy - 0.5) < 0.17 && app.edgeInto.has(c.id + ':' + pw)) return { ...base, kind: 'input', port: pw };
+      if (o.cy === 0 && fy < 0.17 && Math.abs(fx - 0.5) < 0.17 && app.edgeInto.has(c.id + ':' + pn)) return { ...base, kind: 'input', port: pn };
     }
     if (full) {
       if (o.cx === c.w - 1 && o.cy === 0 && fx > 0.8 && fy < 0.2) return { ...base, kind: 'led' };
       if (app.selection.has(c.id) && app.selection.size === 1 && o.cx === c.w - 1 && o.cy === c.h - 1 && fx > 0.82 && fy > 0.82) return { ...base, kind: 'resize' };
-      const b = def.buttons && def.buttons(c).find(b => b.cell[0] === o.cx && b.cell[1] === o.cy && fx >= b.rect[0] && fx < b.rect[2] && fy >= b.rect[1] && fy < b.rect[3]);
+      const [lx, ly] = c.tr ? [o.cy, o.cx] : [o.cx, o.cy];                     // knobs and buttons sit in logical cells
+      const b = def.buttons && def.buttons(logical(c)).find(b => b.cell[0] === lx && b.cell[1] === ly && fx >= b.rect[0] && fx < b.rect[2] && fy >= b.rect[1] && fy < b.rect[3]);
       if (b) return { ...base, kind: 'button', b };
       const ks = knobsOf(c);
-      const i = ks.findIndex(k => (k.cell[0] === o.cx || k.ui === 'staff') && k.cell[1] === o.cy && k.ui !== 'none'   // a staff spans the row
+      const i = ks.findIndex(k => (k.cell[0] === lx || k.ui === 'staff') && k.cell[1] === ly && k.ui !== 'none'   // a staff spans the row
         && (!k.part || (fx >= k.part[0] && fx < k.part[1])));                                                           // a part of the cell
       if (i >= 0) {
         const k = ks[i];
@@ -95,12 +97,16 @@ export class View {
 
   sleeping(c) {
     if (!this.app.stats) return false;
+    c = logical(c);
     for (let i = 0; i < c.h; i++) { const l = this.live(c.id, 'E' + i); if (!l || l.mn !== l.mx) return false; }
     for (let j = 0; j < c.w; j++) { const l = this.live(c.id, 'S' + j); if (!l || l.mn !== l.mx) return false; }
     return true;
   }
 
-  cellRect(c, i, j) { return { x: this.sx(c.x + i), y: this.sy(c.y + j), s: this.s }; }
+  // A logical cell of a cube on screen (transposed cubes swap the indices).
+  cellRect(c, i, j) { if (c.tr) [i, j] = [j, i]; return { x: this.sx(c.x + i), y: this.sy(c.y + j), s: this.s }; }
+  // Custom drawing assumes the logical layout: transposed cubes of more than one cell skip it (knobs still draw).
+  drawsCustom(c, def) { return !!def.draw && !(c.tr && (c.w > 1 || c.h > 1)); }
 
   drawCube(c) {
     const g = this.g, def = defOf(c.type), s = this.s, hue = catHue(def);
@@ -113,6 +119,9 @@ export class View {
     if (!c.on) g.setLineDash([4, 3]);
     g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); g.setLineDash([]);
     if (s >= LOD.symbol) this.drawOutputMarks(c, c.on ? 1 : 0.45);
+    if (c.tr && s >= LOD.symbol) {                                            // transposed: a diagonal in the bottom-left corner
+      g.strokeStyle = hsl(hue, 50, 60, 0.8); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 2, y + h - s * 0.16); g.lineTo(x + s * 0.16, y + h - 2); g.stroke();
+    }
     const symColor = hsl(hue, c.on ? 70 : 15, c.on ? (asleep ? 45 : 70) : 40);
     const knobs = knobsOf(c);
     if (s < LOD.full) {
@@ -129,14 +138,17 @@ export class View {
       if (k.ui === 'number') drawNumberKnob(g, r, k, v, hue, dim); else drawArcKnob(g, r, k, v, hue, dim);
       if (k.name && (k.cell[0] || k.cell[1] || c.w > 1 || c.h > 1)) fitText(g, k.name, r.x + s / 2, r.y + s * 0.27, s * 0.09, s * 0.9, hsl(hue, 25, 55, dim));
     });
-    if (!knobs.some(k => k.ui !== 'none' && k.cell[0] === 0 && k.cell[1] === 0) && !def.draw) {
+    const custom = this.drawsCustom(c, def);
+    if (!knobs.some(k => k.ui !== 'none' && k.cell[0] === 0 && k.cell[1] === 0) && !custom) {
       const m = Math.min(w, h);
-      drawSymbol(g, symbolOf(def, c), x + m / 2, y + m * 0.54, m * 0.46, symColor);
+      const sx = x + m / 2, sy = y + m * 0.54;
+      if (c.tr && def.mirrorSymbol) { g.save(); g.translate(sx, sy); g.transform(0, 1, 1, 0, 0, 0); drawSymbol(g, symbolOf(def, c), 0, 0, m * 0.46, symColor); g.restore(); }
+      else drawSymbol(g, symbolOf(def, c), sx, sy, m * 0.46, symColor);
     }
-    if (def.draw) def.draw(g, c, ui);
+    if (custom) def.draw(g, logical(c), ui);
     // title strip: symbol + name, LED
     drawSymbol(g, symbolOf(def, c), x + s * 0.12, y + s * 0.11, s * 0.15, symColor);
-    fitText(g, nameOf(def, c).toUpperCase(), x + s * 0.22, y + s * 0.11, s * 0.095, (w - s * 0.36), hsl(hue, 35, c.on ? 72 : 40), 'left');
+    fitText(g, (c.tr ? '⤡ ' : '') + nameOf(def, c).toUpperCase(), x + s * 0.22, y + s * 0.11, s * 0.095, (w - s * 0.36), hsl(hue, 35, c.on ? 72 : 40), 'left');
     const lx = x + w - s * 0.1, ly = y + s * 0.1;
     g.beginPath(); g.arc(lx, ly, s * 0.04, 0, 7);
     g.fillStyle = c.on ? hsl(hue, 90, 60) : hsl(hue, 10, 25); g.fill();
@@ -148,9 +160,9 @@ export class View {
 
   // Declared outputs (not pass-throughs): a small type-coloured tab pointing out of the edge.
   drawOutputMarks(c, a) {
-    const g = this.g, s = this.s, ports = portsOf(c), hw = s * 0.07, d = s * 0.06;
+    const g = this.g, s = this.s, ports = gridPorts(c), hw = s * 0.07, d = s * 0.06;
     const mark = (port, side, i) => {
-      g.fillStyle = typeColor(this.app.types.get(c.id + ':' + port), 58, a); g.beginPath();
+      g.fillStyle = typeColor(this.app.types.get(c.id + ':' + toLogical(c, port)), 58, a); g.beginPath();
       if (side === 'E') { const ex = this.sx(c.x + c.w), my = this.sy(c.y + i) + s / 2; g.moveTo(ex - d, my - hw); g.lineTo(ex, my); g.lineTo(ex - d, my + hw); }
       else { const ey = this.sy(c.y + c.h), mx = this.sx(c.x + i) + s / 2; g.moveTo(mx - hw, ey - d); g.lineTo(mx, ey); g.lineTo(mx + hw, ey - d); }
       g.closePath(); g.fill();
@@ -181,7 +193,7 @@ export class View {
     const app = this.app, g = this.g, s = this.s;
     const to = app.project.cubes.get(e.to);
     if (!to) return;
-    const row = e.inp[0] === 'W', idx = +e.inp.slice(1);
+    const row = e.ginp[0] === 'W', idx = +e.ginp.slice(1);
     const cx = row ? to.x : to.x + idx, cy = row ? to.y + idx : to.y;
     const type = app.types.get(e.from + ':' + e.out);
     if (e.gap) this.drawSpan(e, row, cx, cy, type);

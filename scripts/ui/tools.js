@@ -1,6 +1,6 @@
 // Pointer interaction on the grid: tools (select, paint, erase, tile, wire, insert, pan) and direct manipulation
 // (knobs, input gain, on/off, move, resize/fill, placing pasted cubes).
-import { newCube, newId, clone, knobsOf, inputOf, portsOf, defOf, paramDefs as paramDefsOf } from '../model/cube.js';
+import { newCube, newId, clone, knobsOf, inputOf, gridPorts, resizeRange, defOf, paramDefs as paramDefsOf } from '../model/cube.js';
 import { knobFraction, fromFraction, parseValue, formatKnob, noteName } from './draw.js';
 import { LOD } from './view.js';
 
@@ -374,7 +374,7 @@ export function initTools(app) {
 
   // ---- resize handle: resizable axes resize; fixed axes fill with copies (like a spreadsheet fill handle)
   function resizePlan(c, cell) {
-    const def = defOf(c.type), r = def.resize || {}, tw = Math.max(1, cell.x - c.x + 1), th = Math.max(1, cell.y - c.y + 1);
+    const r = resizeRange(c), tw = Math.max(1, cell.x - c.x + 1), th = Math.max(1, cell.y - c.y + 1);
     const w = r.w ? Math.min(r.w[1], Math.max(r.w[0], tw)) : c.w, h = r.h ? Math.min(r.h[1], Math.max(r.h[0], th)) : c.h;
     const nx = r.w ? 1 : Math.max(1, Math.floor(tw / c.w)), ny = r.h ? 1 : Math.max(1, Math.floor(th / c.h));
     const self = new Set([c.id]), cmds = [], ghosts = [];
@@ -462,17 +462,17 @@ export function initTools(app) {
       const p = c[A.pos], n = c[A.size];
       if (p >= at) cmds.push({ op: 'move', id: c.id, x: c.x + (axis === 'x'), y: c.y + (axis === 'y') });
       else if (p + n > at) {
-        const r = (defOf(c.type).resize || {})[A.size];
+        const r = resizeRange(c)[A.size];
         if (!r || n + 1 > r[1]) { app.toast(`cannot insert: ${defOf(c.type).name} spans the line`); return false; }
         cmds.push({ op: 'resize', id: c.id, w: c.w + (axis === 'x'), h: c.h + (axis === 'y') });
       }
     }
     for (const e of app.edges) {
-      if (e.out[0] !== A.out) continue;
+      if (e.gout[0] !== A.out) continue;
       const from = app.project.cubes.get(e.from);
       if (from[A.pos] + from[A.size] !== at) continue;
-      if (portsOf(from)[e.out[0]][+e.out.slice(1)]) continue;            // declared outputs conduct across the new empty cell
-      const i = +e.out.slice(1), x = axis === 'x' ? at : from.x + i, y = axis === 'x' ? from.y + i : at;
+      if (gridPorts(from)[e.gout[0]][+e.gout.slice(1)]) continue;        // declared outputs conduct across the new empty cell
+      const i = +e.gout.slice(1), x = axis === 'x' ? at : from.x + i, y = axis === 'x' ? from.y + i : at;
       cmds.push({ op: 'add', cube: { ...newCube('routing/through', { params: { we: false, ws: false, ne: false, ns: false, [A.wire]: true } }), x, y } });
     }
     app.exec(`insert ${axis === 'x' ? 'column' : 'row'}`, { op: 'batch', cmds });
@@ -486,7 +486,7 @@ export function initTools(app) {
       if (p > at) cmds.push({ op: 'move', id: c.id, x: c.x - (axis === 'x'), y: c.y - (axis === 'y') });
       else if (p + n > at) {
         if (n === 1) { cmds.push({ op: 'remove', id: c.id }); continue; }
-        const r = (defOf(c.type).resize || {})[A.size];
+        const r = resizeRange(c)[A.size];
         if (!r || n - 1 < r[0]) { app.toast(`cannot delete: ${defOf(c.type).name} spans it`); return false; }
         cmds.push({ op: 'resize', id: c.id, w: c.w - (axis === 'x'), h: c.h - (axis === 'y') });
       }

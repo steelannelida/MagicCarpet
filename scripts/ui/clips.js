@@ -1,7 +1,7 @@
 // Clip operations on the grid: split at the cursor, join neighbours. Any cube with cut()/join() is a clip.
 import { newId, clone, defOf } from '../model/cube.js';
 
-const isClip = c => { const d = c && defOf(c.type); return !!(d && d.cut && d.join); };
+const isClip = c => { const d = c && defOf(c.type); return !!(d && d.cut && d.join) && !c.tr; };   // transposed clips: not yet
 
 const MAX_TAKES = 8;
 

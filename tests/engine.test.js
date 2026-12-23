@@ -87,3 +87,12 @@ test('engine: an armed clip under transport → clock → sequencer sends its ta
   assert(out.length >= 1 && out[0].type === 'take' && out[0].id === cubes[5].id, 'a take: ' + JSON.stringify(out.map(m => m.type)));
   approx(out[0].pts[0][1], 0.75, 1e-12, 'recorded W');
 });
+
+test('engine: a transposed cube processes its input from above and outputs below', () => {
+  const a = newCube('test/const', { x: 0, y: 0, knobs: [0.5] }), b = newCube('routing/gain', { x: 1, y: 0, knobs: [6.0206], tr: true });
+  a.x = 1; a.y = 0; b.y = 1;                                            // the const sits above the transposed gain
+  const src = newCube('routing/through', { x: 1, y: 0, params: { we: false, ws: true, ne: false, ns: false } });
+  const { e } = engineFor([newCube('test/const', { x: 0, y: 0, knobs: [0.5] }), src, b]);
+  run(e);
+  approx(e.cubes.get(b.id).E[0][127], 1, 1e-3, 'W (from above) × 2');
+});
