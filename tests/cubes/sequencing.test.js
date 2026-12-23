@@ -2,9 +2,8 @@
 import { test, assert, approx, eqArr, finiteAll } from '../harness.js';
 import { runCube, constant, ramp } from '../helpers.js';
 
-test('sequencing/sequencer: equal steps get equal shares of the cycle', () => {
-  const period = 800, r = runCube('sequencing/sequencer', { w: 4, inputs: { W0: ramp(period) }, n: 1600 });
-  // sample 150 of the cycle: position 151/800 -> step 0 (0..200], local 151/200
+test('sequencing/sequencer: cycle mode splits one ramp into equal steps', () => {
+  const period = 800, r = runCube('sequencing/sequencer', { w: 4, params: { mode: 'cycle' }, inputs: { W0: ramp(period) }, n: 1600 });
   approx(r.S[0][150], 151 / 200, 1e-9, 'step 0 local');
   assert(r.S[1][150] === 0 && r.S[3][150] === 0, 'others silent');
   approx(r.S[2][450], (451 - 400) / 200, 1e-9, 'step 2 local');
@@ -12,12 +11,23 @@ test('sequencing/sequencer: equal steps get equal shares of the cycle', () => {
   approx(r.E[0][450], 451 / 800, 1e-12, 'E passes W');
 });
 
-test('sequencing/sequencer: lengths are relative and 0 skips', () => {
-  const r = runCube('sequencing/sequencer', { w: 3, knobs: [1, 0, 3], inputs: { W0: ramp(400) }, n: 400 });
-  // total 4: step 0 = (0,100], step 1 skipped, step 2 = (100,400]
-  assert(r.S[0][50] > 0 && r.S[1][50] === 0, 'step 0 first');
-  for (let i = 0; i < 400; i++) assert(r.S[1][i] === 0, 'step 1 never plays');
-  approx(r.S[2][249], (250 - 100) / 300, 1e-9, 'step 2 local');
+test('sequencing/sequencer: step mode plays one step per ramp and wraps', () => {
+  const r = runCube('sequencing/sequencer', { w: 3, inputs: { W0: ramp(100) }, n: 400 });
+  approx(r.S[0][49], 0.5, 1e-9, 'first ramp: step 0 gets the ramp');
+  approx(r.S[1][149], 0.5, 1e-9, 'second ramp: step 1');
+  approx(r.S[2][249], 0.5, 1e-9, 'third ramp: step 2');
+  approx(r.S[0][349], 0.5, 1e-9, 'wraps to step 0');
+  assert(r.S[1][49] === 0 && r.S[0][149] === 0, 'one at a time');
+});
+
+test('sequencing/sequencer: a ramp on N plays that step; solo silences the others', () => {
+  const N1 = i => (i >= 20 && i < 40 ? 0.3 : 0);
+  const r = runCube('sequencing/sequencer', { w: 3, inputs: { W0: ramp(100), N1 }, n: 100 });
+  approx(r.S[1][30], 0.3, 1e-12, 'N passes to its step');
+  assert(r.S[0][30] === 0, 'solo: step 0 silenced');
+  approx(r.S[0][50], 0.51, 1e-9, 'back to normal');
+  const m = runCube('sequencing/sequencer', { w: 3, params: { solo: false }, inputs: { W0: ramp(100), N1 }, n: 100 });
+  assert(m.S[0][30] > 0 && m.S[1][30] === 0.3, 'without solo both play');
 });
 
 test('sequencing/sequencer: idle when W is 0, silent when off', () => {

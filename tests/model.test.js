@@ -157,5 +157,6 @@ test('model: port signature in letter notation', () => {
   assert(sig('routing/gain') === 'W*E*NL', 'gain, got ' + sig('routing/gain'));
   assert(sig('oscillators/square') === 'WOEANL', 'square, got ' + sig('oscillators/square'));
   assert(sig('envelopes/timer') === 'WTETNLSRT', 'timer, got ' + sig('envelopes/timer'));
-  assert(sig('time/clock').startsWith('E'), 'clock has no W input');
+  assert(sig('time/clock') === 'WTERNL', 'clock, got ' + sig('time/clock'));
+  assert(sig('time/transport') === 'ET', 'transport, got ' + sig('time/transport'));
 });

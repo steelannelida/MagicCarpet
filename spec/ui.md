@@ -50,6 +50,7 @@
 - Staff knob: drag the staff vertically for pitch (6 px per semitone); with several cubes of the same type selected, all of them move by the same interval (group transpose). ⌘+drag sideways sets a note step's offset, in sixteenths (Shift: 32nds). A click does nothing (the LED toggles on/off). The title and readout strips move the cube like its body.
 - Input triangle: click mutes/unmutes, drag sets gain, double-click resets. Gain is unlimited (also when typed in the inspector); the drag is pseudo-logarithmic: fine near 0, about ±1 at 100 px and ±200 at 400 px (Shift = 1/10), rounded to 3 significant digits.
 - LED: click toggles on/off; O toggles the selection.
+- Cube buttons (e.g. the transport's ▶ ■): a click acts at once and is not recorded in the history.
 - Edits never reset sound; every edit is an undoable step (see [storage.md](storage.md)).
 
 ## Clips

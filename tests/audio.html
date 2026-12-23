@@ -6,15 +6,22 @@ import { Project, topology } from '../scripts/model/project.js';
 import { newCube } from '../scripts/model/cube.js';
 const out = [], fail = m => { out.push('FAIL ' + m); };
 const step = () => {};
+// transport (playing) → clock at 120 BPM → 2:1 → 8-step sequencer at x = 4: one step per 0.25 s.
+// The insulator keeps the clock's bar output (row 1) out of the voice row.
+const header = add => {
+  add('time/transport', 0, 0, { knobs: [1] });
+  add('time/clock', 2, 0, { knobs: [120, 4] });
+  add('time/ratio', 3, 0, { knobs: [2, 1] });
+  add('routing/insulator', 3, 1);
+  add('sequencing/sequencer', 4, 0);
+};
 try {
   const sr = 48000, secs = 2.5, notes = [60, 64, 67, 72, 67, 64, 62, 59];
   const p = new Project(), add = (type, x, y, o = {}) => { const c = newCube(type, { x, y, ...o }); p.cubes.set(c.id, c); return c; };
-  add('time/clock', 0, 0, { knobs: [120] });
-  add('time/ratio', 1, 0, { knobs: [1, 4] });
-  add('sequencing/sequencer', 2, 0);
-  notes.forEach((m, j) => add('sequencing/note', 2 + j, 1, { knobs: [m] }));
-  add('oscillators/sine', 10, 1);
-  add('io/out', 11, 1, { knobs: [-6, -60] });
+  header(add);
+  notes.forEach((m, j) => add('sequencing/note', 4 + j, 1, { knobs: [m] }));
+  add('oscillators/sine', 12, 1);
+  add('io/out', 13, 1, { knobs: [-6, -60] });
   const ctx = new OfflineAudioContext(2, sr * secs, sr);
   step('context');
   await ctx.audioWorklet.addModule('../scripts/engine/worklet.js');
@@ -41,12 +48,10 @@ try {
 try {
   const sr = 48000, secs = 2.5, notes = [60, 64, 67, 72, 67, 64, 62, 59];
   const p = new Project(), add = (type, x, y, o = {}) => { const c = newCube(type, { x, y, ...o }); p.cubes.set(c.id, c); return c; };
-  add('time/clock', 0, 0, { knobs: [120] });
-  add('time/ratio', 1, 0, { knobs: [1, 4] });
-  add('sequencing/sequencer', 2, 0);
-  add('sequencing/clip', 2, 1, { w: 8, params: { notes: notes.map((m, j) => ({ t: j, d: 1, p: m, v: 0 })) } });
-  add('oscillators/sine', 10, 1);
-  add('io/out', 11, 1, { knobs: [-6, -60] });
+  header(add);
+  add('sequencing/clip', 4, 1, { w: 8, params: { notes: notes.map((m, j) => ({ t: j, d: 1, p: m, v: 0 })) } });
+  add('oscillators/sine', 12, 1);
+  add('io/out', 13, 1, { knobs: [-6, -60] });
   const ctx = new OfflineAudioContext(2, sr * secs, sr);
   await ctx.audioWorklet.addModule('../scripts/engine/worklet.js');
   const node = new AudioWorkletNode(ctx, 'cubegrid', { numberOfInputs: 1, outputChannelCount: [2], processorOptions: { topo: topology(p) } });

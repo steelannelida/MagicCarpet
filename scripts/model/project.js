@@ -11,6 +11,7 @@ const MIGRATE = {
   'time/multiply': c => ratio(c, (c.knobs || [])[0] || 2, 1),
   'time/divide': c => ratio(c, 1, (c.knobs || [])[0] || 4),
   'sequencing/constant': c => ({ ...c, type: 'envelopes/constant' }),
+  'sequencing/sequencer': c => (c.params && c.params.mode ? c : { ...c, params: { ...c.params, mode: 'cycle' }, knobs: [] }),   // had step lengths
   'time/ratio': c => (c.params && 'num' in c.params ? ratio(c, c.params.num, c.params.den || 1) : c),   // N:M were params
 };
 

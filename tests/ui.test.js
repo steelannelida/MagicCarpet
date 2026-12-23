@@ -71,26 +71,28 @@ await test('select tool: click selects, rectangle selects, move', async () => {
 });
 
 await test('knob drag changes the value as one step', async () => {
-  const seq = cubeAt(1, 0), before = app.history.index;
-  const a = at(1, 0, 0.5, 0.54);
+  const g = { ...app.newCube('routing/gain'), x: 0, y: 9 };
+  app.exec('add', { op: 'add', cube: g });
+  const before = app.history.index, a = at(0, 9, 0.5, 0.54);
   ptr('pointerdown', a);
   for (let i = 1; i <= 5; i++) ptr('pointermove', { clientX: a.clientX, clientY: a.clientY - i * 10 });
   ptr('pointerup', { clientX: a.clientX, clientY: a.clientY - 50 });
   await sleep(10);
-  assert(seq.knobs[0] > 1, 'length increased: ' + seq.knobs[0]);
+  assert(app.project.cubes.get(g.id).knobs[0] > 0, 'gain increased: ' + app.project.cubes.get(g.id).knobs[0]);
   assert(app.history.index === before + 1, 'one entry');
-  app.undo(); assert(seq.knobs[0] === 1 || app.project.cubes.get(seq.id).knobs[0] === 1, 'undo knob');
+  app.undo(); assert(app.project.cubes.get(g.id).knobs[0] === 0, 'undo knob');
 });
 
 await test('double-click resets a knob; ⌘+double-click opens the value box', async () => {
-  const seq = cubeAt(1, 0), p = at(1, 0, 0.5, 0.54);
-  app.exec('k', { op: 'setKnob', id: seq.id, i: 0, value: 3 });
+  const g = cubeAt(0, 9), p = at(0, 9, 0.5, 0.54);
+  app.exec('k', { op: 'setKnob', id: g.id, i: 0, value: 3 });
   cv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, ...p })); await sleep(5);
-  assert(app.project.cubes.get(seq.id).knobs[0] === 1, 'back to default: ' + app.project.cubes.get(seq.id).knobs[0]);
+  assert(app.project.cubes.get(g.id).knobs[0] === 0, 'back to default: ' + app.project.cubes.get(g.id).knobs[0]);
   cv.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, metaKey: true, ...p })); await sleep(5);
   const box = doc.getElementById('knob-edit');
   assert(!box.hidden, 'value box open');
   box.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); cv.focus();
+  app.exec('remove', { op: 'remove', id: g.id });
 });
 
 await test('staff click does not bypass; the LED does', async () => {
@@ -167,7 +169,6 @@ await test('resize a variable-size cube', async () => {
   app.selection = new Set([seq.id]); app.emit('select');
   await dragCells([8, 0, 0.92, 0.92], [10, 0, 0.5, 0.5]);
   assert(app.project.cubes.get(seq.id).w === 10, 'width 10, got ' + app.project.cubes.get(seq.id).w);
-  assert(app.project.cubes.get(seq.id).knobs.length === 10, 'knobs follow');
 });
 
 await test('input triangle: click mutes, double-click resets', async () => {
@@ -329,6 +330,20 @@ await test('clips: a row of note steps becomes one clip', async () => {
   const c = cubeAt(40, 7);
   assert(c.type === 'sequencing/clip' && c.w === 3, 'clip of 3');
   assert(JSON.stringify(c.params.notes.map(n => [n.t, n.d, n.p])) === '[[0,1,60],[1,1,67],[2,1,67]]', JSON.stringify(c.params.notes));
+});
+
+await test('transport buttons play, pause and stop without touching the history', async () => {
+  app.newProject(); app.view.s = 72; app.view.ox = 20; app.view.oy = 20;
+  add('time/transport', 0, 0);
+  const t = cubeAt(0, 0), undo = app.history.index;
+  app.setTool('select');
+  await click(0, 0, 0.25, 0.6);
+  assert(t.knobs[0] === 1, 'play: run = ' + t.knobs[0]);
+  await click(0, 0, 0.25, 0.6);
+  assert(t.knobs[0] === 2, 'pause: run = ' + t.knobs[0]);
+  await click(0, 0, 0.75, 0.6);
+  assert(t.knobs[0] === 0, 'stop: run = ' + t.knobs[0]);
+  assert(app.history.index === undo, 'not recorded');
 });
 
 await test('toolbar hover describes the tool', async () => {

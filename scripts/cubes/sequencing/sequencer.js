@@ -1,35 +1,47 @@
-import { port, knob, fill, fmt, svg } from '../lib.js';
+import { fill, isTrigger, svg } from '../lib.js';
 
-// Multistep sequencer: as the W ramp goes from 0 to 1, each step in turn sends its own (0,1] ramp down its S.
+// Multistep sequencer. step mode: each W ramp plays the next step (sent down its S); cycle mode: one W ramp runs
+// through all steps. A ramp on N_k plays step k directly.
 export default {
   type: 'sequencing/sequencer', name: 'Sequencer', category: 'sequencing',
   synonyms: ['step sequencer', 'multistep', 'steps', 'seq'],
   symbol: svg('<rect x="3" y="8" width="4" height="8"/><rect x="10" y="8" width="4" height="8"/><rect x="17" y="8" width="4" height="8"/><path d="M3 19h18"/>'),
-  help: 'As the W ramp runs from 0 to 1 the steps play in turn: the playing step sends a (0,1] ramp down its S, the others send 0. '
-    + 'Each step\'s knob (plus its N input) sets its relative length; 0 skips the step. E passes W on. Resize to change the number of steps.',
+  help: 'Plays its steps in turn, each sending a (0,1] ramp down its S while it plays. Step mode: each ramp on W (a beat) plays the next step. Cycle mode: one ramp on W runs through all the steps. '
+    + 'A ramp on a step\'s N plays that step directly (and, with solo, silences the others). E passes W on. Resize to change the number of steps.',
   size: { w: 8, h: 1 }, resize: { w: [1, 32], h: [1, 1] },
   toggle: 'off = all steps silent, W passes to E',
-  ports: c => ({ W: ['ramp'], N: fill(c.w, 'level'), E: ['ramp'], S: fill(c.w, 'ramp') }),
-  knobs: c => fill(c.w, j => knob(j, 0, { name: 'length', min: 0, max: 4, def: 1, step: 0.05, fmt: fmt.x })),
-  init: c => ({ len: new Float64Array(c.w) }),
+  ports: c => ({ W: ['ramp'], N: fill(c.w, 'ramp'), E: ['ramp'], S: fill(c.w, 'ramp') }),
+  params: [
+    { key: 'mode', name: 'mode', type: 'enum', def: 'step', options: [{ value: 'step', label: 'one step per ramp' }, { value: 'cycle', label: 'all steps per ramp' }] },
+    { key: 'solo', name: 'N silences others', type: 'bool', def: true },
+  ],
+  variants: [
+    { name: 'Sequencer', params: { mode: 'step' } },
+    { name: 'Sequencer (cycle)', params: { mode: 'cycle' }, synonyms: ['bar', 'pattern'] },
+  ],
+  init: () => ({ step: 0, prev: 0 }),
   process(c, n) {
-    const W = c.W[0], w = c.w, len = c.state.len;
+    const st = c.state, W = c.W[0], w = c.w, cycle = c.params.mode === 'cycle', solo = c.params.solo;
     for (let i = 0; i < n; i++) {
-      const x = W[i], t = i / n;
-      let total = 0;
-      for (let j = 0; j < w; j++) { const L = c.k0[j] + (c.k[j] - c.k0[j]) * t + c.N[j][i]; len[j] = L > 0 ? L : 0; total += len[j]; }
+      const x = W[i];
       let active = -1, local = 0;
-      if (x > 0 && total > 0) {
-        const pos = Math.min(x, 1) * total;
-        let cum = 0;
-        for (let j = 0; j < w; j++) {
-          if (len[j] > 0 && pos <= cum + len[j]) { active = j; local = (pos - cum) / len[j]; break; }
-          cum += len[j];
+      if (x > 0) {
+        if (cycle) {
+          const pos = Math.min(x, 1) * w;
+          active = Math.min(w - 1, Math.ceil(pos) - 1); local = pos - active;
+          if (active < 0) { active = 0; local = pos; }
+        } else {
+          if (st.prev <= 0) st.step = 0; else if (isTrigger(st.prev, x)) st.step = (st.step + 1) % w;
+          active = st.step; local = x;
         }
-        if (active < 0) { for (let j = w - 1; j >= 0; j--) if (len[j] > 0) { active = j; local = 1; break; } }
-        if (local <= 0) local = Number.MIN_VALUE;
+      } else st.step = 0;
+      st.prev = x;
+      let any = false;
+      for (let j = 0; j < w; j++) if (c.N[j][i] > 0) { any = true; break; }
+      for (let j = 0; j < w; j++) {
+        const v = c.N[j][i];
+        c.S[j][i] = v > 0 ? v : any && solo ? 0 : j === active ? local : 0;
       }
-      for (let j = 0; j < w; j++) c.S[j][i] = j === active ? local : 0;
       c.E[0][i] = x;
     }
   },

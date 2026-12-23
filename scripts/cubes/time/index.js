@@ -1,4 +1,5 @@
 // Cubes of the 'time' category. Add each cube module here.
+import transport from './transport.js';
 import clock from './clock.js';
 import ratio from './ratio.js';
 import rt2ramp from './rt2ramp.js';
@@ -12,6 +13,7 @@ import scale from './scale.js';
 import reverse from './reverse.js';
 
 export default [
+  transport,
   clock,
   ratio,
   rt2ramp,

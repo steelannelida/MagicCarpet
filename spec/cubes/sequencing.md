@@ -2,9 +2,12 @@
 
 ## Sequencer · `sequencing/sequencer` · K×1, K = 1..32 (default 8)
 
-- Knob per step: `length` 0..4, default 1 (relative length; 0 skips the step). `N_j` adds to step j's length.
-- `W0` is the cycle ramp. While `W0 > 0`, the cycle is split into steps in proportion to their lengths; the playing step's `S_j` is its position within the step, in `(0,1]`; the other `S` are 0. When `W0 = 0` or all lengths are 0, every `S` is 0.
-- `E0 = W0`.
+- `W0` ramp, `N_j` ramps, `E0 = W0`, `S_j` ramps. No knobs.
+- Param `mode`:
+  - `step` (default): each ramp on `W0` plays the next step: `S_active = W0`. `W0` turning on starts at step 0; each restart of `W0` moves on one step, wrapping after the last. `W0 = 0` resets to step 0.
+  - `cycle`: one ramp on `W0` runs through all steps in equal parts; the playing step's `S_j` is its position within the step, in `(0,1]`.
+- `N_j > 0` plays step j directly: `S_j = N_j`. Param `solo` (default on): while any `N_j > 0`, the steps without N are silent; off: they keep playing.
+- Other `S` are 0. Variants: Sequencer (step), Sequencer (cycle). Old sequencers (with step-length knobs) load in cycle mode.
 - Off: every `S` is 0, `E0 = W0`.
 
 ## Note step · `sequencing/note` · K×1, K = 1..16 (default 1)

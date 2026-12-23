@@ -46,6 +46,8 @@ export class View {
     if (full) {
       if (o.cx === c.w - 1 && o.cy === 0 && fx > 0.8 && fy < 0.2) return { ...base, kind: 'led' };
       if (app.selection.has(c.id) && app.selection.size === 1 && o.cx === c.w - 1 && o.cy === c.h - 1 && fx > 0.82 && fy > 0.82) return { ...base, kind: 'resize' };
+      const b = def.buttons && def.buttons(c).find(b => b.cell[0] === o.cx && b.cell[1] === o.cy && fx >= b.rect[0] && fx < b.rect[2] && fy >= b.rect[1] && fy < b.rect[3]);
+      if (b) return { ...base, kind: 'button', b };
       const ks = knobsOf(c);
       const i = ks.findIndex(k => (k.cell[0] === o.cx || k.ui === 'staff') && k.cell[1] === o.cy && k.ui !== 'none'   // a staff spans the row
         && (!k.part || (fx >= k.part[0] && fx < k.part[1])));                                                           // a part of the cell

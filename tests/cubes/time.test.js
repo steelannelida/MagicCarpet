@@ -3,20 +3,36 @@ import { test, assert, approx, eqArr, finiteAll } from '../harness.js';
 import { runCube, constant, ramp } from '../helpers.js';
 
 const sr48 = 48000;
-test('time/clock: one ramp per beat, first sample is one increment', () => {
-  const r = runCube('time/clock', { knobs: [120], n: 48000 });
-  const inc = 2 / sr48;
-  approx(r.E[0][0], inc, 1e-12, 'first sample');
+const secs = (start = 0) => i => (i < start ? 0 : (i - start + 1) / sr48);   // time from a transport
+
+test('time/clock: one beat ramp per beat and one bar ramp per bar, from time on W', () => {
+  const r = runCube('time/clock', { knobs: [120, 4], inputs: { W0: secs() }, n: 48000 });
+  approx(r.E[0][0], 2 / sr48, 1e-12, 'first sample');
   let drops = 0;
   for (let i = 1; i < r.E[0].length; i++) { assert(r.E[0][i] > 0 && r.E[0][i] <= 1, 'in (0,1]'); if (r.E[0][i] < r.E[0][i - 1]) drops++; }
   assert(drops === 1 || drops === 2, 'two beats in a second, drops ' + drops);
+  approx(r.E[1][23999], 0.25, 1e-9, 'one beat is a quarter bar');
 });
 
-test('time/clock: N0 adds BPM; off stops and resets', () => {
-  const r = runCube('time/clock', { knobs: [60], inputs: { N0: constant(60) }, n: 256 });
+test('time/clock: stands still without time; N adds BPM; follows a seek', () => {
+  const still = runCube('time/clock', { n: 256 });
+  assert(still.E[0].every(v => v === 0) && still.E[1].every(v => v === 0), 'no time: no ramps');
+  const r = runCube('time/clock', { knobs: [60], inputs: { W0: secs(), N0: constant(60) }, n: 256 });
   approx(r.E[0][0], 2 / sr48, 1e-12, '60 + 60 BPM');
-  const off = runCube('time/clock', { on: false, n: 256 });
+  const seek = runCube('time/clock', { knobs: [120], inputs: { W0: i => (i < 100 ? (i + 1) / sr48 : 1.25 + (i - 99) / sr48) }, n: 256 });
+  approx(seek.E[0][100], wrapTo(2.5 + 2 / sr48), 1e-9, 'after the seek: beat position from W');
+  const off = runCube('time/clock', { on: false, inputs: { W0: secs() }, n: 256 });
   assert(off.E[0].every(v => v === 0), 'off is 0');
+});
+const wrapTo = x => x - Math.ceil(x) + 1;
+
+test('time/transport: plays, pauses, stops and seeks', () => {
+  const play = runCube('time/transport', { knobs: [1], n: 256 });
+  approx(play.E[0][0], 1 / sr48, 1e-12, 'first sample');
+  approx(play.E[0][255], 256 / sr48, 1e-12, 'counts seconds');
+  assert(runCube('time/transport', { knobs: [0], n: 256 }).E[0].every(v => v === 0), 'stopped is 0');
+  const seek = runCube('time/transport', { knobs: [2], events: [[0, { type: 'seek', t: 3 }]], n: 256 });
+  approx(seek.E[0][200], 3, 1e-12, 'paused at the seek position');
 });
 
 test('time/ratio: xK makes K faster ramps, 0 stays 0', () => {

@@ -24,26 +24,28 @@ function builder(name) {
   return { p, add };
 }
 
-// ---- Three voices: clock -> bars -> 8-step sequencer driving bass, mid and lead rows into a stereo mixer
+// ---- Three voices: transport -> clock -> eighths -> 8-step sequencer driving bass, mid and lead rows into a stereo mixer
 function threeVoices() {
   const { p, add } = builder('Three voices');
-  add('time/clock', 0, 0, { knobs: { tempo: 120 } });
-  add('time/ratio', 1, 0, { knobs: { N: 1, M: 4 } });
-  add('sequencing/sequencer', 2, 0, { w: 8 });
+  add('time/transport', 0, 0, { knobs: { run: 1 } });                  // playing: starts with the engine
+  add('time/clock', 2, 0, { knobs: { tempo: 120 } });
+  add('time/ratio', 3, 0, { knobs: { N: 2, M: 1 } });                  // eighth notes
+  add('routing/insulator', 3, 1);                                      // keeps the bar ramp out of the bass row
+  add('sequencing/sequencer', 4, 0, { w: 8 });
   const rows = [
     [36, 36, 36, 39, 36, 36, 43, 34], [1, 0, 0, 1, 0, 1, 0, 1],
     [60, 63, 67, 70, 67, 63, 67, 60], [0, 1, 1, 0, 1, 1, 0, 1],
     [72, 72, 75, 79, 72, 70, 79, 82], [1, 0, 0, 1, 0, 0, 1, 0],
   ];
-  for (let v = 0; v < 3; v++) for (let s = 0; s < 8; s++) add('sequencing/note', 2 + s, 1 + v, { knobs: { pitch: rows[2 * v][s] }, on: !!rows[2 * v + 1][s] });
-  add('oscillators/saw', 10, 1); add('filters/svf', 11, 1, { knobs: { cutoff: 500, Q: 3 } });
-  add('oscillators/triangle', 10, 2);                                  // empty cells carry it to the mixer
-  add('oscillators/square', 10, 3); add('filters/onepole', 11, 3, { knobs: { cutoff: 2500 } });
-  const mix = add('routing/stereo', 13, 1, { h: 3 });
+  for (let v = 0; v < 3; v++) for (let s = 0; s < 8; s++) add('sequencing/note', 4 + s, 1 + v, { knobs: { pitch: rows[2 * v][s] }, on: !!rows[2 * v + 1][s] });
+  add('oscillators/saw', 12, 1); add('filters/svf', 13, 1, { knobs: { cutoff: 500, Q: 3 } });
+  add('oscillators/triangle', 12, 2);                                  // empty cells carry it to the mixer
+  add('oscillators/square', 12, 3); add('filters/onepole', 13, 3, { knobs: { cutoff: 2500 } });
+  const mix = add('routing/stereo', 15, 1, { h: 3 });
   const ks = knobsOf(mix), set = (name, row, v) => { mix.knobs[ks.findIndex(k => k.name === name && k.cell[1] === row)] = v; };
   set('volume', 0, -6); set('volume', 1, -12); set('volume', 2, -18);
   set('pan', 0, 0); set('pan', 1, -0.4); set('pan', 2, 0.4);
-  add('io/out', 15, 1, { h: 2, knobs: {} }).knobs = [-6, -6];
+  add('io/out', 17, 1, { h: 2, knobs: {} }).knobs = [-6, -6];
   return p;
 }
 

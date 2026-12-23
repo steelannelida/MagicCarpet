@@ -2,11 +2,24 @@
 
 Cubes that make, scale and convert ramps and real time.
 
-## Clock · `time/clock` · 1×1
+A chain starts with transport → clock → sequencers.
 
-- Knob `tempo` 20..300 BPM, default 120, step 1. `N0` adds to the tempo (BPM).
-- `E0` is a ramp: one `(0,1]` ramp per beat; the first sample after starting is one increment (never 0 while running); it restarts by dropping.
-- Off = stopped: `E0 = 0` and the position resets, so turning on starts at the beginning of a beat. `S0 = N0`.
+## Transport · `time/transport` · 2×1
+
+- No inputs. `E0` (time) = track time in seconds.
+- Hidden knob `run` (int, `ui: 'none'`): 0 stopped (default), 1 playing, 2 paused. Set by the cube's buttons (live, not in the undo history; saved with the project).
+- Buttons: ▶/❚❚ (cell 0, left half) plays or pauses; ■ (cell 0, right half) stops and rewinds. Dragging the time display (cell 1) sideways moves the position, 1 s per cell (Shift: ×0.1), and pauses a stopped transport.
+- Playing: the position advances by `1/sr` per sample (first sample `1/sr`); paused: it holds; stopped: it is 0. `E0` = the position.
+- Event `{type: 'seek', t}` sets the position (≥ 0).
+- Off: `E0 = 0` and the position resets.
+
+## Clock · `time/clock` · 1×2
+
+- `W0` time. Knob `tempo` 20..300 BPM, default 120, step 1 (cell 0); `N0` adds to the tempo (BPM). Knob `beats` (per bar) int 1..16, default 4 (cell 1).
+- Beat position: while `W0` runs smoothly it advances by `ΔW0 · BPM/60` (tempo changes bend it); when `W0` turns on, steps back, or jumps by more than 0.05 s (a seek) it is recomputed as `W0 · BPM/60`.
+- `E0` (beat) = `wrap01(position)`, `E1` (bar) = `wrap01(position / beats)`: ramps that are never 0 while `W0 > 0`.
+- `W0 = 0`: both outputs 0 (the clock stands still) and the position resets.
+- Off = stopped: outputs 0. `S0 = N0`.
 
 ## Ramp ratio · `time/ratio` · 1×1
 

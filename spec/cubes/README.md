@@ -18,6 +18,7 @@ Each cube type is one module (`scripts/cubes/<category>/<name>.js`) exporting an
 | `toggle` | what on/off means for this cube |
 | `init(c)`, `process(c, n, ctx)`, `bypass(c, n, ctx)` | audio: state, processing when on, processing when off |
 | `draw(g, c, ui)` | optional extra drawing at full zoom |
+| `buttons(c)` | optional clickable areas: `{name, cell, rect: [x0,y0,x1,y1] (cell fractions), knob?, value?, event?, scrub?: {port, perCell}}`. A click sets the knob live (not undoable) and/or sends the event to the engine; `scrub` areas also send `{type: 'seek', t}` while dragged sideways from the port's last value |
 
 The `help` text is what the user sees; the category files below are the spec for behaviour.
 

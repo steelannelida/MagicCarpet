@@ -113,11 +113,21 @@ export function initTools(app) {
     if (drag) try { cv.setPointerCapture(ev.pointerId); } catch {}
   });
 
+  function press(c, b) {
+    if (b.knob !== undefined && c.knobs[b.knob] !== b.value) app.applyLive({ op: 'setKnob', id: c.id, i: b.knob, value: b.value });
+    if (b.event) app.audio.sendCmd({ op: 'event', id: c.id, data: b.event });
+  }
+
   function startSelect(h, ev, px, py) {
     const base = { px, py, moved: false };
     if (h.kind === 'input') {
       const set = inputOf(h.c, h.port);
       return { ...base, kind: 'gain', c: h.c, port: h.port, g0: set.gain, gain: set.gain, u: gainToPx(set.gain), enabled: set.enabled };
+    }
+    if (h.kind === 'button') {                                   // cube buttons: live, not undoable (play, stop...)
+      const b = h.b, live = view.live(h.c.id, (b.scrub || {}).port);
+      press(h.c, b);
+      return b.scrub ? { ...base, kind: 'scrub', c: h.c, b, t0: live ? live.last : 0 } : null;
     }
     if (h.kind === 'led') { app.exec(`${h.def.name}: ${h.c.on ? 'off' : 'on'}`, { op: 'setOn', id: h.c.id, value: !h.c.on }); return null; }
     if (h.c && !ev.shiftKey && !app.selection.has(h.c.id)) { app.selection = new Set([h.c.id]); app.emit('select'); }
@@ -202,6 +212,12 @@ export function initTools(app) {
         const c = drag.c, q = 1 / (c.w * (ev.shiftKey ? 8 : 4));
         const v = Math.min(0.95, Math.max(0, Math.round((drag.o0 + (px - drag.px) / (c.w * view.s)) / q) * q));
         if (v !== drag.value) { drag.value = +v.toFixed(6); app.applyLive({ op: 'setParam', id: c.id, key: 'offset', value: drag.value }); }
+        break;
+      }
+      case 'scrub': {                                            // drag sideways: move a position (seek event)
+        if (!drag.moved) break;
+        const t = Math.max(0, drag.t0 + (px - drag.px) / view.s * drag.b.scrub.perCell * (ev.shiftKey ? 0.1 : 1));
+        app.audio.sendCmd({ op: 'event', id: drag.c.id, data: { type: 'seek', t } });
         break;
       }
       case 'gain': {
@@ -309,7 +325,7 @@ export function initTools(app) {
     else if (app.tool === 'insert') app.overlay = { line: lineAt(px, py) };
     else app.overlay = { hoverCell: view.s >= LOD.symbol ? cell : null };
     cv.style.cursor = space || app.tool === 'pan' ? 'grab'
-      : app.tool === 'select' ? ({ knob: 'ns-resize', input: 'ns-resize', led: 'pointer', resize: 'nwse-resize', body: 'move' }[h.kind] || 'default')
+      : app.tool === 'select' ? ({ knob: 'ns-resize', input: 'ns-resize', led: 'pointer', button: 'pointer', resize: 'nwse-resize', body: 'move' }[h.kind] || 'default')
       : app.tool === 'erase' ? 'not-allowed' : app.tool === 'insert' ? (lineAt(px, py).axis === 'x' ? 'col-resize' : 'row-resize') : 'crosshair';
     app.emit('hover');
   }
