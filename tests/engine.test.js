@@ -74,7 +74,7 @@ test('engine: device output is clamped to ±1 and NaN-free', () => {
 test('engine: an armed clip under transport → clock → sequencer sends its takes through the stats outbox', () => {
   const cubes = [
     newCube('time/transport', { x: 0, y: 0, knobs: [1] }),
-    newCube('time/clock', { x: 2, y: 0, knobs: [600, 4] }),           // 10 beats a second: a step every 0.1 s
+    newCube('time/clock', { x: 2, y: 0, knobs: [600] }),           // 10 beats a second: a step every 0.1 s
     newCube('routing/insulator', { x: 3, y: 1 }),
     newCube('sequencing/sequencer', { x: 4, y: 0, w: 2 }),
     newCube('test/const', { x: 3, y: 2, knobs: [0.75] }),

@@ -7,12 +7,10 @@ import { newCube } from '../scripts/model/cube.js';
 const out = [], fail = m => { out.push('FAIL ' + m); };
 const step = () => {};
 // transport (playing) → clock at 120 BPM → 2:1 → 8-step sequencer at x = 4: one step per 0.25 s.
-// The insulator keeps the clock's bar output (row 1) out of the voice row.
 const header = add => {
   add('time/transport', 0, 0, { knobs: [1] });
-  add('time/clock', 2, 0, { knobs: [120, 4] });
+  add('time/clock', 2, 0, { knobs: [120] });
   add('time/ratio', 3, 0, { knobs: [2, 1] });
-  add('routing/insulator', 3, 1);
   add('sequencing/sequencer', 4, 0);
 };
 try {

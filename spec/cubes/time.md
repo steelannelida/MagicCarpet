@@ -13,13 +13,13 @@ A chain starts with transport → clock → sequencers.
 - Event `{type: 'seek', t}` sets the position (≥ 0).
 - Off: `E0 = 0` and the position resets.
 
-## Clock · `time/clock` · 1×2
+## Clock · `time/clock` · 1×1
 
-- `W0` time. Knob `tempo` 20..300 BPM, default 120, step 1 (cell 0); `N0` adds to the tempo (BPM). Knob `beats` (per bar) int 1..16, default 4 (cell 1).
+- `W0` time. Knob `tempo` 20..300 BPM, default 120, step 1; `N0` adds to the tempo (BPM). Param `out`: `beat` (default) or `bar`; param `beats` (per bar) 1..16, default 4.
 - Beat position: while `W0` runs smoothly it advances by `ΔW0 · BPM/60` (tempo changes bend it); when `W0` turns on, steps back, or jumps by more than 0.05 s (a seek) it is recomputed as `W0 · BPM/60`.
-- `E0` (beat) = `wrap01(position)`, `E1` (bar) = `wrap01(position / beats)`: ramps that are never 0 while `W0 > 0`.
-- `W0 = 0`: both outputs 0 (the clock stands still) and the position resets.
-- Off = stopped: outputs 0. `S0 = N0`.
+- `E0` = `wrap01(position)` (beat) or `wrap01(position / beats)` (bar): a ramp that is never 0 while `W0 > 0`.
+- `W0 = 0`: `E0 = 0` (the clock stands still) and the position resets.
+- Variants: Clock, Bar clock. Off = stopped: `E0 = 0`. `S0 = N0`.
 
 ## Ramp ratio · `time/ratio` · 1×1
 

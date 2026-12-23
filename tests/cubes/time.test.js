@@ -5,18 +5,20 @@ import { runCube, constant, ramp } from '../helpers.js';
 const sr48 = 48000;
 const secs = (start = 0) => i => (i < start ? 0 : (i - start + 1) / sr48);   // time from a transport
 
-test('time/clock: one beat ramp per beat and one bar ramp per bar, from time on W', () => {
-  const r = runCube('time/clock', { knobs: [120, 4], inputs: { W0: secs() }, n: 48000 });
+test('time/clock: one ramp per beat from time on W, or one per bar', () => {
+  const r = runCube('time/clock', { knobs: [120], inputs: { W0: secs() }, n: 48000 });
   approx(r.E[0][0], 2 / sr48, 1e-12, 'first sample');
   let drops = 0;
   for (let i = 1; i < r.E[0].length; i++) { assert(r.E[0][i] > 0 && r.E[0][i] <= 1, 'in (0,1]'); if (r.E[0][i] < r.E[0][i - 1]) drops++; }
   assert(drops === 1 || drops === 2, 'two beats in a second, drops ' + drops);
-  approx(r.E[1][23999], 0.25, 1e-9, 'one beat is a quarter bar');
+  const bar = runCube('time/clock', { knobs: [120], params: { out: 'bar', beats: 4 }, inputs: { W0: secs() }, n: 24000 });
+  approx(bar.E[0][23999], 0.25, 1e-9, 'one beat is a quarter bar');
+  approx(runCube('time/clock', { knobs: [120], params: { out: 'bar', beats: 3 }, inputs: { W0: secs() }, n: 24000 }).E[0][23999], 1 / 3, 1e-9, '3 beats per bar');
 });
 
 test('time/clock: stands still without time; N adds BPM; follows a seek', () => {
   const still = runCube('time/clock', { n: 256 });
-  assert(still.E[0].every(v => v === 0) && still.E[1].every(v => v === 0), 'no time: no ramps');
+  assert(still.E[0].every(v => v === 0), 'no time: no ramp');
   const r = runCube('time/clock', { knobs: [60], inputs: { W0: secs(), N0: constant(60) }, n: 256 });
   approx(r.E[0][0], 2 / sr48, 1e-12, '60 + 60 BPM');
   const seek = runCube('time/clock', { knobs: [120], inputs: { W0: i => (i < 100 ? (i + 1) / sr48 : 1.25 + (i - 99) / sr48) }, n: 256 });

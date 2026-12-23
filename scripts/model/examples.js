@@ -20,7 +20,6 @@ export function exampleFor(type) {
     add('time/transport', 0, 0, { knobs: { run: 1 } });
     add('time/clock', 2, 0, { knobs: { tempo: 110 } });
     add('time/ratio', 3, 0, { knobs: [2, 1] });
-    add('routing/insulator', 3, 1);                                // keeps the bar ramp out of row 1
     return add('sequencing/sequencer', x, 0, { w: Math.max(2, w) });
   };
   // the output made audible, from cell (x, y) on
@@ -57,9 +56,9 @@ export function exampleFor(type) {
     let tx = 4, ty = 0, sent = null;
     if (def.category === 'envelopes') {
       // a timer restarted every beat (beat ramp × 1 s); a stage under its first phase, heard as pitch.
-      // Insulators keep the clock's bar ramp out of the stage and the sustain column out of the sound.
+      // An insulator keeps the sustain column out of the sound.
       add('time/transport', 0, 0, { knobs: { run: 1 } }); add('time/clock', 2, 0, { knobs: { tempo: 60 } }); add('time/ramp2rt', 3, 0);
-      add('routing/insulator', 3, 1); add('routing/insulator', 5, 1, { params: { dir: 'v' } });
+      add('routing/insulator', 5, 1, { params: { dir: 'v' } });
       if (type === 'envelopes/timer') { target({ x: 4, y: 0 }); add('envelopes/linear', 4, 1); }
       else { add('envelopes/timer', 4, 0, { w: 2, knobs: [0.4] }); target({ x: 4, y: 1 }); }
       sonify('level', 6, 1);
@@ -105,7 +104,7 @@ const SPECIAL = {
     sonify('note', 8, 1);
   },
   'sequencing/triggered': ({ add, target, sonify }) => {
-    add('time/transport', 0, 0, { knobs: { run: 1 } }); add('time/clock', 2, 0, { knobs: { tempo: 110 } }); add('routing/insulator', 3, 1);
+    add('time/transport', 0, 0, { knobs: { run: 1 } }); add('time/clock', 2, 0, { knobs: { tempo: 110 } });
     target({ x: 4, y: 0 });
     [57, 60, 64, 67].forEach((p, j) => add('sequencing/clip', 4 + j, 1, { params: { notes: [{ t: 0, d: 0.5, p }, { t: 0.5, d: 0.5, p: p + 12 }] } }));
     sonify('note', 8, 1);
