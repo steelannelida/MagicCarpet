@@ -3,6 +3,7 @@
 ## Model (aka grid: logical & saveable state)
 
 * [v0] Cube on/bypass can have different meaning depending on cube
+  * [v0] Empty cubes conduct the signals W->E and N->S if there are cubes on both sides
 * Multiple planes, talking through portals
   * Short-circuit portals (single-sample delays) allowed only within 1 plane
   * Planes can run on different CPU cores
@@ -10,7 +11,7 @@
 * Phantoms
 * Polyphonic regions
 * [v0] Action history
-* Cubes can swap inputs, outputs or both - at least for 1x1 cubes
+* [v0] We can "transpose" cubes or whole selected regions, switching the meaning of N<->W and S<->E
 * Dashboards
 * Presets for subregions or planes
   * Application after layout/routing changes?
@@ -50,15 +51,13 @@ Use it as user-facing description, or at least base description on this.
 
 ### Signals
 
-* Ramp
-* Real-time
-* Note: off = 0, on = unwrapped phase, starting above 1 (OR should we make note signals wrapped by default?)
-* Gate + velocity: 0 = off, `(0:1]` - on with velocity
-* Audio
-* Chord/: bitmap of on notes
-* Midi: 2 or 3 minor bytes in the 32; message is transmitted once, 0 is silence
-* Generic control (modulation): mostly -1..1, but can take arbitrary
-* Integer: for routing, preset selection etc.
+* [v0] (R) Ramp: linear rising edge in `(0:1]`, denoting time within a fixed interval: note, beat, bar, clip length, envolope phase. 0 means off.
+* [v0] (T) Time: linear rising edge in `[0:+inf)` denoting time from a fixed moment. Sample/track/phase time.
+* [v0] (O) Note, Oscillation: wrapped oscillation phase in `(0:1]` at the frequency of the single note
+* [v0] (L) Level: generally, any number denoting a value, units are contextual. Can be level, multiplier, frequency etc.
+* [v0] (A) Audio: audio signal, within [-1:1] at 0db amplitude.
+* Chord (C): bitmap of on notes
+* Midi (M): 2 or 3 minor bytes in the 32; message is transmitted once, 0 is silence
 
 ## Engine
 
@@ -69,7 +68,7 @@ Use it as user-facing description, or at least base description on this.
     * The virtual one can be defined in Base
   * Supports tight-loop regions
   * Supports fronzen (JIT-compiled) regions
-  * Supports polyphonic invocation
+  * Supports polyphonic invocation 
 
 ## Project structure
 
@@ -83,7 +82,7 @@ Separate directories for
   * Per-cube, with files
      * Model
      * UI
-     * Audio impl
+     * Audio impl 
 
 
 ## UI
@@ -99,8 +98,9 @@ Separate directories for
 * [v0] Erase, delete selection
 * [v0] Cut, Copy, paste, Duplicate selected region
 * [v0] Tile a rectangle with a copy of selected cube or region
-* wire
-* add/remove rows & cols
+* [v0] wire
+* [v0] add/remove rows & cols
+* [v0] Transpose selection
 * Create a phantom, Paste as phantom, "materialize" a fantom
 * Freeze (also recolors cubes in the grid by CPU consum)
 * Make polyphinic
@@ -116,10 +116,10 @@ Separate directories for
 * [v0] Top:
   * [v0] Menu bar
   * [v0] Tool bar
-    * [v0] Top-Right corner:
-      * [v0] engine on/off
+    * [v0] Top-Right corner: 
+      * [v0] engine on/off 
       * [v0] CPU meter
-
+      
 * [v0] Left:
   * [v0] Search box (filters everything below by name or category or description)
   * Set structure (planes)
@@ -128,7 +128,7 @@ Separate directories for
   * Subpatch library w. collapsable categories; subpatch previewable as overlay on main creen on hover
   * Sample library
   * [v0] Action history
-* [v0] Bottom:
+* [v0] Bottom: 
   * [v0] description of selected or hovered cube(s) or library items (hover works both in library and in grid)
   * editable properties for cubes where not everything is in cube's self UI
     * Sample display / editor
@@ -143,9 +143,12 @@ Separate directories for
 We need to specify how to display differences in the following categories. It is necessary that those are seen at different zooms
 
 Cubes:
-* [v0] Type: cube color matches category, display symbol if there's space. Full type name isn't visible when zoomed out
+
+* [v0] Type:  Full type name isn't visible when zoomed out
+   * Note: let's discuss how to better represent the signal flow within the cube, including whether it's prossessing within the single signal domain or conversion of domains and how the extra inputs modify the flow.
 * [v0] On/off: cube's brightness
 * [v0] Sleeping
+* [v0] Transposed
 
 Edges:
 * [v0] Color at the edge indicates signal type
@@ -160,13 +163,19 @@ Regions:
 * Polyphonic
 * Transposed
 
+### Help page:
 
+We need a page with help for all the cubes as well as common concepts and signals. We can put cubes in categories there. For each cube: text description, illustration and a live, tweakable patch with an example setup, that shows the result as a sound (only one can be activated on the page at a time) + a button to copy it, to paste in the project tab. This will also double as a quick QA testing ground for new or modified cubes.
 
 ## Cubes
 
+In some cubes will specify type of signals per input using 1-letter specs. For example, WOEO means note (Oscillation) accepted on east and note provided to west.
+
 ### Math (ALL v0)
 
-Cubes that take arbitrary signal types.
+Cubes that take arbitrary signal types, but basic semantics are for "level"
+
+Using 
 
 Visual: If there's 1 input or 2 input with matching types, output is colored the same as input.
 * Constant: gives the knob value to W, irrespective of inputs
@@ -190,13 +199,16 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
 
 * Kx2: linear interpolation with x/y points set by knobs.
   * Better yet, editable on an X-Y graph
-* Kx3: same thing with
 
 
 ### Local routing & Mixing (all [v0])
 
-* All combinations of through-routing: WE, WS, NE, NS & combinations.
-  * Bypass means breaking of connections
+(conduct all kinds of signals equally)
+
+* Bends: N->E, W->S.
+* Vertical, Horizontal and 4-way blockers
+* Splits: N->S,E, W->S,E
+* Joins: N+W->E N+W->S, N+W->E,S
 * Threshold-based multiplexors: 1xK cube with K-1 knobs, in which W0=E0 if N < knob0 else E1 if N <= knob1 else ... EN
   * Same but 1input-Noutputs: activate 1 output based on the control signal, others are 0
 * A similar idea as ^ but with linear interpolation
@@ -209,21 +221,23 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
 
 ### Synth voice blocks, basic audio processing
 
-* [v0]gain (knob+attenuated(N) in db)
+* [v0] gain (knob+attenuated(N) in db) WAEANL
+* [v0] VCA (`E=N*W*dbtogain(knob)`) WAEANL
 * Oscillator parts
-  * [v0]phazor: note in, wrapped phaze out; N gives sync
-  * [v0]oscilator: frequency in HZ in or knob, wrapped phaze out (can act as a free LFO, but not limited to go to audio freq)
-  * [v0]waveshapers: sine, triangle (N can give ), saw, square (N gives pulsewidth mod)
+  * [v0]phazor: note in, wrapped phaze out; N gives sync. Otherwise the phase remains consistent (maintains the phase through note-off events). WOEONO
+  * [v0]FM operator WOEONL: shifts input oscillation phase by attenuated N. 
+  * [v0]free oscilator: frequency in HZ OR midi note number (selected in options) in or knob, wrapped phaze out (can act as a free LFO, but not limited to go to audio freq). attenuated W+N and the knob WLNLEO
+  * [v0] waveshapers: sine, triangle (N can give shape), saw, square (N gives pulsewidth mod) WOEA(NL)
     * antialliasing
-  * 2D wavetable
-* Nonlinear:
+  * 2D wavetable WOEANL
+* Nonlinear: WAEANL
   * [v0] hard limit at +-1
   * [v0] soft limit at +-1
   * [v0] wavefolding at +-1
   * [v0] wavewarping at +-1
   * [v0] softplus
-  * Bit crusher
-* Filters:
+  * Simple shaper models of various amps/analog gear (transistor, tube, tape etc.)
+* Filters: WAEANL
   * [v0]1pole lp, hp
   * [v0]2pole hp, lp, bp, notch, allpass, loshelf, hishelf (2 knobs & modulation signals from North: cutoff & resonanse)
     * [v0] 4pole, 8pole?
@@ -232,13 +246,14 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
   * [v0] DC remover
   * more?
 * Envelope:
-  * [v0] Kx1 Phase timer. W is interpeted as real-time ramp from the start of the trigger. Knob + attenuated(N) is phase length. For each phase a ramp `(0,1]` is send to respective N for the length of the phase. Last stage (without a knob) is sustan, sending (0,oo) at realtime speed (same ramping speed as E input). E starts a realtime ramp when the signal is OFF. This way when we put 2 those blocks in sequence, one will work as attack&sustain, the other as release stages
-  * [v0] Linear stage. When N=0, W=E. When N>0, does linear interpolation from the last signal from W to the knob value
-  * [v0] Exponential stage. Similar behavior, but uses exponential (geometric) interpolation. IDK how to handle sign change.
+  * [v0] WTETSRNL Kx1 Phase timer. W is interpeted as real-time ramp from the start of the trigger. Knob + attenuated(N) is phase length. For each phase a ramp `(0,1]` is send to respective N for the length of the phase. Last stage (without a knob) is sustan, sending (0,oo) at realtime speed (same ramping speed as E input). E starts a realtime ramp when the signal is OFF. This way when we put 2 those blocks in sequence, one will work as attack&sustain, the other as release stages
+  * Stages: NRELWL. Each stage passes W->E through when off, same as notes. In fact, stages can be inserted into sequencers.
+    * [v0] Linear stage. When N=0, W=E. When N>0, does linear interpolation from the last signal from W to the knob value
+    * [v0] Constant stage.
+    * [v0] Exponential stage. Similar behavior, but uses exponential (geometric) interpolation. IDK how to handle sign change.
 * [v0] White noise
 * [v0] Sample and hold
 * [v0] Slope limiter
-* [v0] Note slope limiter/portamento: note in/note out, 0 are always 0, but slope limit is for note pitch (basically the diff of the signal)
 * Envelope follower 2x1 with attack & release rates
 * Delays:
   * [v0] Single-tap delay: knob sets the delay, N input modulates. no feedback
@@ -246,7 +261,6 @@ I'm thinking, N is off by default, knob is either in the neutral state (that equ
 * Convolution reverb: colvolves input signal with a given sample
 * Pitch shifter (not finished the concept yet)
 * Analyses: threshold-based trigger, pitch detector etc.
-* Sample reducer
 
 ### Sampling
 
@@ -271,30 +285,43 @@ Also need to figure out, how to do audio recording, including in-sync, comping, 
 ### Sequencing, time manipulation
 
 Sequencer building blocks:
-* [v0] Multistep sequencer: Kx1: as E goes 0 to 1, each of the steps sends its `(0,1]` ramp S
-  * [v0] knobs & N control signals per-step specifying relative lengths of the step. turning down to 0 means skipping the step
-  * [v0] different version of control signals: Nk nonzero signal triggers kth step, immediately or grid-synced to the E input
-* [v0] Note step: when N makes a ramp, sends a note signal to E, otherwise patches W to E. Can be stretched to Kx1 for node length (note ramp doesn't reset during the run)
-  * [v0] double, triple, quadruple notes, repeated within step (so we can play repeated shorter notes within the same grid)
-* [v0] Ramp step: also stretchable to N steps; does 1 ramp over its full duration
-  * [v0] cube for multiple ramps per step, configurable multiplier
-  * annother variation of the above: nonlinear ramps that go from 0 to 1 but with configurable convex/concave curve
-* [v0] Real-time step (for things like sampled drums): for its duration it outputs real-time step; possibly with configurable multiplier
-  * [v0] also stretched and multiplied configurations
+* [v0] Multistep sequencer (WRERSRNR): Kx1: as W goes 0 to 1, each of the steps sends its `(0,1]` ramp S
+  * [v0] option to trigger 1 step per input ramp
+  * [v0] Nk nonzero ramp signal passes throuhg to kth step, passing the ramp through. An option can change whether this mutes other steps or they keep playing.
+* Scene sequencer. Each step has a duration (in input ramps), and upon selection or signal from N, loops that one, muting other ones.
+* Sequencer clips. All are Kx1 WxExNR, where X are different signals. All are editable and recordable versions of respective signals. When armed, the clip records and passes through the signal, otherwise plays it back. The editors are in the bottom inspector; contents of the clip are displayed in the cube itself. All clips except audio can record in low time resolution and "vectorize" the linear timeranges afterwards. All clips can access previously recorded material. 
+  * [v0] Note: single-voice note clip. Editable as either score or piano roll. Since single-voice, bends, portamentos, vibratos fit in well.
+  * [v0] Ramp: an encoded rhythm. Each "note" by default is a ramp 0..1 of variable length. For each we can drag start and end of the line to any intermediate value (a grid is still nice). We can also allow nonlinear "bending" points on the curve.
+  * [v0] Time clip - very similar, but each note by default goes from 0 to the note duration. Same, by moving the ends or the middle we can accelerate, slowdown, reverse the time or bend it nonlinearly.
+    * we need some sort of conversion between ramp and time clips. There's a natural way, but Idk what to do with ramp values above 1/below 0.
+  * [v0] Level clip - basically an automation curve. Line/curve segment editor. No hard limits on the value.  
+  * Audio clip. Should be convertable to different sample cubes with the same sample.
+  * Chord clip
+  * Midi clip
+* [v0] Single step-"notes" are in fact single-note clips.
 * Possibly: special portal step: when the step is active, sends a ramp through a portal (usually to activate a subsequence). Named, non-low latency portals only.
-* Another thing: notes need an offset within the sequenced
 * Need to figure out how to record&overdub live midi or note stream on the grid
 
 
-Time&note signal manipulation:
-* [v0] Ramp multiplier (gets 1 ramp, returns it repeated K times , K times faster)
-* [v0] Ramp divider: for each K ramped steps returns 1 step (like converting beats to bars)
-* [v0] RT to ramp: each K seconds of the realtime signal are converted to 0..1 ramp
-* [v0] Ramp to RT: whenever there's a non-zero signal, a RT ramp is output
-* [v0] Note to RT: Converts a pitched note to a scaled RT with scale being 1 at root note. For pitched sample playback
-* [v0] RT to Note, with root note (inverse of the above)
-* [v0] beat clock from given BPM
-* [v0] repeated Ramp to monotonous (but resets on 0, oposite of phasor)
+### Time Manipulation, conversion
+
+* Ramp2Ramp (WRER):
+  * [v0] Ramp scaler, K:N. Both numbers are "draggable" like knobs
+  * [v0] Non-linear ramp translator. Basically the same editor as ramp clip, c convertible to one-another
+* Time2Time (WTET):
+  * [v0] Time offset
+  * [v0] Time scaling (by real number)
+  * [v0] Time reverse (with offset)
+  * [v0] Non-linear translator. Basically the time clip editor but with time input on E
+
+Converters:
+* [v0] RT to ramp (WRET): each K seconds of the realtime signal are converted to 0..1 ramp. Switchable behavior when out of range: continue, clamp, wrap, fold.
+* [v0] Ramp to RT(WTER): whenever there's a non-zero signal, a RT ramp is output. Switchable behavior when out of range: continue, clamp, wrap, fold.
+* [v0] Note to RT (WOET): Converts a pitched note to a scaled RT. For pitched sample playback has "key tracking" param: at 0 doesn't depend on pitch, at 1 - factor of 2/octave, etc.
+* [v0] RT to Note, with root note & keytracking (inverse of the above)
+
+* [v0] Transport. Nothing on ET, outputing time of the track. Buttons: play, stop, pause draggable time "knob"
+* [v0] beat clock from given BPM, WTER. Has Beat and Bar outputs, 1x2
 
 ### Communication/Portals
 
@@ -334,8 +361,12 @@ Time&note signal manipulation:
   * Possibly also phase response analysis
 * Some sort of display for envelopes? not sure how t will work.
 
-### Audio per-frame analysis (like STFT)
-TODO
+### Controls
+
+* Fader: level
+* XY-pad
+* Trigger pad (ramp and real-time input)
+
 
 ### MIDI
 
@@ -363,12 +394,16 @@ internal signals -> MIDI - analogous. For continuous signal converters, we can r
 * Midi panic button
 
 
-### Notes, Scales & chords
+### Notes
 
-* [v0] Note to MIDI note number
-* [v0] Note to frequency
-* Note number to note (phazor)
-* Note numbers to chord
+
+* [v0] Note to note number WOEL
+* [v0] Note to frequency WOEL
+* [v0] Note slope limiter/portamento WOEONL: note in/note out, 0 are always 0, but slope limit is for note pitch (basically the diff of the signal)
+* [v0] Transpose: WOEONL
+* [v0] Note length: WOEONL, bring note length to fixed length in seconds. A flag specifies to trigger the fixed length when the note switches off, elongating each note by a fixed length
+* [v0] Legato: WOEO keeps the laast note tunning until a new one comes in
+
 * Multiple notes to chord
 * Midi to chord
 * Chord to scale (heuristically, 1-note -> major, minor third -> minor etc.)
@@ -382,6 +417,7 @@ internal signals -> MIDI - analogous. For continuous signal converters, we can r
 ## Library
 
 * [v0] Cubes, by category
+* [v0] Examples per cube
 * Library subpatches by category
   * Each patch potentially versioned
 * Personal subpatches

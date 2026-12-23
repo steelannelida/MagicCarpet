@@ -37,3 +37,21 @@ UI:
 * Sequencer should by default do 1 step per ramp, not the whole sequence. The sequence per ramp should be an option
 * similarly, clock gives 1 ramp per beat
 * when pasted or when moving cursor with arrows, don't automatically select the cube. This is more consistent with text editing
+
+1. yes, let time stay `(0, +inf)`
+2. I meant WOEO, corrected in the doc
+3. Let it stay, I missed it.
+4. Both R->T and T->R cubes should have the time length that correspond to "1" on the ramp. For R->T the "out of range" means the behavior when ramp goes outside of 0..1. 0 still means "off"
+5. The clock should stand still. From now on, the standard start of chain is transport -> clock -> sequencer(s)
+6. Let's keep it, this might've been an accident.
+7. yes, accebtable. I don't have any valuable projects yet
+8. Ok
+9. Ok
+10. Old projects don't matter at this point
+11. Right, the length is in beats, which means - we cannot specify the end value, it's gonna depend on the playback speed of the sequencer. Which means for time "notes" we can only specify start time and speed factor. Not sure how "bending" comes into play. Maybe we should 
+12. For the current clips: we can only overdub pauses, since everything else is monophinic. Even that behaviour should be optional. In any case, we save the takes, but the current will be the last one recorded.
+13. Finished it: "+ a button to copy it, to paste in the project tab"
+14. Let's try that. We'll see what it looks like.
+
+
+
