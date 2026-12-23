@@ -85,7 +85,7 @@
   },
   {
    "id": "c6",
-   "type": "time/ramp2rt",
+   "type": "time/elapsed",
    "x": 1,
    "y": 1,
    "w": 1,
@@ -196,7 +196,7 @@
   },
   {
    "id": "c14",
-   "type": "math/multiply",
+   "type": "routing/vca",
    "x": 7,
    "y": 2,
    "w": 1,
@@ -206,12 +206,7 @@
     0
    ],
    "params": {},
-   "inputs": {
-    "N0": {
-     "gain": 1,
-     "enabled": true
-    }
-   }
+   "inputs": {}
   },
   {
    "id": "c15",

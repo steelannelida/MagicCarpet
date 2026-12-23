@@ -58,38 +58,62 @@ test('time/ratio: 3:2 is phase-locked over several input cycles, never 0 while r
   approx(again.E[0][60], 3 / (2 * P), 1e-12, 'count restarts at 0 after W = 0');
 });
 
-test('time/rt2ramp: wraps time by the period', () => {
+test('time/rt2ramp: length is 1 on the ramp; wraps by default', () => {
   const r = runCube('time/rt2ramp', { knobs: [0.5], inputs: { W0: i => (i < 10 ? 0 : (i - 9) / 48000) }, n: 512 });
   assert(r.E[0][5] === 0, 'off');
   approx(r.E[0][19], 10 / 48000 / 0.5, 1e-9, 'ramp');
   const r2 = runCube('time/rt2ramp', { knobs: [0.001 * 20], inputs: { W0: i => (i + 1) / 48000 }, n: 1000 });
   assert(r2.E[0].every(v => v > 0 && v <= 1), 'in (0,1]');
+  const at = range => runCube('time/rt2ramp', { params: { range }, knobs: [1], inputs: { W0: constant(1.25) }, n: 128 }).E[0][50];
+  approx(at('continue'), 1.25, 1e-12, 'continue'); approx(at('clamp'), 1, 1e-12, 'clamp');
+  approx(at('wrap'), 0.25, 1e-12, 'wrap'); approx(at('fold'), 0.75, 1e-12, 'fold');
 });
 
-test('time/ramp2rt: seconds since W turned on', () => {
-  const r = runCube('time/ramp2rt', { inputs: { W0: i => (i >= 100 && i < 300 ? 0.5 : 0) }, n: 512 });
+test('time/ramp2rt: ramp value × length, with out-of-range modes', () => {
+  const r = runCube('time/ramp2rt', { knobs: [2], inputs: { W0: i => (i < 10 ? 0 : 0.5) }, n: 128 });
+  assert(r.E[0][5] === 0, 'off');
+  approx(r.E[0][50], 1, 1e-12, 'half the ramp is half the length');
+  const f = runCube('time/ramp2rt', { params: { range: 'fold' }, knobs: [2], inputs: { W0: constant(1.5) }, n: 128 });
+  approx(f.E[0][50], 1, 1e-12, 'folded');
+});
+
+test('time/elapsed: seconds since W turned non-zero', () => {
+  const r = runCube('time/elapsed', { inputs: { W0: i => (i >= 100 && i < 300 ? (i < 200 ? 0.5 : 0.8) : 0) }, n: 512 });
   assert(r.E[0][99] === 0, 'off');
   approx(r.E[0][100], 1 / 48000, 1e-12, 'first sample 1/sr');
-  approx(r.E[0][299], 200 / 48000, 1e-12, 'counts');
+  approx(r.E[0][299], 200 / 48000, 1e-12, 'level changes do not reset');
   assert(r.E[0][300] === 0, 'off again');
 });
 
-test('time/note2rt: real speed at the root, double an octave up', () => {
-  const at = (m, root) => {
-    const f = 440 * Math.pow(2, (m - 69) / 12);
-    return runCube('time/note2rt', { knobs: [root], inputs: { W0: i => { const x = (i + 1) * f / 48000; return x - Math.ceil(x) + 1; } }, n: 4800 });
-  };
+const noteHz = f => i => { const x = (i + 1) * f / 48000; return x - Math.ceil(x) + 1; };
+
+test('time/note2rt: real speed at the root, double an octave up; tracking 0 ignores pitch', () => {
+  const at = (m, root, track = 1) => runCube('time/note2rt', { params: { track }, knobs: [root], inputs: { W0: noteHz(440 * Math.pow(2, (m - 69) / 12)) }, n: 4800 });
   approx(at(60, 60).E[0][4799], 4800 / 48000, 1e-6, 'root: real time');
   approx(at(72, 60).E[0][4799], 2 * 4800 / 48000, 1e-4, 'octave up: twice as fast');
+  approx(at(72, 60, 0).E[0][4799], 4800 / 48000, 1e-6, 'no tracking');
+  approx(at(72, 60, 0.5).E[0][4799], Math.SQRT2 * 4800 / 48000, 1e-4, 'half tracking');
   const off = runCube('time/note2rt', { inputs: { W0: constant(0) }, n: 256 });
   assert(off.E[0].every(v => v === 0), 'off');
 });
 
-test('time/rt2note: wraps time at the root frequency', () => {
+test('time/rt2note: real time gives the root; faster time a higher note unless tracking is 0', () => {
   const r = runCube('time/rt2note', { knobs: [69], inputs: { W0: i => (i < 5 ? 0 : (i - 4) / 48000) }, n: 512 });
   assert(r.E[0][3] === 0, 'off');
   approx(r.E[0][5], 440 / 48000, 1e-9, 'phase');
   assert(r.E[0].slice(5).every(v => v > 0 && v <= 1), 'in (0,1]');
+  const inc = e => { const d = e[301] - e[300]; return d < 0 ? d + 1 : d; };
+  approx(inc(runCube('time/rt2note', { knobs: [69], inputs: { W0: i => (i + 1) * 2 / 48000 } }).E[0]), 880 / 48000, 1e-9, 'double speed');
+  approx(inc(runCube('time/rt2note', { params: { track: 0 }, knobs: [69], inputs: { W0: i => (i + 1) * 2 / 48000 } }).E[0]), 440 / 48000, 1e-9, 'no tracking');
+});
+
+test('time/offset, scale, reverse: shift, stretch and reverse time; 0 or below is off', () => {
+  const W = i => (i < 10 ? 0 : 0.5);
+  const one = (type, k, w = W) => runCube(type, { knobs: [k], inputs: { W0: w }, n: 128 }).E[0];
+  approx(one('time/offset', 0.25)[50], 0.75, 1e-12, 'offset'); approx(one('time/offset', 0.25)[5], 0, 0, 'off stays off');
+  approx(one('time/offset', -1)[50], 0, 0, 'negative result is off');
+  approx(one('time/scale', 2)[50], 1, 1e-12, 'scale');
+  approx(one('time/reverse', 2)[50], 1.5, 1e-12, 'reverse'); approx(one('time/reverse', 0.4)[50], 0, 0, 'past the start');
 });
 
 test('time/unwrap: adds the restart count to the ramp', () => {

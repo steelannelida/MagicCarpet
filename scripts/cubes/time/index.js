@@ -6,6 +6,10 @@ import ramp2rt from './ramp2rt.js';
 import note2rt from './note2rt.js';
 import rt2note from './rt2note.js';
 import unwrap from './unwrap.js';
+import elapsed from './elapsed.js';
+import offset from './offset.js';
+import scale from './scale.js';
+import reverse from './reverse.js';
 
 export default [
   clock,
@@ -15,4 +19,8 @@ export default [
   note2rt,
   rt2note,
   unwrap,
+  elapsed,
+  offset,
+  scale,
+  reverse,
 ];

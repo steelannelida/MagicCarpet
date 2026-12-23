@@ -56,11 +56,11 @@ function keyboardSynth() {
   const wire = (x, y, r) => add('routing/through', x, y, { params: { we: false, ws: false, ne: false, ns: false, ...r } });
   wire(7, 0, { ws: true });                                            // the filter's output crosses empty cells, turns down to the VCA
   wire(0, 1, { ne: true });                                            // gate turns from S of the keyboard into W
-  add('time/ramp2rt', 1, 1);
+  add('time/elapsed', 1, 1);                                           // seconds since the key went down
   add('envelopes/timer', 2, 1, { w: 3, knobs: { 'length@0': 0.01, 'length@1': 0.35 } });
   add('envelopes/timer', 5, 1, { w: 2, knobs: { 'length@0': 0.6 } });
   [1, 0.35, 0.35, 0, 0].forEach((t, i) => add('envelopes/linear', 2 + i, 2, { knobs: { target: t } }));
-  add('math/multiply', 7, 2, { knobs: { by: 0 }, inputs: { N0: { gain: 1, enabled: true } } });
+  add('routing/vca', 7, 2);
   add('routing/broadcast', 8, 2, { h: 2 });
   add('io/out', 9, 2, { h: 2 }).knobs = [-6, -6];
   return p;

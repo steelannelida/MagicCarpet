@@ -52,6 +52,16 @@ export const ftom = f => 69 + 12 * Math.log2(f / 440);
 // Wrap into (0,1]: the ramp/note convention. 0 stays 0 only if the caller handles "off" separately.
 export const wrap01 = x => { const y = x - Math.ceil(x) + 1; return y > 1 ? y - 1 : y; };
 
+// Bring x into 0..1 when it leaves it: 'continue' (as is), 'clamp', 'wrap' (to (0,1]) or 'fold' (back and forth).
+export const RANGES = ['continue', 'clamp', 'wrap', 'fold'];
+export const inRange = (x, mode) => {
+  if (mode === 'clamp') return x < 0 ? 0 : x > 1 ? 1 : x;
+  if (mode === 'wrap') return wrap01(x);
+  if (mode === 'fold') { const f = x - 2 * Math.floor(x / 2); return f > 1 ? 2 - f : f; }
+  return x;
+};
+export const rangeParam = def => ({ key: 'range', name: 'out of range', type: 'enum', def, options: RANGES.map(v => ({ value: v, label: v })) });
+
 // Increment of a wrapped phase between two samples (0..1). From off (prev = 0) the increment is x itself.
 export const phaseInc = (prev, x) => { if (prev <= 0) return x; const d = x - prev; return d < 0 ? d + 1 : d; };
 

@@ -5,7 +5,7 @@
 JSON: `{format:'cubegrid', version:2, name, view:{s, ox, oy}, cubes:[{id, type, x, y, w, h, on, knobs:[], params:{}, inputs:{}}]}`.
 
 - Unknown cube types are skipped on load with a warning.
-- Old cubes are migrated on load: `time/multiply` (knob K) -> `time/ratio` with knobs [K, 1]; `time/divide` (knob K) -> `time/ratio` [1, K]; `time/ratio` with params {num, den} -> knobs [num, den].
+- Old cubes are migrated on load: `time/multiply` (knob K) -> `time/ratio` with knobs [K, 1]; `time/divide` (knob K) -> `time/ratio` [1, K]; `time/ratio` with params {num, den} -> knobs [num, den]; `sequencing/constant` -> `envelopes/constant`.
 - Version 1 files (no conduction across empty cells) load with an insulator in the first empty cell of every connection that conduction would add, so they keep their connections.
 - Knob arrays are fitted to the cube's current knob list (missing values take defaults).
 
@@ -20,7 +20,7 @@ JSON: `{format:'cubegrid', version:2, name, view:{s, ox, oy}, cubes:[{id, type, 
 ## Examples
 
 - **Three voices**: clock → ÷4 (bars) → 8-step sequencer; bass (saw → lowpass), mid (triangle) and lead (square → 1-pole lowpass) rows of note steps into a stereo mixer and audio out.
-- **Keyboard synth**: keyboard → saw → lowpass → multiply (VCA) → audio out; the keyboard's gate drives two phase timers and five linear stages (attack, decay, sustain, release) that form the envelope.
+- **Keyboard synth**: keyboard → saw → lowpass → VCA → audio out; the keyboard's gate starts a Time since on that drives two phase timers and five linear stages (attack, decay, sustain, release) that form the envelope.
 
 ## History
 

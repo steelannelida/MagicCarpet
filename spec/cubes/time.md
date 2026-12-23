@@ -14,24 +14,43 @@ Cubes that make, scale and convert ramps and real time.
 - Each restart of `W0` (a drop while `W0 > 0`) sets `count = (count + 1) mod M`. `E0 = wrap01((count + W0) / M · N)` while `W0 > 0` (so never 0 while running); `W0 = 0` gives `E0 = 0` and `count = 0`.
 - Variants (preset knobs): 2:1, 3:1, 4:1, 1:2, 1:3, 1:4, 3:2, 2:3. Replaces the old `time/multiply` and `time/divide`; those, and ratios saved with `num`/`den` params, are migrated on load.
 
+Out-of-range modes (param `range`) bring a value x outside 0..1 back: `continue` (x), `clamp`, `wrap` (to `(0,1]`), `fold` (back and forth, period 2).
+
 ## Time → ramp · `time/rt2ramp` · 1×1
 
-- Knob `period` 0.01..60 s (log), default 1.
-- `E0 = wrap01(W0 / period)` while `W0 > 0`, else 0.
+- Knob `length` 0.01..60 s (log), default 1: the time that is 1 on the ramp. Param `range`, default `wrap`.
+- `E0 = range(W0 / length)` while `W0 > 0`, else 0. With `wrap` it is a repeating ramp.
 
 ## Ramp → time · `time/ramp2rt` · 1×1
 
-- `E0` = seconds since `W0` became positive (first sample `1/sr`); 0 while `W0 = 0`. Restarts of a running ramp do not reset it.
+- Knob `length` 0.01..60 s (log), default 1: the time for a ramp value of 1. Param `range`, default `continue`.
+- `E0 = range(W0) · length` while `W0 ≠ 0`, else 0.
+
+## Time since on · `time/elapsed` · 1×1
+
+- `W0` any. `E0` (time) = seconds since `W0` became non-zero (first sample `1/sr`); 0 while `W0 = 0`. Changes of a non-zero `W0` do not reset it. Starts envelope timers from a gate.
 
 ## Note → time · `time/note2rt` · 1×1
 
-- Knob `root` MIDI note 0..127, default 60.
-- While `W0 > 0`, `E0` accumulates `1/sr · f / f_root`, with `f = increment of W0 · sr`; it restarts at 0 when `W0` turns on and is 0 when off. At the root note it runs at real speed (for pitched sample playback).
+- Knob `root` MIDI note 0..127, default 60. Param `track` (key tracking) 0..2, default 1.
+- While `W0 > 0`, `E0` accumulates `(f / f_root)^track / sr`, with `f = increment of W0 · sr`; it restarts at 0 when `W0` turns on and is 0 when off. At the root note it runs at real speed (for pitched sample playback); track 1 doubles the speed per octave, track 0 ignores the pitch.
 
 ## Time → note · `time/rt2note` · 1×1
 
-- Knob `root` MIDI note 0..127, default 60.
-- `E0 = wrap01(W0 · mtof(root))` while `W0 > 0`, else 0. Output is a note.
+- Knob `root` MIDI note 0..127, default 60. Param `track` 0..2, default 1. The inverse of Note → time.
+- Speed s = increment of `W0` · sr (the first value after off counts as the increment). While `W0 > 0`, `E0` is a phase that restarts when `W0` turns on and advances by `f_root · k / sr`, with `k = sign(s)·|s|^(1/track)` (track 0: k = 1). `W0 = 0` gives 0.
+
+## Time offset · `time/offset` · 1×1
+
+- Knob `offset` −10..10 s (number, soft), default 0; `N0` adds seconds. `E0 = W0 + offset` while `W0 > 0` and the result is > 0, else 0.
+
+## Time scale · `time/scale` · 1×1
+
+- Knob `factor` log 0.0625..16 (soft), default 1; `N0` adds to it. `E0 = W0 · factor` while `W0 > 0` and the result is > 0, else 0.
+
+## Time reverse · `time/reverse` · 1×1
+
+- Knob `from` log 0.01..60 s (soft), default 1; `N0` adds seconds. `E0 = from − W0` while `W0 > 0` and the result is > 0, else 0.
 
 ## Ramp → count · `time/unwrap` · 1×1
 
