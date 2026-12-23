@@ -6,12 +6,13 @@ import { hsl, catHue, noteName, drawStaff } from './draw.js';
 import { interp } from '../cubes/sequencing/cliplib.js';
 
 const KEYW = 44, ROWH = 11, LANE = 64, BLACK = new Set([1, 3, 6, 8, 10]), HIT = 6;
-const KIND = { 'sequencing/clip': 'note', 'sequencing/rampclip': 'ramp', 'sequencing/timeclip': 'time', 'sequencing/levelclip': 'level' };
+const KIND = { 'sequencing/clip': 'note', 'sequencing/rampclip': 'ramp', 'sequencing/timeclip': 'time', 'sequencing/levelclip': 'level', 'time/rampmap': 'map', 'time/timemap': 'map' };
 const HINT = {
   note: 'click: add · drag: move · drag the end: length · double-click / ⌫: delete · arrows: nudge · Shift: fine · wheel: pitch · bend lane: click adds a point, drag moves, double-click deletes',
   ramp: 'click: add a segment · drag: move · drag the end: length · drag a point: value · click the line: bend point · double-click: delete · Shift: fine',
   time: 'click: add a segment · drag: move · drag the end: length · start and speed above · double-click / ⌫: delete · Shift: fine',
   level: 'click: add a point · drag: move · double-click / ⌫: delete · wheel: value range · Shift: fine',
+  map: 'input → output · click: add a point · drag: move · double-click / ⌫: delete · wheel: value range · Shift: fine',
 };
 
 export function initClipEditor(app) {
@@ -53,7 +54,11 @@ export function initClipEditor(app) {
 
   // ---- geometry: x by column; y by kind
   let W = 0, H = 0;
-  const colW = c => (W - KEYW) / c.w;
+  const isMap = c => kind(c) === 'map', rampMap = c => c.type === 'time/rampmap';
+  const ptsKey = c => (isMap(c) ? 'pts' : 'points');
+  // x span: columns for clips; ramp units (0..1) or seconds for curves
+  const spanOf = c => (!isMap(c) ? c.w : rampMap(c) ? 1 : Math.max(1, ...P(c, 'pts').map(p => p[0] * 1.25)));
+  const colW = c => (W - KEYW) / spanOf(c);
   const xOf = (c, t) => KEYW + t * colW(c), tOf = (c, x) => (x - KEYW) / colW(c);
   const snapQ = fine => (fine ? 1 / 16 : 1 / 4);
   const snap = (t, fine) => Math.round(t / snapQ(fine)) * snapQ(fine);
@@ -68,14 +73,15 @@ export function initClipEditor(app) {
   const laneY = v => H - LANE / 2 - v / 24 * (LANE - 8), laneV = y => Math.max(-24, Math.min(24, (H - LANE / 2 - y) / (LANE - 8) * 24));
   // values (ramp, level)
   const rangeOf = c => {
-    if (kind(c) === 'ramp') return [-0.25, 1.25];
-    if (!st.range.has(c.id)) { const vs = P(c, 'points').map(p => p[1]), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs), pad = (hi - lo) * 0.1; st.range.set(c.id, [lo - pad, hi + pad]); }
+    if (kind(c) === 'ramp' || rampMap(c)) return [-0.25, 1.25];
+    if (!st.range.has(c.id)) { const vs = P(c, ptsKey(c)).map(p => p[1]), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs), pad = (hi - lo) * 0.1; st.range.set(c.id, [lo - pad, hi + pad]); }
     return st.range.get(c.id);
   };
   const yOfV = (c, v) => { const [lo, hi] = rangeOf(c); return 6 + (1 - (v - lo) / (hi - lo)) * (H - 12); };
   const vOf = (c, y) => { const [lo, hi] = rangeOf(c); return lo + (1 - (y - 6) / (H - 12)) * (hi - lo); };
 
   function playhead(c) {
+    if (isMap(c)) { const e = app.edgeInto.get(c.id + ':W0'), l = e && app.view.live(e.from, e.out); return l && l.last > 0 ? l.last : null; }
     for (let j = 0; j < c.w; j++) { const l = app.view.live(c.id, 'S' + j); if (l && l.last > 0) return j + l.last; }
     return null;
   }
@@ -93,14 +99,15 @@ export function initClipEditor(app) {
     if (k === 'note') { if (st.score) drawScore(c, hue); else { drawRoll(c, hue); drawLane(c, hue); } }
     else {
       drawGrid(c, 0, H);
-      if (k === 'level') drawLevel(c, hue); else drawSegs(c, hue);
+      if (k === 'level' || k === 'map') drawLevel(c, hue); else drawSegs(c, hue);
     }
     const pos = playhead(c);
     if (pos !== null) { const x = xOf(c, pos); g.fillStyle = hsl(hue, 70, 85, 0.8); g.fillRect(x, 0, 1.5, H); }
     renderBar(c, k);
   }
   function drawGrid(c, y0, h) {
-    for (let q = 0; q <= c.w * 4; q++) { const x = Math.round(xOf(c, q / 4)) + 0.5; g.fillStyle = q % 4 ? '#18212e' : '#2c3a50'; g.fillRect(x - 0.5, y0, 1, h); }
+    const span = spanOf(c), per = span > 8 ? 1 : 4;
+    for (let q = 0; q <= span * per; q++) { const x = Math.round(xOf(c, q / per)) + 0.5; g.fillStyle = q % per ? '#18212e' : '#2c3a50'; g.fillRect(x - 0.5, y0, 1, h); }
   }
   function drawRoll(c, hue) {
     const top = topOf(c), h = rollH(c), rows = Math.ceil(h / ROWH) + 1;
@@ -139,7 +146,8 @@ export function initClipEditor(app) {
     if (s * c.w < W - KEYW - 4) { g.fillStyle = '#6c7a90'; g.font = '11px ui-monospace, Menlo, monospace'; g.fillText('(scaled to fit)', KEYW + 4, H - 8); }
   }
   function drawLevel(c, hue) {
-    const pts = P(c, 'points'), [lo, hi] = rangeOf(c);
+    const pts = P(c, ptsKey(c)), [lo, hi] = rangeOf(c);
+    if (isMap(c)) { g.fillStyle = '#6c7a90'; g.font = '9px ui-monospace, Menlo, monospace'; g.textBaseline = 'bottom'; for (const x of [0, spanOf(c)]) g.fillText(String(+x.toFixed(2)) + (rampMap(c) ? '' : ' s'), Math.min(W - 30, xOf(c, x) + 2), H - 2); }
     g.fillStyle = '#6c7a90'; g.font = '9px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle';
     for (const v of [lo, 0, hi]) { const y = yOfV(c, v); g.fillText(String(+v.toFixed(2)), 3, Math.max(8, Math.min(H - 8, y))); g.fillStyle = '#1d2838'; g.fillRect(KEYW, y, W - KEYW, 1); g.fillStyle = '#6c7a90'; }
     if (!pts.length) return;
@@ -170,9 +178,10 @@ export function initClipEditor(app) {
   }
   function renderBar(c, k) {
     const def = defOf(c.type), arm = knobsOf(c).findIndex(q => q.name === 'arm');
+    $('.rec').hidden = arm < 0;
     $('.name').textContent = def.name;
-    const count = k === 'note' ? `${P(c, 'notes').length} notes` : k === 'level' ? `${P(c, 'points').length} points` : `${P(c, 'segs').length} segments`;
-    $('.size').textContent = `${c.w} column${c.w > 1 ? 's' : ''} · ${count}`;
+    const count = k === 'note' ? `${P(c, 'notes').length} notes` : k === 'level' || k === 'map' ? `${P(c, ptsKey(c)).length} points` : `${P(c, 'segs').length} segments`;
+    $('.size').textContent = k === 'map' ? count : `${c.w} column${c.w > 1 ? 's' : ''} · ${count}`;
     $('.rec').classList.toggle('on', c.knobs[arm] >= 0.5);
     $('.od').hidden = !('overdub' in c.params); $('.od input').checked = !!c.params.overdub;
     const takes = P(c, 'takes'), sel = $('.takes');
@@ -243,13 +252,13 @@ export function initClipEditor(app) {
         live(c, 'notes', next); st.sel = n;
         drag = { key: 'notes', old, i: next.length - 1, mode: 'len', x, y, base: { ...n }, created: true, moved: true };
       }
-    } else if (k === 'level') {
-      const old = P(c, 'points'), p = hitPoint(c, old, x, y, v => yOfV(c, v));
-      if (p) { st.sel = p; drag = { key: 'points', old, i: old.indexOf(p), mode: 'pt', x, y }; }
+    } else if (k === 'level' || k === 'map') {
+      const key = ptsKey(c), old = P(c, key), p = hitPoint(c, old, x, y, v => yOfV(c, v));
+      if (p) { st.sel = p; drag = { key, old, i: old.indexOf(p), mode: 'pt', x, y }; }
       else {
-        const pt = [Math.max(0, Math.min(c.w, fine ? tOf(c, x) : snap(tOf(c, x), true))), +vOf(c, y).toFixed(3)], next = [...old, pt].sort((a, b) => a[0] - b[0]);
-        live(c, 'points', next); st.sel = pt;
-        drag = { key: 'points', old, i: next.indexOf(pt), mode: 'pt', x, y, created: true, moved: true };
+        const pt = [Math.max(0, Math.min(spanOf(c), fine ? tOf(c, x) : snap(tOf(c, x), true))), +vOf(c, y).toFixed(3)], next = [...old, pt].sort((a, b) => a[0] - b[0]);
+        live(c, key, next); st.sel = pt;
+        drag = { key, old, i: next.indexOf(pt), mode: 'pt', x, y, created: true, moved: true };
       }
     } else {                                                         // ramp / time segments
       const old = P(c, 'segs'), h = hitSeg(c, x);
@@ -277,7 +286,7 @@ export function initClipEditor(app) {
     if (!drag.moved) return;
     const dt = (x - drag.x) / colW(c), list = P(c, drag.key).slice();
     if (drag.mode === 'pt') {                                        // a breakpoint (bend or level)
-      const isBend = drag.key === 'bend', t = Math.max(0, Math.min(c.w, fine ? tOf(c, x) : snap(tOf(c, x), true)));
+      const isBend = drag.key === 'bend', t = Math.max(0, Math.min(isMap(c) && !rampMap(c) ? Infinity : spanOf(c), fine ? tOf(c, x) : snap(tOf(c, x), true)));
       const v = isBend ? (fine ? +laneV(y).toFixed(2) : Math.round(laneV(y) * 2) / 2) : +vOf(c, y).toFixed(fine ? 4 : 3);
       const p = [t, v]; list[drag.i] = p; list.sort((a, b) => a[0] - b[0]); drag.i = list.indexOf(p); st.sel = p;
     } else if (drag.mode === 'curve') {                             // a ramp segment's curve point: ends move vertically only
@@ -310,7 +319,7 @@ export function initClipEditor(app) {
     const { x, y } = local(ev), k = kind(c), name = defOf(c.type).name;
     if (k === 'note' && y >= H - LANE) { const b = P(c, 'bend'), p = hitPoint(c, b, x, y, laneY); if (p) commit(c, 'bend', b.filter(q => q !== p), `${name}: delete bend point`); }
     else if (k === 'note') { const h = hitNote(c, x, y); if (h) commit(c, 'notes', P(c, 'notes').filter(n => n !== h.n), `${name}: delete ${noteName(h.n.p)}`); }
-    else if (k === 'level') { const ps = P(c, 'points'), p = hitPoint(c, ps, x, y, v => yOfV(c, v)); if (p) commit(c, 'points', ps.filter(q => q !== p), `${name}: delete point`); }
+    else if (k === 'level' || k === 'map') { const key = ptsKey(c), ps = P(c, key), p = hitPoint(c, ps, x, y, v => yOfV(c, v)); if (p) commit(c, key, ps.filter(q => q !== p), `${name}: delete point`); }
     else {
       const segs = P(c, 'segs'), h = hitSeg(c, x); if (!h) return;
       const pt = k === 'ramp' && h.s.pts.find((p, j) => j > 0 && j < h.s.pts.length - 1 && Math.hypot(xOf(c, h.s.t + p[0] * h.s.d) - x, yOfV(c, p[1]) - y) < HIT);
@@ -323,13 +332,13 @@ export function initClipEditor(app) {
     const c = clip(); if (!c) return;
     ev.preventDefault();
     if (kind(c) === 'note') st.top.set(c.id, Math.max(10, Math.min(127, topOf(c) - Math.sign(ev.deltaY) * (ev.shiftKey ? 12 : 2))));
-    else if (kind(c) === 'level') { const [lo, hi] = rangeOf(c), m = (lo + hi) / 2, f = ev.deltaY > 0 ? 1.2 : 1 / 1.2; st.range.set(c.id, [m - (m - lo) * f, m + (hi - m) * f]); }
+    else if (kind(c) === 'level' || isMap(c)) { const [lo, hi] = rangeOf(c), m = (lo + hi) / 2, f = ev.deltaY > 0 ? 1.2 : 1 / 1.2; st.range.set(c.id, [m - (m - lo) * f, m + (hi - m) * f]); }
     render();
   }, { passive: false });
   cv.addEventListener('keydown', ev => {
     const c = clip(); if (!c) return;
     if (ev.key === 'Escape') { cv.blur(); return; }
-    const k = kind(c), key = k === 'note' ? (Array.isArray(st.sel) ? 'bend' : 'notes') : k === 'level' ? 'points' : 'segs', list = P(c, key), i = list.indexOf(st.sel);
+    const k = kind(c), key = k === 'note' ? (Array.isArray(st.sel) ? 'bend' : 'notes') : k === 'level' || k === 'map' ? ptsKey(c) : 'segs', list = P(c, key), i = list.indexOf(st.sel);
     if (i < 0) return;
     const name = defOf(c.type).name;
     if (ev.key === 'Delete' || ev.key === 'Backspace') { commit(c, key, list.filter((_, j) => j !== i), `${name}: delete`); st.sel = null; ev.preventDefault(); return; }

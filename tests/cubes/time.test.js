@@ -139,3 +139,17 @@ test('time/unwrap: adds the restart count to the ramp', () => {
   approx(r.E[0][299], 3, 1e-12, 'third ends');
   assert(r.E[0][300] === 0, 'off');
 });
+
+test('time/rampmap: reshapes the ramp through the curve; 0 stays 0', () => {
+  const r = runCube('time/rampmap', { params: { pts: [[0, 0], [0.5, 0.8], [1, 1]] }, inputs: { W0: i => (i < 10 ? 0 : 0.25) }, n: 128 });
+  assert(r.E[0][5] === 0, 'off');
+  approx(r.E[0][50], 0.4, 1e-12, 'eased');
+});
+
+test('time/timemap: maps time through the curve and runs on at the last slope', () => {
+  const at = t => runCube('time/timemap', { params: { pts: [[0, 0], [1, 2], [2, 2.5]] }, inputs: { W0: constant(t) }, n: 128 }).E[0][50];
+  approx(at(0.5), 1, 1e-12, 'first segment, double speed');
+  approx(at(1.5), 2.25, 1e-12, 'second segment, half speed');
+  approx(at(4), 3.5, 1e-12, 'past the end at the last slope');
+  approx(runCube('time/timemap', { params: { pts: [[0, 1], [1, -1]] }, inputs: { W0: constant(0.75) }, n: 128 }).E[0][50], 0, 0, 'below 0 is off');
+});

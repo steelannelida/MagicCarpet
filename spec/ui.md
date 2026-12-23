@@ -59,6 +59,7 @@
   - Note clip: a piano roll (click adds a note of the last length, drag moves, drag the end sets the length, double-click or ⌫ deletes, arrows nudge, wheel scrolls the pitch) and a bend lane below (±12 semitones; click adds a point, drag moves, double-click deletes). Score shows the notes on a staff instead (read-only).
   - Ramp and time clips: segments (click adds one, drag moves, drag the end sets the length, double-click deletes). Ramp curves: drag a point to change its value (ends move vertically only), click the line to add a bend point, double-click a bend point to delete it. Time segments: start and speed in the bar.
   - Level clip: breakpoints (click adds, drag moves, double-click or ⌫ deletes); the wheel zooms the value range.
+  - Ramp curve and time curve cubes use the same breakpoint editor, with their input across (0..1, or seconds) and the live input as the playhead.
   - Bar: ● Rec arms recording (as the cube's ● button), overdub, takes (pick one to make it the content again).
 - Edit menu: Split clip at cursor (⌘E; at the cursor's column), Join clips (⌘J; selected clips of one kind side by side in a row).
 

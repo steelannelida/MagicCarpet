@@ -29,6 +29,12 @@ A chain starts with transport → clock → sequencers.
 
 Out-of-range modes (param `range`) bring a value x outside 0..1 back: `continue` (x), `clamp`, `wrap` (to `(0,1]`), `fold` (back and forth, period 2).
 
+## Ramp curve · `time/rampmap` · 1×1
+
+- Param `pts` (data): breakpoints `[[x, y]]` in ramp units, default `[[0,0],[1,1]]`, edited in the bottom panel (input across, output up).
+- `E0 = max(1e-9, interp(pts, W0))` while `W0 > 0` (linear between points, constant beyond the ends), else 0.
+- Variants: Ramp curve, Ease in, Ease out, Swing.
+
 ## Time → ramp · `time/rt2ramp` · 1×1
 
 - Knob `length` 0.01..60 s (log), default 1: the time that is 1 on the ramp. Param `range`, default `wrap`.
@@ -64,6 +70,11 @@ Out-of-range modes (param `range`) bring a value x outside 0..1 back: `continue`
 ## Time reverse · `time/reverse` · 1×1
 
 - Knob `from` log 0.01..60 s (soft), default 1; `N0` adds seconds. `E0 = from − W0` while `W0 > 0` and the result is > 0, else 0.
+
+## Time curve · `time/timemap` · 1×1
+
+- Param `pts` (data): breakpoints `[[in, out]]` in seconds, default `[[0,0],[1,1]]`, edited in the bottom panel.
+- While `W0 > 0`: `E0` = the curve at `W0` (linear between points; past the last point it continues at the last segment's slope), 0 when that is ≤ 0. `W0 = 0` gives 0.
 
 ## Ramp → count · `time/unwrap` · 1×1
 
