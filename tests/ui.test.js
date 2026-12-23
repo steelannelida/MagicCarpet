@@ -235,6 +235,9 @@ await test('paste goes to the cursor; arrows move the cursor', async () => {
   assert(app.cursor.x === 10 && app.cursor.y === 8, 'cursor ' + JSON.stringify(app.cursor));
   key('v', { metaKey: true });
   assert(cubeAt(10, 8) && cubeAt(10, 8).type === 'sequencing/clip' && !app.placing, 'pasted at cursor');
+  assert(app.selection.size === 0 && app.cursor.x === 11 && app.cursor.y === 8, 'nothing selected, cursor after the paste: ' + JSON.stringify(app.cursor));
+  key('ArrowRight');
+  assert(app.cursor.x === 12 && cubeAt(10, 8), 'arrows move the cursor, not the pasted cube');
 });
 
 await test('wire tool lays straight wires and turns', async () => {

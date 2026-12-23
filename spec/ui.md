@@ -39,7 +39,7 @@
 - Pan (H).
 - Esc: cancels placing; otherwise returns to Select from another tool; in Select clears the selection.
 - Cursor: one grid cell, drawn with corner brackets in the Select tool. Clicking an empty cell puts it there; clicking a cube puts it on the cube's top-left cell; a rectangle selection puts it on the rectangle's corner. Arrows move it when nothing is selected (with a selection they move the cubes, and the cursor follows). Esc keeps it.
-- Cut, copy, paste, duplicate (⌘X/C/V/D): paste places at the cursor when it fits there; otherwise, and for duplicate, a ghost follows the pointer; click places it if it fits, Esc cancels.
+- Cut, copy, paste, duplicate (⌘X/C/V/D): paste places at the cursor when it fits there; otherwise, and for duplicate, a ghost follows the pointer; click places it if it fits, Esc cancels. As in a text editor, a paste leaves nothing selected and puts the cursor just right of what it placed, so the arrows move the cursor.
 - Wires give way: a non-wire cube moved, nudged, pasted, painted, dropped or resized onto wire cubes replaces them (one undo step). Other cubes block.
 - Library: click an item to make it the brush (Paint tool); drag an item onto the grid to place one.
 - Resize: a selected cube shows a handle in its bottom-right corner. Dragging it resizes along the cube's resizable sides and fills identical copies along fixed sides, like a spreadsheet fill handle (copies that do not fit are skipped). Size can also be typed in the inspector.

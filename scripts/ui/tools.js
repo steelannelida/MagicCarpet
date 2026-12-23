@@ -52,8 +52,9 @@ export function initTools(app) {
     if (!ok) return false;
     const fresh = cubes.map(c => ({ ...clone(c), id: newId() }));
     app.exec(label, { op: 'batch', cmds: [...removals(replace), ...fresh.map(cube => ({ op: 'add', cube }))] });
-    app.selection = new Set(fresh.map(c => c.id));
-    app.setCursor(cell.x, cell.y);
+    // like text: a paste leaves nothing selected and the cursor just after it; a drop from the library selects the cube
+    if (label === 'paste') { app.selection = new Set(); app.setCursor(cell.x + clip.w, cell.y); }
+    else { app.selection = new Set(fresh.map(c => c.id)); app.setCursor(cell.x, cell.y); }
     return true;
   }
   app.place = place;
