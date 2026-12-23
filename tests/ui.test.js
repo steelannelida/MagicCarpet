@@ -374,6 +374,7 @@ await test('help page: a card per cube; Try it runs the example in the embedded 
   assert(app2 && [...app2.project.cubes.values()].some(c => c.type === 'oscillators/sine'), 'the example runs in the frame');
   for (let i = 0; i < 40 && !(app2.audio.powered || app2.audio.ctx); i++) await sleep(50);
   assert(app2.audio.ctx, 'the frame started its engine');
+  assert(app2.keyboard === true, 'the computer keyboard plays in the frame');
   d.querySelector('#oscillators-saw .try').click(); await sleep(20);
   assert(d.querySelectorAll('.cube iframe').length === 1, 'one live example at a time');
   f.remove();

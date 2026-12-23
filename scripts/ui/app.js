@@ -115,6 +115,7 @@ async function boot() {
   initKeys(app);
   if (EMBED) {
     document.body.classList.add('embed'); app.view.resize();
+    app.keyboard = true;                                         // the toolbar (and its keyboard toggle) is hidden: keys play notes
     window.addEventListener('message', ev => {
       if (ev.origin !== location.origin || !ev.data || ev.data.t !== 'cubegrid:load') return;
       app.load(ev.data.json); app.fit();
