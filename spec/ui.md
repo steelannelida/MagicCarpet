@@ -47,7 +47,7 @@
 ## Direct manipulation
 
 - Knob: drag vertically (full range in 200 px; Shift = 1/10), Alt+scroll steps, double-click returns it to its default. ⌘+double-click, or Enter with one cube selected (its first knob), types a value (numbers, `inf`, note names like `Eb3`).
-- Staff knob: drag the staff vertically for pitch (6 px per semitone); with several cubes of the same type selected, all of them move by the same interval (group transpose). ⌘+drag sideways sets a note step's offset, in sixteenths (Shift: 32nds). A click does nothing (the LED toggles on/off). The title and readout strips move the cube like its body.
+- Staff knob: drag the staff vertically to transpose (6 px per semitone); with several cubes of the same type selected, all of them move by the same interval (group transpose). A knob marked `bake` (the note clip's transpose) is written into the content on release, as one history step. ⌘+drag sideways on a cube with `shift` (clips) moves its content in time, in quarter columns (Shift: sixteenths). A click does nothing (the LED toggles on/off). The title and readout strips move the cube like its body.
 - Input triangle: click mutes/unmutes, drag sets gain, double-click resets. Gain is unlimited (also when typed in the inspector); the drag is pseudo-logarithmic: fine near 0, about ±1 at 100 px and ±200 at 400 px (Shift = 1/10), rounded to 3 significant digits.
 - LED: click toggles on/off; O toggles the selection.
 - Cube buttons (e.g. the transport's ▶ ■): a click acts at once and is not recorded in the history.
@@ -55,10 +55,12 @@
 
 ## Clips
 
-- Selecting one clip replaces the description panel with the clip editor (the bottom panel grows): a piano roll for one voice (voice tabs when the clip has several), time in columns with quarter-column lines, other voices faint, the playhead while playing.
-- Click on empty space adds a note (length = the last one set, default one column) and dragging sets its length; drag a note to move it in time and pitch; drag its right end for its length (snap: quarter column; Shift: 1/16). Double-click or ⌫ deletes; arrows nudge (Shift: octave or 1/16). Wheel scrolls the pitch (Shift: octaves). Every gesture is one undo step.
-- ● Rec: while armed and the clip plays, notes from the computer keyboard (M) are recorded at the playhead (start and length rounded to quarter columns).
-- Edit menu: Split clip at cursor (⌘E; at the cursor's column; notes that start before the line stay, cut at the line), Join clips (⌘J; selected clips side by side in the same rows), Clip from note steps (a selected row of note steps becomes one clip; offset, repeats and gate become note times; steps that are off are left out).
+- Selecting one clip replaces the description panel with the clip editor (the bottom panel grows): time in columns with quarter-column lines and the playhead while playing. Every gesture is one history step.
+  - Note clip: a piano roll (click adds a note of the last length, drag moves, drag the end sets the length, double-click or ⌫ deletes, arrows nudge, wheel scrolls the pitch) and a bend lane below (±12 semitones; click adds a point, drag moves, double-click deletes). Score shows the notes on a staff instead (read-only).
+  - Ramp and time clips: segments (click adds one, drag moves, drag the end sets the length, double-click deletes). Ramp curves: drag a point to change its value (ends move vertically only), click the line to add a bend point, double-click a bend point to delete it. Time segments: start and speed in the bar.
+  - Level clip: breakpoints (click adds, drag moves, double-click or ⌫ deletes); the wheel zooms the value range.
+  - Bar: ● Rec arms recording (as the cube's ● button), overdub, takes (pick one to make it the content again).
+- Edit menu: Split clip at cursor (⌘E; at the cursor's column), Join clips (⌘J; selected clips of one kind side by side in a row).
 
 ## Inspector
 
@@ -70,8 +72,8 @@ For one selected cube: on/off, size, params, knob values, and gain/enabled of co
 
 ## Notation
 
-- A `staff` knob shows its pitch on a five-line staff running across the whole cube, with its own clef. Pitch is rounded to the nearest semitone and spelled with flats; the readout below adds cents.
-- Note steps show their rhythm with one cell = one quarter: 2 cells = half, 3 = dotted half, 4 = whole, longer = tied notes. With repeats r each note lasts cells/r quarters, written as the largest plain (or dotted) value that fits, with a tuplet number when it is not exact (1 cell × 3 = sixteenth triplets, 2 cells × 3 = eighth triplets); short repeats are beamed together.
+- A note clip shows its notes on a five-line staff running across the whole cube, with its own clef. Each column is a quarter: note values, dots and ties follow the lengths, gaps become rests, and equal notes that are no plain value are a tuplet. Pitches are spelled with flats; the readout below names the note and its frequency, or the lowest and highest note.
+- Rhythm: 1 column = 1 quarter, so 2 = half, 3 = dotted half, 4 = whole, longer = tied notes; shorter notes take the largest plain or dotted value that fits, with a tuplet number when equal notes are no plain value (3 in a column = sixteenth triplets); notes shorter than a quarter are beamed together when all are.
 - Offset: rests for the delay, then the notes over the rest of the length.
 - Off: rests of the same values instead of notes.
 - Clefs: bass 15mb, bass 8vb, bass, treble, treble 8va, treble 15ma. A note keeps its clef while it lies from five staff positions below to thirteen above the bottom line; outside that it takes the clef whose staff centre is nearest (ties go to the higher clef). A note shown for the first time takes the treble or bass clef when it fits one of them. Octave clefs print an "8" or "15".

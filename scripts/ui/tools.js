@@ -38,7 +38,7 @@ export function initTools(app) {
   app.brushCube = () => {
     const b = app.brush;
     if (!b) return null;
-    return b.cube ? clone(b.cube) : newCube(b.type, { params: b.params, knobs: b.knobs });
+    return b.cube ? clone(b.cube) : newCube(b.type, { params: b.params, knobs: b.knobs, ...b.size });
   };
 
   // ---- placing (paste/duplicate/library drop)
@@ -64,13 +64,14 @@ export function initTools(app) {
     const k = knobsOf(c)[i], r = view.cellRect(c, k.cell[0], k.cell[1]), [a, b] = k.part || [0, 1];
     edit.hidden = false;
     Object.assign(edit.style, { left: r.x + r.s * a + 4 + 'px', top: r.y + r.s * 0.4 + 'px', width: Math.max(36, r.s * (b - a) - 8) + 'px' });
-    edit.value = k.ui === 'staff' ? noteName(c.knobs[i]) : formatKnob({ ...k, fmt: null, unit: '' }, c.knobs[i]);
+    edit.value = k.ui === 'staff' && k.unit === 'note' ? noteName(c.knobs[i]) : formatKnob({ ...k, fmt: null, unit: '' }, c.knobs[i]);
     edit.focus(); edit.select();
     edit.onkeydown = ev => {
       ev.stopPropagation();
       if (ev.key === 'Enter') {
         const v = parseValue(edit.value, k);
-        if (v !== null) app.exec(`${defOf(c.type).name}: ${k.name || 'knob'} = ${formatKnob(k, v)}`, { op: 'setKnob', id: c.id, i, value: k.soft ? v : clampKnob(k, v) });
+        if (v !== null && k.bake) app.exec(`${defOf(c.type).name}: ${k.name} ${v > 0 ? '+' : ''}${v}`, { op: 'batch', cmds: bakeCmds(c, i, clampKnob(k, v) - c.knobs[i]) });
+        else if (v !== null) app.exec(`${defOf(c.type).name}: ${k.name || 'knob'} = ${formatKnob(k, v)}`, { op: 'setKnob', id: c.id, i, value: k.soft ? v : clampKnob(k, v) });
         edit.hidden = true; cv.focus();
       } else if (ev.key === 'Escape') { edit.hidden = true; cv.focus(); }
     };
@@ -80,6 +81,11 @@ export function initTools(app) {
   const GA = 0.357, GB = 57;
   const gainToPx = g => GB * Math.asinh(g / GA);
   const pxToGain = u => { const g = GA * Math.sinh(u / GB); return Math.abs(g) < 0.005 ? 0 : +g.toPrecision(3); };
+  // A baked knob change: the cube's bake() turns it into a content change, and the knob stays at its default.
+  const bakeCmds = (c, i, delta) => {
+    const def = defOf(c.type), k = knobsOf(c)[i], patch = def.bake(c, delta);
+    return [...Object.entries(patch).map(([key, value]) => ({ op: 'setParam', id: c.id, key, value })), { op: 'setKnob', id: c.id, i, value: k.def }];
+  };
   const clampKnob = (k, v) => (isFinite(v) ? Math.min(k.max, Math.max(k.min, v)) : v);
   const snap = (k, v, fine) => {
     if (k.scale === 'int') return Math.round(v);
@@ -132,8 +138,8 @@ export function initTools(app) {
     if (h.kind === 'led') { app.exec(`${h.def.name}: ${h.c.on ? 'off' : 'on'}`, { op: 'setOn', id: h.c.id, value: !h.c.on }); return null; }
     if (h.c && !ev.shiftKey && !app.selection.has(h.c.id)) { app.selection = new Set([h.c.id]); app.emit('select'); }
     if (h.c) app.setCursor(h.c.x, h.c.y);
-    if (h.kind === 'knob' && h.k.ui === 'staff' && (ev.metaKey || ev.ctrlKey) && paramDefsOf(h.c).some(p => p.key === 'offset'))
-      return { ...base, kind: 'offset', c: h.c, o0: h.c.params.offset || 0, value: h.c.params.offset || 0 };
+    if ((ev.metaKey || ev.ctrlKey) && h.def.shift && (h.kind === 'knob' || h.kind === 'body'))       // ⌘+drag sideways: shift the content in time
+      return { ...base, kind: 'shift', c: h.c, def: h.def, p0: clone(h.c.params), dt: 0 };
     if (h.kind === 'knob') {
       const v = h.c.knobs[h.i], k = h.k;
       // dragging a staff moves the same knob of every selected cube of that type by the same amount (group transpose)
@@ -207,17 +213,14 @@ export function initTools(app) {
         }
         break;
       }
-      case 'offset': {                                            // ⌘+drag sideways on a note: start later, in sixteenths (Shift: 32nds)
+      case 'shift': {                                             // in quarter columns (Shift: 1/16)
         if (!drag.moved) break;
-        const c = drag.c, q = 1 / (c.w * (ev.shiftKey ? 8 : 4));
-        const v = Math.min(0.95, Math.max(0, Math.round((drag.o0 + (px - drag.px) / (c.w * view.s)) / q) * q));
-        if (v !== drag.value) { drag.value = +v.toFixed(6); app.applyLive({ op: 'setParam', id: c.id, key: 'offset', value: drag.value }); }
-        break;
-      }
-      case 'scrub': {                                            // drag sideways: move a position (seek event)
-        if (!drag.moved) break;
-        const t = Math.max(0, drag.t0 + (px - drag.px) / view.s * drag.b.scrub.perCell * (ev.shiftKey ? 0.1 : 1));
-        app.audio.sendCmd({ op: 'event', id: drag.c.id, data: { type: 'seek', t } });
+        const q = ev.shiftKey ? 1 / 16 : 1 / 4, dt = Math.round((px - drag.px) / view.s / q) * q;
+        if (dt !== drag.dt) {
+          drag.dt = dt;
+          const patch = drag.def.shift({ ...drag.c, params: drag.p0 }, dt);
+          for (const [key, value] of Object.entries(patch)) app.applyLive({ op: 'setParam', id: drag.c.id, key, value });
+        }
         break;
       }
       case 'gain': {
@@ -268,7 +271,12 @@ export function initTools(app) {
         commitWire(d);
         break;
       case 'knob':
-        if (d.moved && d.value !== d.v0) {
+        if (d.moved && d.value !== d.v0 && d.k.bake) {             // e.g. a clip's transpose: written into the content
+          const all = [{ id: d.c.id, v0: d.v0 }, ...d.group];
+          for (const o of all) app.applyLive({ op: 'setKnob', id: o.id, i: d.i, value: o.v0 });
+          app.exec(`${defOf(d.c.type).name}: ${d.k.name} ${d.value - d.v0 > 0 ? '+' : ''}${+(d.value - d.v0).toFixed(2)}${all.length > 1 ? ` on ${all.length} cubes` : ''}`,
+            { op: 'batch', cmds: all.flatMap(o => bakeCmds(app.project.cubes.get(o.id), d.i, d.value - d.v0)) });
+        } else if (d.moved && d.value !== d.v0) {
           const name = `${defOf(d.c.type).name}: ${d.k.name || 'knob'}`;
           if (!d.group.length) app.record(`${name} = ${formatKnob(d.k, d.value)}`, { op: 'setKnob', id: d.c.id, i: d.i, value: d.value }, { op: 'setKnob', id: d.c.id, i: d.i, value: d.v0 });
           else {
@@ -279,9 +287,13 @@ export function initTools(app) {
           }
         } else if (!d.moved && d.k.ui === 'staff' && app.selection.size > 1) { app.selection = new Set([d.c.id]); app.emit('select'); }
         break;
-      case 'offset':
-        if (d.moved && d.value !== d.o0) app.record(`${defOf(d.c.type).name}: offset = ${+d.value.toFixed(4)}`,
-          { op: 'setParam', id: d.c.id, key: 'offset', value: d.value }, { op: 'setParam', id: d.c.id, key: 'offset', value: d.o0 });
+      case 'shift':
+        if (d.moved && d.dt) {
+          const patch = d.def.shift({ ...d.c, params: d.p0 }, d.dt), keys = Object.keys(patch);
+          app.record(`${defOf(d.c.type).name}: shift ${d.dt > 0 ? '+' : ''}${d.dt}`,
+            { op: 'batch', cmds: keys.map(key => ({ op: 'setParam', id: d.c.id, key, value: patch[key] })) },
+            { op: 'batch', cmds: keys.map(key => ({ op: 'setParam', id: d.c.id, key, value: d.p0[key] })) });
+        }
         break;
       case 'gain':
         if (d.moved) app.record(`input ${d.port} gain ${d.gain}`, { op: 'setInput', id: d.c.id, port: d.port, gain: d.gain }, { op: 'setInput', id: d.c.id, port: d.port, gain: d.g0 });

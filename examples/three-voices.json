@@ -79,433 +79,625 @@
   },
   {
    "id": "c6",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 4,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    36
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 36
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c7",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 5,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    36
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 36
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c8",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 6,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    36
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 36
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c9",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 7,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    39
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 39
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c10",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 8,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    36
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 36
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c11",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 9,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    36
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 36
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c12",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 10,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    43
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 43
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c13",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 11,
    "y": 1,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    34
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 34
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c14",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 4,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    60
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 60
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c15",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 5,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    63
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 63
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c16",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 6,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    67
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 67
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c17",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 7,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    70
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 70
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c18",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 8,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    67
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 67
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c19",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 9,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    63
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 63
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c20",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 10,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    67
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 67
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c21",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 11,
    "y": 2,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    60
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 60
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c22",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 4,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    72
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 72
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c23",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 5,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    72
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 72
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c24",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 6,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    75
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 75
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c25",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 7,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    79
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 79
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c26",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 8,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    72
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 72
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c27",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 9,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    70
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 70
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c28",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 10,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": true,
    "knobs": [
-    79
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 79
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },
   {
    "id": "c29",
-   "type": "sequencing/note",
+   "type": "sequencing/clip",
    "x": 11,
    "y": 3,
    "w": 1,
    "h": 1,
    "on": false,
    "knobs": [
-    82
+    0,
+    0
    ],
    "params": {
-    "repeats": 1,
-    "gate": 1,
-    "offset": 0
+    "notes": [
+     {
+      "t": 0,
+      "d": 1,
+      "p": 82
+     }
+    ],
+    "bend": [],
+    "takes": [],
+    "overdub": false
    },
    "inputs": {}
   },

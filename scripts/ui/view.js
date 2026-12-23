@@ -171,7 +171,7 @@ export class View {
       powered: !!self.app.stats,
       text: (str, x, y, size, color, align) => text(self.g, str, x, y, size, color, align),
       fitText: (str, x, y, size, maxW, color, align) => fitText(self.g, str, x, y, size, maxW, color, align),
-      staff: (r, midi, o) => drawStaff(self.g, r, midi, { id: c.id, hue, ...o }),
+      staff: (r, notes, o) => drawStaff(self.g, r, notes, { id: c.id, hue, ...o }),
       arcKnob: (r, k, v) => drawArcKnob(self.g, r, k, v, hue, c.on ? 1 : 0.5),
       hsl,
     };

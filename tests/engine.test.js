@@ -70,3 +70,20 @@ test('engine: device output is clamped to ±1 and NaN-free', () => {
   e.process(128, [], out);
   approx(out[0][5], 1, 0, 'clamped'); approx(out[1][5], 0, 0, 'NaN -> 0');
 });
+
+test('engine: an armed clip under transport → clock → sequencer sends its takes through the stats outbox', () => {
+  const cubes = [
+    newCube('time/transport', { x: 0, y: 0, knobs: [1] }),
+    newCube('time/clock', { x: 2, y: 0, knobs: [600, 4] }),           // 10 beats a second: a step every 0.1 s
+    newCube('routing/insulator', { x: 3, y: 1 }),
+    newCube('sequencing/sequencer', { x: 4, y: 0, w: 2 }),
+    newCube('test/const', { x: 3, y: 2, knobs: [0.75] }),
+    newCube('sequencing/levelclip', { x: 4, y: 1, w: 1, knobs: [1] }),
+  ];
+  cubes[4].y = 1; cubes[2].x = 2; cubes[2].y = 2;                     // the constant feeds the clip's W; the clock's bar row is insulated below
+  const { e } = engineFor(cubes);
+  run(e, 0.25 * 48000 / 128);                                          // 0.25 s: the clip's step played and ended
+  const out = e.takeStats().out || [];
+  assert(out.length >= 1 && out[0].type === 'take' && out[0].id === cubes[5].id, 'a take: ' + JSON.stringify(out.map(m => m.type)));
+  approx(out[0].pts[0][1], 0.75, 1e-12, 'recorded W');
+});

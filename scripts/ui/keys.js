@@ -24,7 +24,6 @@ export function initKeys(app) {
   const keyboardCubes = () => [...app.project.cubes.values()].filter(c => c.type === 'io/keyboard');
   function sendNote(type, note) {
     for (const c of keyboardCubes()) app.audio.sendCmd({ op: 'event', id: c.id, data: { type, note, vel: kb.velocity } });
-    if (app.onNote) app.onNote(type, note);                     // recording into a clip
   }
   app.toggleKeyboard = () => {
     app.keyboard = !app.keyboard;

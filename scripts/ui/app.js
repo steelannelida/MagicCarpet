@@ -100,7 +100,7 @@ app.ensureInput = () => { if (app.audio.powered) app.audio.enableInput(); };
 async function boot() {
   app.view = new View(document.getElementById('grid'), app);
   app.audio = new AudioHost({
-    onStats: st => { if (st.pk.length === app.portCount) app.stats = st; app.cpu = st.cpu; app.emit('stats'); },
+    onStats: st => { if (st.pk.length === app.portCount) app.stats = st; app.cpu = st.cpu; if (st.out) for (const m of st.out) app.onEngineMessage(m); app.emit('stats'); },
     onState: s => { app.engineState = s; app.emit('power'); },
   });
   app.view.resize();

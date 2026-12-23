@@ -13,7 +13,7 @@ UI and engine talk only through these messages, so the engine can live anywhere.
 
 ## Engine to UI
 
-- `{t:'stats', cpu, pk[], mn[], mx[], last[]}`. Arrays are indexed by output port: cubes in topology order, each with `E0..` then `S0..`.
+- `{t:'stats', cpu, pk[], mn[], mx[], last[], out?}`. Arrays are indexed by output port: cubes in topology order, each with `E0..` then `S0..`. `out`: messages cubes left in `state.outbox` since the last stats, e.g. `{type:'take', id, sr, block, pts:[[position, value, samples]...]}` from a recording clip.
 
 ## Edit commands
 

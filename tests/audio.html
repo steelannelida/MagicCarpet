@@ -19,7 +19,7 @@ try {
   const sr = 48000, secs = 2.5, notes = [60, 64, 67, 72, 67, 64, 62, 59];
   const p = new Project(), add = (type, x, y, o = {}) => { const c = newCube(type, { x, y, ...o }); p.cubes.set(c.id, c); return c; };
   header(add);
-  notes.forEach((m, j) => add('sequencing/note', 4 + j, 1, { knobs: [m] }));
+  notes.forEach((m, j) => add('sequencing/clip', 4 + j, 1, { params: { notes: [{ t: 0, d: 1, p: m }] } }));
   add('oscillators/sine', 12, 1);
   add('io/out', 13, 1, { knobs: [-6, -60] });
   const ctx = new OfflineAudioContext(2, sr * secs, sr);
@@ -49,7 +49,7 @@ try {
   const sr = 48000, secs = 2.5, notes = [60, 64, 67, 72, 67, 64, 62, 59];
   const p = new Project(), add = (type, x, y, o = {}) => { const c = newCube(type, { x, y, ...o }); p.cubes.set(c.id, c); return c; };
   header(add);
-  add('sequencing/clip', 4, 1, { w: 8, params: { notes: notes.map((m, j) => ({ t: j, d: 1, p: m, v: 0 })) } });
+  add('sequencing/clip', 4, 1, { w: 8, params: { notes: notes.map((m, j) => ({ t: j, d: 1, p: m })) } });
   add('oscillators/sine', 12, 1);
   add('io/out', 13, 1, { knobs: [-6, -60] });
   const ctx = new OfflineAudioContext(2, sr * secs, sr);

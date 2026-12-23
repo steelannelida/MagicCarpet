@@ -49,7 +49,7 @@ export function newCube(type, o = {}) {
   const size = def.size || { w: 1, h: 1 };
   const params = {};
   for (const p of (typeof def.params === 'function' ? [] : def.params || [])) params[p.key] = p.def && typeof p.def === 'object' ? clone(p.def) : p.def;
-  Object.assign(params, o.params || {});
+  Object.assign(params, o.params ? clone(o.params) : {});
   const c = { id: o.id || newId(), type, x: o.x || 0, y: o.y || 0, w: o.w || size.w, h: o.h || size.h, on: o.on !== false, knobs: [], params, inputs: {} };
   if (typeof def.params === 'function') for (const p of def.params(c)) if (!(p.key in c.params)) c.params[p.key] = p.def;
   c.knobs = o.knobs ? o.knobs.slice() : [];

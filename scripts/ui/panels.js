@@ -26,7 +26,7 @@ export function libraryItems() {
   const items = [];
   for (const def of CUBES) {
     if (!def.variants || !def.variants.length) items.push({ type: def.type, name: def.name, params: {}, def });
-    else for (const v of def.variants) items.push({ type: def.type, name: v.name, params: v.params || {}, knobs: v.knobs, def, synonyms: v.synonyms, help: v.help });
+    else for (const v of def.variants) items.push({ type: def.type, name: v.name, params: v.params || {}, knobs: v.knobs, size: v.size, def, synonyms: v.synonyms, help: v.help });
   }
   return items;
 }
@@ -67,8 +67,7 @@ function initMenu(app) {
       ['Insert row at cursor', () => app.insertLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor],
       ['Delete column at cursor', () => app.deleteLine({ axis: 'x', at: app.cursor.x }), '', () => app.cursor],
       ['Delete row at cursor', () => app.deleteLine({ axis: 'y', at: app.cursor.y }), '', () => app.cursor], '-',
-      ['Split clip at cursor', () => app.splitClip(), '⌘E', () => app.cursor], ['Join clips', () => app.joinClips(), '⌘J', () => app.selection.size > 1],
-      ['Clip from note steps', () => app.clipFromSteps(), '', () => app.selection.size]],
+      ['Split clip at cursor', () => app.splitClip(), '⌘E', () => app.cursor], ['Join clips', () => app.joinClips(), '⌘J', () => app.selection.size > 1]],
     View: [['Zoom in', () => a().zoom(1.25), '+'], ['Zoom out', () => a().zoom(0.8), '−'], ['Zoom to fit', () => a().zoomFit(), '0']],
     Help: [['Shortcuts', menu.shortcuts]],
   };
@@ -190,7 +189,7 @@ function initLibrary(app) {
     const det = el('details', { open: openCats.has(cat.key) }, el('summary', {}, el('b', { style: `background:${hsl(cat.hue, 45, 40)}` }), cat.name), tiles);
     det.addEventListener('toggle', () => { det.open ? openCats.add(cat.key) : openCats.delete(cat.key); storage.setPref('openCats', [...openCats]); });
     for (const it of catItems) {
-      const tmp = newCube(it.type, { params: it.params, knobs: it.knobs });
+      const tmp = newCube(it.type, { params: it.params, knobs: it.knobs, ...it.size });
       const node = el('div', { class: 'item', title: it.name, 'data-name': it.name, style: `--hue:${cat.hue}` },
         el('img', { src: symbolImage(symbolOf(it.def, tmp), hsl(cat.hue, 70, 72)).src, alt: it.name }));
       node.item = it;
@@ -217,7 +216,7 @@ function startLibraryDrag(app, item, ev) {
   ev.preventDefault();
   const cv = $('#grid'), x0 = ev.clientX, y0 = ev.clientY;
   let moved = false;
-  const clip = () => { const c = newCube(item.type, { params: item.params, knobs: item.knobs }); c.x = 0; c.y = 0; return { w: c.w, h: c.h, cubes: [c] }; };
+  const clip = () => { const c = newCube(item.type, { params: item.params, knobs: item.knobs, ...item.size }); c.x = 0; c.y = 0; return { w: c.w, h: c.h, cubes: [c] }; };
   const over = e => { const b = cv.getBoundingClientRect(); return e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom ? { px: e.clientX - b.left, py: e.clientY - b.top } : null; };
   const move = e => {
     if (Math.hypot(e.clientX - x0, e.clientY - y0) > 4) moved = true;
@@ -230,7 +229,7 @@ function startLibraryDrag(app, item, ev) {
     app.overlay = null;
     const p = over(e);
     if (moved && p) { if (app.place(clip(), app.view.cellAt(p.px, p.py), `add ${item.name}`)) app.emit('select'); }
-    else if (!moved) { app.setBrush({ type: item.type, params: item.params, knobs: item.knobs, name: item.name }); app.setTool('paint'); }
+    else if (!moved) { app.setBrush({ type: item.type, params: item.params, knobs: item.knobs, size: item.size, name: item.name }); app.setTool('paint'); }
   };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
 }
@@ -279,7 +278,7 @@ function initInfo(app) {
     const sel = app.selection.size === 1 ? app.project.cubes.get([...app.selection][0]) : null;
     let key, fn;
     if (app.toolHover) { const t = app.toolHover; key = 'tool:' + t.title; fn = () => { info.textContent = ''; info.append(el('h3', {}, t.title), el('p', {}, t.help)); }; }
-    else if (app.libHover) { const it = app.libHover; key = 'lib:' + it.type + JSON.stringify(it.params) + JSON.stringify(it.knobs); fn = () => describe(it.def, newCube(it.type, { params: it.params, knobs: it.knobs }), it.name); }
+    else if (app.libHover) { const it = app.libHover; key = 'lib:' + it.type + JSON.stringify(it.params) + JSON.stringify(it.knobs); fn = () => describe(it.def, newCube(it.type, { params: it.params, knobs: it.knobs, ...it.size }), it.name); }
     else if (app.hover && app.hover.c) { const c = app.hover.c; key = 'c:' + c.id + JSON.stringify(c.params) + c.w + c.h; fn = () => describe(defOf(c.type), c); }
     else if (sel) { key = 'c:' + sel.id + JSON.stringify(sel.params) + sel.w + sel.h; fn = () => describe(defOf(sel.type), sel); }
     else if (app.selection.size > 1) { key = 'multi' + app.selection.size; fn = () => { info.textContent = ''; info.append(el('h3', {}, `${app.selection.size} cubes selected`)); }; }
@@ -314,9 +313,10 @@ function initInfo(app) {
       grid.append(row(p.name, input));
     }
     const knobs = knobsOf(c);
-    if (knobs.length) grid.append(el('h4', {}, 'knobs'));
+    if (knobs.some(k => k.ui !== 'none' && !k.bake)) grid.append(el('h4', {}, 'knobs'));
     knobs.forEach((k, i) => {
-      const input = el('input', { type: 'text', value: k.ui === 'staff' ? noteName(c.knobs[i]) : formatKnob({ ...k, fmt: null, unit: '' }, c.knobs[i]), onchange: e => {
+      if (k.ui === 'none' || k.bake) return;                 // set by buttons, or a drag baked into the content
+      const input = el('input', { type: 'text', value: k.unit === 'note' ? noteName(c.knobs[i]) : formatKnob({ ...k, fmt: null, unit: '' }, c.knobs[i]), onchange: e => {
         let v = parseValue(e.target.value, k);
         if (v === null) { renderInspector(true); return; }
         if (!k.soft && isFinite(v)) v = Math.min(k.max, Math.max(k.min, v));

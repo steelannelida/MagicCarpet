@@ -30,18 +30,18 @@ app.newProject();
 app.view.s = 72; app.view.ox = 20; app.view.oy = 20;
 
 await test('library click picks a brush and the paint tool', async () => {
-  const item = [...doc.querySelectorAll('#library .item')].find(n => n.dataset.name === 'Note step');
-  assert(item, 'library has Note step');
+  const item = [...doc.querySelectorAll('#library .item')].find(n => n.dataset.name === 'Note');
+  assert(item, 'library has Note');
   const r = item.getBoundingClientRect(), p = { clientX: r.left + 5, clientY: r.top + 5 };
   item.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, ...p }));
   win.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true, ...p }));
-  assert(app.tool === 'paint' && app.brush && app.brush.type === 'sequencing/note', 'brush ' + JSON.stringify(app.brush));
+  assert(app.tool === 'paint' && app.brush && app.brush.type === 'sequencing/clip', 'brush ' + JSON.stringify(app.brush));
 });
 
 await test('paint places cubes along a drag, one history step', async () => {
   const before = app.history.entries.length;
   await dragCells([1, 1], [4, 1]);
-  for (let x = 1; x <= 4; x++) assert(cubeAt(x, 1) && cubeAt(x, 1).type === 'sequencing/note', 'note at ' + x);
+  for (let x = 1; x <= 4; x++) assert(cubeAt(x, 1) && cubeAt(x, 1).type === 'sequencing/clip', 'note at ' + x);
   assert(app.history.entries.length === before + 1, 'one entry');
 });
 
@@ -105,32 +105,32 @@ await test('staff click does not bypass; the LED does', async () => {
   assert(app.project.cubes.get(c.id).on === true, 'LED turns on');
 });
 
-await test('dragging a staff transposes every selected note', async () => {
-  const a = cubeAt(1, 1), b = cubeAt(2, 1), pa = a.knobs[0], pb = b.knobs[0], before = app.history.index;
-  app.exec('k', { op: 'setKnob', id: b.id, i: 0, value: pb + 5 });
+await test('dragging a staff transposes every selected note (baked into the notes)', async () => {
+  const a = cubeAt(1, 1), b = cubeAt(2, 1), P = id => app.project.cubes.get(id).params.notes[0].p, pa = P(a.id), pb = P(b.id), before = app.history.index;
   app.selection = new Set([a.id, b.id]); app.emit('select');
   const p = at(1, 1, 0.5, 0.6);
   ptr('pointerdown', p);
   for (let i = 1; i <= 4; i++) ptr('pointermove', { clientX: p.clientX, clientY: p.clientY - i * 6 });
   ptr('pointerup', { clientX: p.clientX, clientY: p.clientY - 24 }); await sleep(10);
-  const da = app.project.cubes.get(a.id).knobs[0] - pa, db = app.project.cubes.get(b.id).knobs[0] - (pb + 5);
+  const da = P(a.id) - pa, db = P(b.id) - pb;
   assert(da > 0 && da === db, `both moved by the same amount: ${da}, ${db}`);
+  assert(app.project.cubes.get(a.id).knobs[0] === 0, 'the transpose knob is back at 0');
+  assert(app.history.index === before + 1, 'one step');
   app.undo();
-  assert(app.project.cubes.get(a.id).knobs[0] === pa && app.project.cubes.get(b.id).knobs[0] === pb + 5, 'one undo step');
-  app.history.index !== before && app.undo();
+  assert(P(a.id) === pa && P(b.id) === pb, 'undo');
 });
 
-await test('⌘+drag sideways on a note sets its offset', async () => {
-  const c = cubeAt(1, 1);
+await test('⌘+drag sideways shifts a clip\'s notes in time', async () => {
+  const c = cubeAt(1, 1), t0 = c.params.notes[0].t;
   app.selection = new Set([c.id]); app.emit('select');
   const p = at(1, 1, 0.3, 0.6);
   ptr('pointerdown', p, { metaKey: true });
   for (let i = 1; i <= 4; i++) ptr('pointermove', { clientX: p.clientX + i * app.view.s / 8, clientY: p.clientY }, { metaKey: true });
   ptr('pointerup', { clientX: p.clientX + app.view.s / 2, clientY: p.clientY }, { metaKey: true }); await sleep(10);
-  assert(app.project.cubes.get(c.id).params.offset === 0.5, 'offset 0.5: ' + app.project.cubes.get(c.id).params.offset);
-  assert(app.project.cubes.get(c.id).knobs[0] === c.knobs[0], 'pitch unchanged');
+  const n = app.project.cubes.get(c.id).params.notes[0];
+  assert(n.t === t0 + 0.5, 'shifted by half a column: ' + JSON.stringify(n));
   app.undo();
-  assert(!app.project.cubes.get(c.id).params.offset, 'undo');
+  assert(app.project.cubes.get(c.id).params.notes[0].t === t0, 'undo');
 });
 
 await test('copy, paste ghost, place', async () => {
@@ -212,10 +212,11 @@ await test('autosave and reload keep the project', async () => {
 await test('inspector shows params and edits them', async () => {
   const c = cubeAt(2, 1);
   app.selection = new Set([c.id]); app.emit('change');
-  const sel = [...doc.querySelectorAll('#inspector .row')].find(r => r.textContent.startsWith('repeats')).querySelector('input');
-  assert(sel, 'repeats input present');
-  sel.value = '3'; sel.dispatchEvent(new win.Event('change'));
-  assert(app.project.cubes.get(c.id).params.repeats === 3, 'repeats = 3');
+  const box = [...doc.querySelectorAll('#inspector .row')].find(r => r.textContent.startsWith('overdub')).querySelector('input');
+  assert(box, 'overdub checkbox present');
+  box.checked = true; box.dispatchEvent(new win.Event('change'));
+  assert(app.project.cubes.get(c.id).params.overdub === true, 'overdub on');
+  assert(![...doc.querySelectorAll('#inspector .row')].some(r => r.textContent.startsWith('transpose') || r.textContent.startsWith('arm')), 'no hidden knobs');
 });
 
 const add = (type, x, y, o = {}) => { const c = { ...app.newCube(type, o), x, y }; app.exec('add', { op: 'add', cube: c }); return c; };
@@ -233,7 +234,7 @@ await test('paste goes to the cursor; arrows move the cursor', async () => {
   await click(9, 8); key('ArrowRight');
   assert(app.cursor.x === 10 && app.cursor.y === 8, 'cursor ' + JSON.stringify(app.cursor));
   key('v', { metaKey: true });
-  assert(cubeAt(10, 8) && cubeAt(10, 8).type === 'sequencing/note' && !app.placing, 'pasted at cursor');
+  assert(cubeAt(10, 8) && cubeAt(10, 8).type === 'sequencing/clip' && !app.placing, 'pasted at cursor');
 });
 
 await test('wire tool lays straight wires and turns', async () => {
@@ -307,7 +308,7 @@ await test('clip editor: shows for a selected clip; click adds a note, double-cl
 });
 
 await test('clips: split at the cursor, join back, resize cuts', async () => {
-  const notes = [{ t: 0, d: 1, p: 60, v: 0 }, { t: 1.5, d: 1, p: 62, v: 0 }, { t: 3, d: 1, p: 64, v: 0 }];
+  const notes = [{ t: 0, d: 1, p: 60 }, { t: 1.5, d: 1, p: 62 }, { t: 3, d: 1, p: 64 }];
   const c = add('sequencing/clip', 40, 4, { w: 4, params: { notes } });
   app.setCursor(42, 4);
   key('e', { metaKey: true });
@@ -323,13 +324,19 @@ await test('clips: split at the cursor, join back, resize cuts', async () => {
   assert(app.project.cubes.get(c.id).params.notes.length === 2, 'resize cuts the note past the edge');
 });
 
-await test('clips: a row of note steps becomes one clip', async () => {
-  const a = add('sequencing/note', 40, 7, { knobs: [60] }), b = add('sequencing/note', 41, 7, { w: 2, knobs: [67], params: { repeats: 2 } });
-  app.selection = new Set([a.id, b.id]);
-  assert(app.clipFromSteps(), 'converted');
-  const c = cubeAt(40, 7);
-  assert(c.type === 'sequencing/clip' && c.w === 3, 'clip of 3');
-  assert(JSON.stringify(c.params.notes.map(n => [n.t, n.d, n.p])) === '[[0,1,60],[1,1,67],[2,1,67]]', JSON.stringify(c.params.notes));
+await test('clips: a level clip edits points; the ● button arms recording without history', async () => {
+  const c = add('sequencing/levelclip', 40, 7, { w: 4, params: { points: [] } });
+  app.selection = new Set([c.id]); app.emit('select'); await sleep(20);
+  const ecv = doc.querySelector('#clip-editor canvas'), r = ecv.getBoundingClientRect();
+  const p = { clientX: r.left + 44 + (r.width - 44) * 0.5, clientY: r.top + r.height / 2 };
+  ecv.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 2, ...p }));
+  ecv.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 2, ...p })); await sleep(10);
+  const pts = app.project.cubes.get(c.id).params.points;
+  assert(pts.length === 1 && pts[0][0] === 2, 'point at column 2: ' + JSON.stringify(pts));
+  const before = app.history.index;
+  app.view.s = 72; await click(40, 7, 0.1, 0.9);
+  assert(app.project.cubes.get(c.id).knobs[0] === 1, 'armed');
+  assert(app.history.index === before, 'not in the history');
 });
 
 await test('transport buttons play, pause and stop without touching the history', async () => {

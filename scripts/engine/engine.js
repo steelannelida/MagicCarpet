@@ -161,6 +161,8 @@ export class Engine {
   // Per output port since the last call: peak |v|, min, max, last value.
   takeStats() {
     const s = { pk: Float32Array.from(this.pk), mn: Float32Array.from(this.mn), mx: Float32Array.from(this.mx), last: Float32Array.from(this.last) };
+    // messages cubes leave in state.outbox (e.g. recorded clip takes)
+    for (const c of this.cubes.values()) if (c.state.outbox && c.state.outbox.length) { (s.out || (s.out = [])).push(...c.state.outbox); c.state.outbox.length = 0; }
     this.pk.fill(0); this.mn.fill(Infinity); this.mx.fill(-Infinity);
     return s;
   }

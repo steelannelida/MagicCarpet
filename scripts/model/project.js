@@ -7,7 +7,17 @@ export const VERSION = 2;            // 2: empty cells conduct
 // Old cube types replaced by another: type -> (saved cube) -> {type, params}. Their knobs are dropped.
 // Older saved cubes, rewritten on load.
 const ratio = (c, num, den) => { const { num: _n, den: _d, ...params } = c.params || {}; return { ...c, type: 'time/ratio', params, knobs: [num, den] }; };
+// Old single steps become one-segment clips.
+const noteStep = c => {
+  const P = c.params || {}, w = c.w || 1, off = P.offset || 0, r = Math.max(1, Math.round(P.repeats || 1)), gate = P.gate === undefined ? 1 : P.gate, part = w * (1 - off) / r;
+  const p = (c.knobs || [])[0] === undefined ? 60 : c.knobs[0];
+  return { ...c, type: 'sequencing/clip', knobs: [], params: { notes: Array.from({ length: r }, (_, k) => ({ t: w * off + k * part, d: part * gate, p })) } };
+};
 const MIGRATE = {
+  'sequencing/clip': c => (c.h > 1 ? { ...c, h: 1, params: { ...c.params, notes: ((c.params || {}).notes || []).filter(n => !n.v) } } : c),   // clips had voices
+  'sequencing/note': noteStep,
+  'sequencing/ramp': c => { const w = c.w || 1, k = Math.max(1, Math.round((c.knobs || [])[0] || 1)); return { ...c, type: 'sequencing/rampclip', knobs: [], params: { segs: Array.from({ length: k }, (_, i) => ({ t: i * w / k, d: w / k, pts: [[0, 0], [1, 1]] })) } }; },
+  'sequencing/rt': c => ({ ...c, type: 'sequencing/timeclip', knobs: [], params: { segs: [{ t: 0, d: c.w || 1, start: 0, speed: (c.knobs || [])[0] || 1 }] } }),
   'time/multiply': c => ratio(c, (c.knobs || [])[0] || 2, 1),
   'time/divide': c => ratio(c, 1, (c.knobs || [])[0] || 4),
   'sequencing/constant': c => ({ ...c, type: 'envelopes/constant' }),

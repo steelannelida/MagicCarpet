@@ -16,7 +16,7 @@
 
 ## Audio test
 
-`tests/audio.html` (`tests/audio.sh`) renders a clock → divider → sequencer → note steps → sine → audio out patch through the real AudioWorklet in an OfflineAudioContext and checks level, channel routing and the pitch of every step.
+`tests/audio.html` (`tests/audio.sh`) renders a transport → clock → 2:1 → sequencer → one-note clips (and one 8-column clip) → sine → audio out patch through the real AudioWorklet in an OfflineAudioContext and checks level, channel routing and the pitch of every step.
 
 ## Gaps
 
