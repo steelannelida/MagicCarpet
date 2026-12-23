@@ -1,4 +1,4 @@
-import { knob, fill, mtof, phaseInc, ftom, svg } from '../lib.js';
+import { port, knob, fill, mtof, phaseInc, ftom, svg } from '../lib.js';
 import { pos, interp, itemAt, sortItems, sliceItems, slicePoints, simplify, overdubItems, record, armKnob, armButton } from './cliplib.js';
 
 // Note clip: one voice of notes {t, d, p} (start and length in columns, MIDI pitch) plus a bend lane [[t, semitones]]
@@ -28,7 +28,7 @@ export default {
     + '● arms recording: the clip passes W through and records it while it plays. Resizing pads or cuts the content on the right; ⌘E splits at the cursor, ⌘J joins.',
   size: { w: 1, h: 1 }, resize: { w: [1, 64], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
-  ports: c => ({ W: ['note'], N: fill(c.w, 'ramp'), E: ['note'] }),
+  ports: c => ({ W: [port('note', { name: 'from clips on the left' })], N: fill(c.w, port('ramp', { name: 'step' })), E: [port('note', { name: 'clip out' })] }),
   knobs: () => [knob(0, 0, { name: 'transpose', min: -48, max: 48, def: 0, step: 1, scale: 'int', unit: 'st', ui: 'staff', bake: true }), armKnob()],
   params: [
     { key: 'notes', name: 'notes', type: 'data', def: [NOTE(0, 1)] },

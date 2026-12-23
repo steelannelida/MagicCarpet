@@ -1,4 +1,4 @@
-import { fill, svg } from '../lib.js';
+import { port, fill, svg } from '../lib.js';
 import { pos, interp, itemAt, sortItems, sliceItems, simplify, overdubItems, record, armKnob, armButton } from './cliplib.js';
 
 // Ramp clip: an encoded rhythm. Segments {t, d, pts} (columns); while a segment plays its curve pts [[x, y]] (x in 0..1
@@ -20,7 +20,7 @@ export default {
     + 'between segments E = 0; when its steps do not play, E = W. Put note or envelope cubes under its output to play them in that rhythm. ● arms recording of W.',
   size: { w: 1, h: 1 }, resize: { w: [1, 64], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
-  ports: c => ({ W: ['ramp'], N: fill(c.w, 'ramp'), E: ['ramp'] }),
+  ports: c => ({ W: [port('ramp', { name: 'from clips on the left' })], N: fill(c.w, port('ramp', { name: 'step' })), E: [port('ramp', { name: 'clip out' })] }),
   knobs: () => [armKnob()],
   params: [
     { key: 'segs', name: 'segments', type: 'data', def: even(1) },

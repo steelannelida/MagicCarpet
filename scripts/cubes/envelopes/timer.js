@@ -1,4 +1,4 @@
-import { off, fill, knob, fmt, svg } from '../lib.js';
+import { port, off, fill, knob, fmt, svg } from '../lib.js';
 
 // Phase timer: turns real time (seconds since a trigger) into one ramp per phase, plus a sustain time and a release time.
 export default {
@@ -8,7 +8,7 @@ export default {
   help: 'Splits real time (W, seconds since a trigger) into consecutive phases: each phase outputs a ramp on its S while it runs, the last column is the open-ended sustain. '
     + 'E0 counts the seconds since W went off (release) - feed it into a second timer for release phases. Put stage cubes under each phase.',
   size: { w: 3, h: 1 }, resize: { w: [2, 16], h: [1, 1] },
-  ports: c => ({ W: ['time'], N: fill(c.w, j => (j < c.w - 1 ? off('level') : null)), E: ['time'], S: fill(c.w, j => (j < c.w - 1 ? 'ramp' : 'time')) }),
+  ports: c => ({ W: [port('time', { name: 'time since trigger' })], N: fill(c.w, j => (j < c.w - 1 ? off('level', { name: '+ length' }) : null)), E: [port('time', { name: 'release time' })], S: fill(c.w, j => (j < c.w - 1 ? port('ramp', { name: 'phase' }) : port('time', { name: 'sustain time' }))) }),
   knobs: c => fill(c.w - 1, j => knob(j, 0, { name: 'length', min: 0.001, max: 30, def: 0.1, scale: 'log', unit: 's', fmt: fmt.s })),
   init: () => ({ prev: 0, rel: 0 }),
   process(c, n) {

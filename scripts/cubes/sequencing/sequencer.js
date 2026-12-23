@@ -1,4 +1,4 @@
-import { fill, isTrigger, svg } from '../lib.js';
+import { port, fill, isTrigger, svg } from '../lib.js';
 
 // Multistep sequencer. step mode: each W ramp plays the next step (sent down its S); cycle mode: one W ramp runs
 // through all steps. A ramp on N_k plays step k directly.
@@ -10,7 +10,7 @@ export default {
     + 'A ramp on a step\'s N plays that step directly (and, with solo, silences the others). E passes W on. Resize to change the number of steps.',
   size: { w: 8, h: 1 }, resize: { w: [1, 32], h: [1, 1] },
   toggle: 'off = all steps silent, W passes to E',
-  ports: c => ({ W: ['ramp'], N: fill(c.w, 'ramp'), E: ['ramp'], S: fill(c.w, 'ramp') }),
+  ports: c => ({ W: [port('ramp', { name: 'beat' })], N: fill(c.w, port('ramp', { name: 'play this step' })), E: [port('ramp', { name: 'beat' })], S: fill(c.w, port('ramp', { name: 'step' })) }),
   params: [
     { key: 'mode', name: 'mode', type: 'enum', def: 'step', options: [{ value: 'step', label: 'one step per ramp' }, { value: 'cycle', label: 'all steps per ramp' }] },
     { key: 'solo', name: 'N silences others', type: 'bool', def: true },

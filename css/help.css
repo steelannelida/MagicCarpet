@@ -26,7 +26,12 @@ i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin
 .cube header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .cube header img { width: 22px; height: 22px; align-self: center; }
 .cube h3 { margin: 0; font-size: 15px; }
-.cube .sig { color: var(--accent); }
+.cube .about { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.cube .about > div { flex: 1 1 300px; }
+.cube figure { margin: 6px 0; text-align: center; }
+.cube figure canvas { display: block; }
+.cube figcaption { color: var(--dim); font-size: 11px; }
+.cube h4 { margin: 10px 0 6px; color: var(--dim); font-weight: normal; }
 .cube .ports { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; color: #a9bad3; }
 .cube .variants { color: var(--dim); }
 .cube .stage { position: relative; height: 210px; background: #07090d; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
@@ -35,7 +40,7 @@ i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin
 .cube.live .stage canvas { display: none; }
 .cube .stage iframe { width: 100%; height: 100%; border: 0; display: block; }
 .cube .actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.cube .actions button { background: var(--panel2); color: var(--ink); border: 1px solid #263142; border-radius: 4px; padding: 4px 12px; font: inherit; cursor: pointer; }
+.cube .actions button { white-space: nowrap; background: var(--panel2); color: var(--ink); border: 1px solid #263142; border-radius: 4px; padding: 4px 12px; font: inherit; cursor: pointer; }
 .cube .actions button.try { border-color: var(--accent); color: var(--accent); }
 .cube .actions .hint { color: var(--dim); font-size: 11px; }
 @media (max-width: 760px) { #toc { display: none; } main { margin-left: 0; padding: 10px 16px; } }

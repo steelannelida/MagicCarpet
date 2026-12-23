@@ -11,7 +11,7 @@ export default {
   size: { w: 4, h: 1 }, resize: { w: [1, 32], h: [1, 1] },
   toggle: 'off = all steps silent, W passes to E',
   params: [{ key: 'sync', name: 'switch', type: 'enum', def: 'next', options: [{ value: 'next', label: 'at next restart' }, { value: 'now', label: 'immediately' }] }],
-  ports: c => ({ W: [port('ramp')], N: fill(c.w, port('level', { name: 'select' })), E: [port('ramp')], S: fill(c.w, port('ramp')) }),
+  ports: c => ({ W: [port('ramp', { name: 'beat' })], N: fill(c.w, port('level', { name: 'select' })), E: [port('ramp', { name: 'beat' })], S: fill(c.w, port('ramp', { name: 'step' })) }),
   init: c => ({ sel: 0, pending: -1, prevW: 0, prevN: new Float64Array(c.w) }),
   process(c, n) {
     const st = c.state, W = c.W[0], now = c.params.sync === 'now';

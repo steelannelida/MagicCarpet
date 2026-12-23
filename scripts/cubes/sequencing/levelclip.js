@@ -1,4 +1,4 @@
-import { fill, svg } from '../lib.js';
+import { port, fill, svg } from '../lib.js';
 import { pos, interp, slicePoints, simplify, record, armKnob, armButton } from './cliplib.js';
 
 // Level clip: an automation curve through breakpoints [[t, value]] (t in columns), straight lines between them.
@@ -13,7 +13,7 @@ export default {
     + 'Edit the points in the bottom panel. ● arms recording of W.',
   size: { w: 4, h: 1 }, resize: { w: [1, 64], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
-  ports: c => ({ W: ['level'], N: fill(c.w, 'ramp'), E: ['level'] }),
+  ports: c => ({ W: [port('level', { name: 'from clips on the left' })], N: fill(c.w, port('ramp', { name: 'step' })), E: [port('level', { name: 'clip out' })] }),
   knobs: () => [armKnob()],
   params: [
     { key: 'points', name: 'points', type: 'data', def: [[0, 0], [1, 1]] },

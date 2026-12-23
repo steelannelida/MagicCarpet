@@ -1,4 +1,4 @@
-import { fill, svg } from '../lib.js';
+import { port, fill, svg } from '../lib.js';
 import { pos, itemAt, sortItems, sliceItems, overdubItems, record, armKnob, armButton } from './cliplib.js';
 
 // Time clip: segments {t, d, start, speed} (columns). While a segment plays, E runs from `start` seconds at `speed`
@@ -15,7 +15,7 @@ export default {
     + 'Between segments E = 0; when its steps do not play, E = W. Edit segments in the bottom panel. ● arms recording of W.',
   size: { w: 1, h: 1 }, resize: { w: [1, 64], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
-  ports: c => ({ W: ['time'], N: fill(c.w, 'ramp'), E: ['time'] }),
+  ports: c => ({ W: [port('time', { name: 'from clips on the left' })], N: fill(c.w, port('ramp', { name: 'step' })), E: [port('time', { name: 'clip out' })] }),
   knobs: () => [armKnob()],
   params: [
     { key: 'segs', name: 'segments', type: 'data', def: [SEG(0, 1)] },

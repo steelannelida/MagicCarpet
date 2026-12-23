@@ -21,7 +21,7 @@
     <p>Empty cells conduct: an output reaches the first cube to its right (or below) across any number of empty cells, and signals crossing in an empty cell do not mix. An output a cube does not use passes its opposite input through, and reaches only a cube right next to it. An <b>insulator</b> stops conduction across or down; wires (turns, splits, merges) change direction.</p>
     <p>Each input has a gain (drag its triangle up or down; click mutes). The LED in a cube's corner turns it off; what “off” means depends on the cube, usually it passes its inputs through. <b>⇧T</b> transposes the selection: rows become columns, and each cube takes W from above and sends E down.</p>
     <h3>Signals</h3>
-    <p>Every connection carries one number per sample. Its type only colours the connection and explains it; any output can feed any input. A cube's <b>port signature</b> lists side and type letters, main flow first: <code>WAEANL</code> = audio in on W, audio out on E, a level on N.</p>
+    <p>Every connection carries one number per sample. Its type only colours the connection and explains it; any output can feed any input.</p>
     <table id="signals"></table>
     <h3>Time and sequencing</h3>
     <p>A song starts with <b>transport → clock → sequencer</b>: the transport counts seconds while playing, the clock turns them into a ramp per beat and per bar, the sequencer plays one step per ramp. Clips (notes, ramps, time, levels) under the sequencer's columns play along, like clips on a timeline; each clip row carries whichever clip is playing.</p>
