@@ -20,12 +20,21 @@ test('oscillators/phasor: ratio scales the note frequency, 0 stays 0', () => {
   finiteAll(r.E[0]);
 });
 
-test('oscillators/phasor: N trigger hard-syncs', () => {
+test('oscillators/phasor: a note on N hard-syncs at its start and each wrap', () => {
   const W = i => ((i + 1) * 0.01) % 1 || 1;
-  const r = runCube('oscillators/phasor', { inputs: { W0: W, N0: i => (i < 100 ? 0 : i - 99 <= 10 ? (i - 99) / 10 : 0) }, n: 400 });
+  const r = runCube('oscillators/phasor', { inputs: { W0: W, N0: i => (i < 100 ? 0 : ((i - 99) * 0.1) % 1 || 1) }, n: 400 });
   approx(r.E[0][98], 0.99, 1e-9, 'before sync');
-  approx(r.E[0][100], 0.01, 1e-9, 'restarted');
+  approx(r.E[0][100], 0.01, 1e-9, 'restarted when N starts');
   approx(r.E[0][101], 0.02, 1e-9, 'running again');
+  approx(r.E[0][110], 0.01, 1e-9, 'restarted when N wraps');
+});
+
+test('oscillators/phasor: the phase carries on through silence', () => {
+  const W = i => (i >= 100 && i < 200 ? 0 : ((i + 1) * 0.01) % 1 || 1);
+  const r = runCube('oscillators/phasor', { inputs: { W0: W }, n: 400 });
+  approx(r.E[0][150], 0, 0, 'silent');
+  const before = r.E[0][99];
+  approx(r.E[0][200], before + 0.01, 1e-9, 'continues from where it stopped');
 });
 
 test('oscillators/oscillator: frequency = knob + W0, phase in (0,1]', () => {
@@ -43,10 +52,7 @@ test('oscillators/oscillator: negative frequency runs backwards, still in (0,1]'
   approx(e[1] - e[0], -0.01, 1e-9, 'backwards');
 });
 
-test('oscillators/oscillator: N trigger resets; off gives 0 and resets', () => {
-  const r = runCube('oscillators/oscillator', { knobs: [480], inputs: { N0: i => (i === 100 ? 1 : 0) }, n: 256 });
-  approx(r.E[0][98], 0.99, 1e-9, 'running');
-  approx(r.E[0][100], 0.01, 1e-12, 'reset to first increment');
+test('oscillators/oscillator: off gives 0', () => {
   const o = runCube('oscillators/oscillator', { on: false, knobs: [480], n: 256 });
   approx(o.E[0][50], 0, 0, 'off');
 });
@@ -75,4 +81,19 @@ test('oscillators/square: pulse width from knob and N, 0 stays 0', () => {
   eqArr(Array.from(runCube('oscillators/square', { knobs: [0.3], inputs: { W0: W }, n: 4 }).E[0]), [0, 1, -1, -1], 0);
   eqArr(Array.from(runCube('oscillators/square', { knobs: [0.3], inputs: { W0: W, N0: constant(0.3) }, n: 4 }).E[0]), [0, 1, 1, -1], 0);
   eqArr(Array.from(runCube('oscillators/square', { knobs: [0], inputs: { W0: W, N0: constant(-1) }, n: 4 }).E[0]), [0, -1, -1, -1], 0);
+});
+
+test('oscillators/oscillator: frequency = knob + W + N; note mode uses MIDI numbers', () => {
+  const r = runCube('oscillators/oscillator', { knobs: [400], inputs: { W0: constant(40), N0: constant(40) }, n: 256 });
+  for (const d of incs(r.E[0])) approx(d, 480 / 48000, 1e-9, 'hz');
+  const m = runCube('oscillators/oscillator', { params: { mode: 'note' }, knobs: [57], inputs: { W0: constant(12) }, n: 256 });
+  for (const d of incs(m.E[0])) approx(d, 440 / 48000, 1e-9, 'A4');
+});
+
+test('oscillators/fm: shifts the phase by N + knob, 0 stays 0', () => {
+  const r = runCube('oscillators/fm', { knobs: [0.1], inputs: { W0: i => (i < 10 ? 0 : 0.5), N0: constant(0.3) }, n: 128 });
+  approx(r.E[0][5], 0, 0, 'off');
+  approx(r.E[0][50], 0.9, 1e-12, 'shifted');
+  const w = runCube('oscillators/fm', { inputs: { W0: constant(0.5), N0: constant(0.7) }, n: 128 });
+  approx(w.E[0][50], 0.2, 1e-12, 'wraps');
 });

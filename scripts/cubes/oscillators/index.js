@@ -5,6 +5,7 @@ import oscillator from './oscillator.js';
 import triangle from './triangle.js';
 import saw from './saw.js';
 import square from './square.js';
+import fm from './fm.js';
 
 export default [
   sine,
@@ -13,4 +14,5 @@ export default [
   triangle,
   saw,
   square,
+  fm,
 ];

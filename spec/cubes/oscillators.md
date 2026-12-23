@@ -12,20 +12,25 @@ Waveshapers read a phase on `W0` (a note or any `(0,1]` ramp) and give 0 when th
 
 ## Phasor · `oscillators/phasor` · 1×1
 
-- Re-phaser / hard-sync utility. `W0` note, `N0` level (trigger), `E0` note.
+- Re-phaser / hard-sync utility. `W0` note, `N0` note (sync), `E0` note.
 - Knob `ratio`, log 0.125..16, default 1.
 - `E0` is its own wrapped phase in `(0,1]`, advancing each sample by `phaseInc(W0)·ratio`.
-- It restarts (next value = first increment) when `W0` turns on from 0 and whenever `N0` triggers.
-- `W0 = 0` gives `E0 = 0` and resets the phase.
+- The phase carries on through silences: `W0 = 0` gives `E0 = 0` but keeps the phase, and the next note continues from it.
+- Sync: a trigger on `N0` (it starts or wraps) resets the phase to 0.
 
 ## Oscillator · `oscillators/oscillator` · 1×1
 
-- Free-running phase source, works as LFO or audio oscillator. `W0` level (Hz), `N0` level (trigger), `E0` note.
-- Knob `freq`, log 0.01..20000 Hz, default 1.
-- Frequency = knob + `W0` (Hz, added). Negative frequencies run backwards.
+- Free-running phase source, works as LFO or audio oscillator. `W0` level, `N0` level, `E0` note.
+- Param `mode`: `hz` (default) or `note`. Knob `freq` (hz mode: log 0.01..20000 Hz, default 1) or `note` (note mode: MIDI 0..127, default 60, typed values may leave the range).
+- Value = knob + `W0` + `N0`; frequency = value (hz) or `mtof(value)` (note). Negative frequencies run backwards.
 - `E0` = wrapped phase in `(0,1]`, never 0 while running.
-- `N0` trigger resets the phase to 0 (next value = first increment).
+- Variants: Oscillator, Oscillator (note).
 - Off: `E0 = 0` and the phase resets.
+
+## FM operator · `oscillators/fm` · 1×1
+
+- `W0` note, `N0` level, `E0` note. Knob `shift` 0..1 cycles, default 0.
+- `E0 = wrap01(W0 + N0 + shift)` while `W0 > 0`, else 0 (phase modulation; scale N with its input gain).
 
 ## Triangle · `oscillators/triangle` · 1×1
 
