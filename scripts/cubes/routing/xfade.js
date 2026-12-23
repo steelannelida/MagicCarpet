@@ -5,6 +5,7 @@ export default {
   synonyms: ['crossfade', 'fade', 'morph', 'blend', 'mix', 'select', 'interpolate'],
   symbol: svg('<path d="M3 6h5l8 12h5M3 18h5l8-12h5"/>'),
   help: 'Like the multiplexer, but blends smoothly: the control on N sits between the knob positions, and E fades between the two neighbouring W inputs. Outside the range it holds the first or last input.',
+  toggle: 'off = like an empty cell (W → E, N → S)',
   size: { w: 1, h: 2 }, resize: { w: [1, 1], h: [2, 16] },
   ports: c => ({ W: fill(c.h, 'any'), N: ['level'], E: fill(c.h, i => (i ? 'level' : same('W0'))) }),
   knobs: c => fill(c.h, i => knob(0, i, { name: 'p' + i, min: 0, max: 1, def: i / (c.h - 1), step: 0.01, ui: 'number', soft: true })),
@@ -21,5 +22,4 @@ export default {
       E[s] = c.W[j][s] + (c.W[j + 1][s] - c.W[j][s]) * t;
     }
   },
-  bypass(c, n) { for (let i = 0; i < c.h; i++) c.E[i].fill(0, 0, n); },
 };

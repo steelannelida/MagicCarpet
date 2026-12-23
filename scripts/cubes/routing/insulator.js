@@ -7,7 +7,8 @@ export default {
   type: 'routing/insulator', name: 'Insulator', category: 'routing',
   synonyms: ['blocker', 'block', 'stop', 'break', 'isolate', 'separate', 'barrier'],
   symbol: c => svg(SYM[(c && c.params && c.params.dir) || 'h']),
-  help: 'Empty cells conduct signals left to right and top to bottom. An insulator stops that: horizontal (signals from the left stop here), vertical (signals from above stop here), or both. On its other axis it is transparent, like an empty cell.',
+  help: 'Empty cells conduct signals left to right and top to bottom. An insulator stops that: horizontal (signals from the left stop here), vertical (signals from above stop here), or both. On its other axis it is transparent, like an empty cell. Off, it blocks nothing.',
+  toggle: 'off = transparent, like an empty cell',
   params: [{ key: 'dir', name: 'blocks', type: 'enum', def: 'h', options: [{ value: 'h', label: 'horizontal' }, { value: 'v', label: 'vertical' }, { value: 'both', label: 'both' }] }],
   variants: [
     { name: 'Insulator |', params: { dir: 'h' }, synonyms: ['horizontal'] },

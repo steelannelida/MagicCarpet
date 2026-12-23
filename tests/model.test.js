@@ -184,3 +184,10 @@ test('model: topology gives the engine logical sizes', () => {
   const t = topology(project(a));
   assert(t.cubes[0].w === a.h && t.cubes[0].h === a.w, 'logical size: ' + JSON.stringify([t.cubes[0].w, t.cubes[0].h]));
 });
+
+test('model: an insulator that is off blocks nothing', () => {
+  const a = mk('test/const', 0, 0), ins = mk('routing/insulator', 1, 0), b = mk('test/gain', 3, 0), p = project(a, ins, b);
+  assert(!computeEdges(p).some(e => e.from === a.id && e.to === b.id), 'on: blocked');
+  ins.on = false; p.changed();
+  assert(computeEdges(p).some(e => e.from === a.id && e.to === b.id), 'off: conducts');
+});

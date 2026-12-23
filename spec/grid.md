@@ -24,7 +24,7 @@
 
 - `Ei` feeds the `W` of the first cube to the right in row i; `Sj` feeds the `N` of the first cube below in column j (grid sides; see transposed cubes).
 - Empty cells conduct: a declared output reaches that cube across any number of empty cells. A pass-through (undeclared) output reaches only an adjacent cube. Horizontal and vertical signals crossing the same empty cell do not interfere.
-- An insulator (`routing/insulator`) stops conduction on its axis (horizontal, vertical or both) and is transparent on the other; it has no ports and connects to nothing.
+- An insulator (`routing/insulator`) stops conduction on its axis (horizontal, vertical or both) and is transparent on the other; it has no ports and connects to nothing. An insulator that is off blocks nothing.
 - An edge across empty cells records how many it crosses (`gap`). An unconnected input reads 0.
 - Edges have no delay. Flow is only right and down, so the graph is a DAG.
 - The rule is the pure function `computeEdges(project)`.

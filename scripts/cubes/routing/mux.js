@@ -8,6 +8,7 @@ export default {
   synonyms: ['mux', 'select', 'switch', 'choose', 'selector', 'multiplexer'],
   symbol: svg('<path d="M4 5h4l6 7h7M4 12h4l6 0M4 19h4l6-7" /><path d="M14 12h7"/>'),
   help: 'Picks one of the W inputs for E. The control on N is compared to the thresholds: its value selects the input (index = number of thresholds at or below N).',
+  toggle: 'off = like an empty cell (W → E, N → S)',
   size: { w: 1, h: 2 }, resize: { w: [1, 1], h: [2, 16] },
   ports: c => ({ W: fill(c.h, 'any'), N: ['level'], E: fill(c.h, i => (i ? 'level' : same('W0'))) }),
   knobs: thresholdKnobs,
@@ -16,5 +17,4 @@ export default {
     for (let i = 1; i < c.h; i++) c.E[i].fill(0, 0, n);
     for (let i = 0; i < n; i++) E[i] = c.W[pick(c, N[i])][i];
   },
-  bypass(c, n) { for (let i = 0; i < c.h; i++) c.E[i].fill(0, 0, n); },
 };

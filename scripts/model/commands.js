@@ -2,8 +2,9 @@
 // DOM-free.
 import { clone, fixKnobs, inputOf, defOf, logical } from './cube.js';
 
-// Commands that change the topology (the engine needs a new table) rather than a value.
-const STRUCTURAL = new Set(['add', 'remove', 'move', 'resize', 'replace', 'setParam', 'transpose']);
+// Commands that change the topology (the engine needs a new table) rather than a value. setOn is one because an
+// insulator that is off stops blocking.
+const STRUCTURAL = new Set(['add', 'remove', 'move', 'resize', 'replace', 'setParam', 'transpose', 'setOn']);
 export const isStructural = cmd => (cmd.op === 'batch' ? cmd.cmds.some(isStructural) : STRUCTURAL.has(cmd.op));
 
 export function apply(project, cmd) {

@@ -13,8 +13,8 @@ export default {
     return svg(d || '<circle cx="12" cy="12" r="2"/>');
   },
   mirrorSymbol: true,                                  // its routes are geometry: mirror them on a transposed cube
-  help: 'Routes signals through the cube: pick which of W and N go to E and S (turns, splits, merges, crossings). Several routes into one output are summed. Straight runs need no cube: empty cells conduct. Off breaks every connection (outputs are 0).',
-  toggle: 'off = all outputs 0',
+  help: 'Routes signals through the cube: pick which of W and N go to E and S (turns, splits, merges, crossings). Several routes into one output are summed. Straight runs need no cube: empty cells conduct. Off, it acts like an empty cell: W goes on to E and N to S.',
+  toggle: 'off = like an empty cell (W → E, N → S)',
   ports: c => ({
     W: ['any'], N: ['any'],
     E: [outType(c.params.we, c.params.ne, 'W0', 'N0') || 'level'],
@@ -43,5 +43,4 @@ export default {
       S[i] = (ws ? W[i] : 0) + (ns ? N[i] : 0);
     }
   },
-  bypass(c, n) { c.E[0].fill(0, 0, n); c.S[0].fill(0, 0, n); },
 };

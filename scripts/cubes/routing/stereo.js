@@ -7,6 +7,7 @@ export default {
   synonyms: ['pan', 'mixer', 'stereo', 'left right', 'balance', 'sum'],
   symbol: svg('<path d="M4 6v12M10 6v12" opacity=".5"/><rect x="2.5" y="12" width="3" height="3" fill="currentColor"/><rect x="8.5" y="8" width="3" height="3" fill="currentColor"/><path d="M15 12h6M17 9l-3 3 3 3M19 9l3 3-3 3" stroke-width="1.2"/>'),
   help: 'Mixes mono inputs W into a stereo pair: left on E0, right on E1. Each row has a volume and an equal-power pan (-1 left, 0 centre, +1 right).',
+  toggle: 'off = like an empty cell (W → E, N → S)',
   size: { w: 2, h: 4 }, resize: { w: [2, 2], h: [2, 16] },
   ports: c => ({ W: fill(c.h, 'audio'), E: fill(c.h, 'audio') }),
   knobs: c => fill(c.h * 2, q => (q < c.h
@@ -26,5 +27,4 @@ export default {
       L[i] = l; R[i] = r;
     }
   },
-  bypass(c, n) { for (let k = 0; k < c.h; k++) c.E[k].fill(0, 0, n); },
 };

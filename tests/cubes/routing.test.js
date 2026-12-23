@@ -15,9 +15,9 @@ test('routing/through: each route, summed when two feed one output', () => {
   }
 });
 
-test('routing/through: off breaks all connections; variants are well formed', () => {
-  const r = route(P(1, 1, 1, 1), { on: false });
-  assert(r.E[0].every(v => v === 0) && r.S[0].every(v => v === 0), 'off outputs 0');
+test('routing/through: off acts like an empty cell; variants are well formed', () => {
+  const r = route(P(0, 1, 1, 0), { on: false });
+  assert(r.E[0].every(v => v === 1) && r.S[0].every(v => v === 2), 'off: W to E, N to S');
   const def = REGISTRY['routing/through'];
   assert(def.variants.length === 8, '8 variants (straight runs need no wire)');
   for (const v of def.variants) assert(['we', 'ws', 'ne', 'ns'].every(k => typeof v.params[k] === 'boolean'), v.name + ' params');
@@ -37,7 +37,7 @@ test('routing/mux: N selects an input by threshold count', () => {
   assert(r.E[1].every(v => v === 0) && r.E[2].every(v => v === 0), 'other E are 0');
   const k = runCube('routing/mux', { h: 3, knobs: [0.1, 0.2], inputs: { ...ins3, N0: constant(0.15) }, n: 64 });
   approx(k.E[0][10], 2, 1e-12, 'knob thresholds');
-  assert(runCube('routing/mux', { h: 3, on: false, inputs: ins3 }).E[0][10] === 0, 'off is 0');
+  approx(runCube('routing/mux', { h: 3, on: false, inputs: ins3 }).E[1][10], ins3.W1(10), 1e-12, 'off: each W passes to its E');
 });
 
 test('routing/demux: W goes to the selected E, others are 0', () => {
@@ -46,7 +46,7 @@ test('routing/demux: W goes to the selected E, others are 0', () => {
     const r = run(x);
     for (let e = 0; e < 3; e++) approx(r.E[e][50], e === k ? 1 : 0, 1e-12, `x=${x} E${e}`);
   }
-  assert(runCube('routing/demux', { h: 2, on: false, inputs: { W0: constant(1) } }).E[0][10] === 0, 'off is 0');
+  approx(runCube('routing/demux', { h: 2, on: false, inputs: { W0: constant(1) } }).E[0][10], 1, 1e-12, 'off: W passes to E');
 });
 
 test('routing/xfade: interpolates between neighbouring inputs, clamps outside', () => {
@@ -99,7 +99,7 @@ test('routing/stereo: volume and equal-power pan sum to E0 (left) and E1 (right)
   approx(c.E[1][100], Math.SQRT1_2, 1e-12, 'centre is -3 dB, right');
   const h3 = runCube('routing/stereo', { h: 3, inputs: ins, n: 128 });
   assert(h3.E[2].every(v => v === 0), 'E2 is 0');
-  assert(runCube('routing/stereo', { h: 2, on: false, inputs: ins }).E[0][10] === 0, 'off is 0');
+  approx(runCube('routing/stereo', { h: 2, on: false, inputs: ins }).E[1][10], ins.W1(10), 1e-12, 'off: each W passes to its E');
   assert(runCube('routing/stereo', {}).c.h === 4, 'default h = 4');
 });
 
