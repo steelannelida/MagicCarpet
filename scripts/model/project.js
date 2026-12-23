@@ -10,6 +10,7 @@ const ratio = (c, num, den) => { const { num: _n, den: _d, ...params } = c.param
 const MIGRATE = {
   'time/multiply': c => ratio(c, (c.knobs || [])[0] || 2, 1),
   'time/divide': c => ratio(c, 1, (c.knobs || [])[0] || 4),
+  'sequencing/constant': c => ({ ...c, type: 'envelopes/constant' }),
   'time/ratio': c => (c.params && 'num' in c.params ? ratio(c, c.params.num, c.params.den || 1) : c),   // N:M were params
 };
 

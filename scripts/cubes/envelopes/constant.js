@@ -1,12 +1,12 @@
 import { knob, fill, svg } from '../lib.js';
 
-// Constant step: while its step plays (any N > 0) it sends a fixed value to E; otherwise E = W.
+// Constant stage: while its phase or step plays (any N > 0) it sends a fixed value to E; otherwise E = W.
 export default {
-  type: 'sequencing/constant', name: 'Constant step', category: 'sequencing',
-  synonyms: ['value', 'level', 'hold', 'step', 'control', 'constant', 'envelope level'],
+  type: 'envelopes/constant', name: 'Constant stage', category: 'envelopes',
+  synonyms: ['value', 'level', 'hold', 'step', 'control', 'constant', 'envelope level', 'constant step', 'jump'],
   symbol: svg('<path d="M3 15h7V8h11"/>'),
   help: 'While a step ramp (from a sequencer or an envelope timer column) arrives on N, sends the value to E; otherwise passes W to E, so a row of steps carries whichever value is playing. '
-    + 'N always passes to S. Use it for control values per step, or as a level jump/hold under a timer column.',
+    + 'N always passes to S. Use it as a level jump/hold under a timer column, or for a value per sequencer step.',
   size: { w: 1, h: 1 }, resize: { w: [1, 16], h: [1, 1] },
   toggle: 'off = bypass (E = W)',
   ports: c => ({ W: ['level'], N: fill(c.w, 'ramp'), E: ['level'] }),

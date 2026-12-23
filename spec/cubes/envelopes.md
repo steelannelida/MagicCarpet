@@ -23,4 +23,10 @@ Envelopes are built from a phase timer plus stage cubes under it: each timer col
 - A zero start or target is replaced by ±0.0001 (the sign of the other end, + if both are 0). If start and target have different signs, it glides linearly instead.
 - Off: `E0 = W0`.
 
-`sequencing/constant` (Constant step) also works under timer columns: a level jump/hold while its column's `S` plays, `W0` otherwise.
+## Constant stage · `envelopes/constant` · K×1, K = 1..16 (default 1)
+
+- Knob `value` −1..1 (number, soft), default 0.5.
+- The step plays while any `N_j > 0` (a step ramp from a sequencer column or an envelope timer column). While playing, `E0 = value`; otherwise `E0 = W0`, so a row of constant steps carries whichever value is playing.
+- `S` is undeclared: `N` passes through.
+- Off: `E0 = W0`.
+- Formerly the Constant step (`sequencing/constant`); migrated on load.
