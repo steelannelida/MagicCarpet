@@ -3,7 +3,7 @@
 ## Routing · `routing/through` · 1×1
 
 - Bool params `we`, `ws`, `ne`, `ns` (W→E, W→S, N→E, N→S); default `we` only. `E0 = (we?W0:0) + (ne?N0:0)`, `S0 = (ws?W0:0) + (ns?N0:0)`. Output types follow the routed input.
-- Variants: Turn → ↓, Turn ↓ →, Cross (we+ns), Corners (ws+ne), Split W (we+ws), Split N (ne+ns), Merge → (we+ne), Merge ↓ (ws+ns).
+- Variants: Turn → ↓, Turn ↓ →, Corners (ws+ne), Split W (we+ws), Split N (ne+ns), Merge → (we+ne), Merge ↓ (ws+ns), Merge → ↓ (all four). No straight wires or crossing: empty cells conduct.
 - `symbol` draws the active routes as lines between edge midpoints.
 - Off: both outputs are 0 (bypass breaks the connections).
 - Straight runs need no cube (empty cells conduct); a straight piece is still useful after a pass-through output.

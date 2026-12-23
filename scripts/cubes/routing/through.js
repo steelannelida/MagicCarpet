@@ -28,12 +28,12 @@ export default {
   variants: [
     { name: 'Turn → ↓', params: P(0, 1, 0, 0), synonyms: ['turn', 'corner'] },
     { name: 'Turn ↓ →', params: P(0, 0, 1, 0), synonyms: ['turn', 'corner'] },
-    { name: 'Cross', params: P(1, 0, 0, 1), synonyms: ['crossing', 'intersection'] },
     { name: 'Corners', params: P(0, 1, 1, 0), synonyms: ['swap', 'two turns'] },
     { name: 'Split W', params: P(1, 1, 0, 0), synonyms: ['fork', 'branch'] },
     { name: 'Split N', params: P(0, 0, 1, 1), synonyms: ['fork', 'branch'] },
     { name: 'Merge →', params: P(1, 0, 1, 0), synonyms: ['sum', 'join', 'mix'] },
     { name: 'Merge ↓', params: P(0, 1, 0, 1), synonyms: ['sum', 'join', 'mix'] },
+    { name: 'Merge → ↓', params: P(1, 1, 1, 1), synonyms: ['sum', 'join', 'mix', 'junction'] },
   ].map(v => ({ ...v, params: Object.fromEntries(Object.entries(v.params).map(([k, x]) => [k, !!x])) })),
   process(c, n) {
     const { we, ws, ne, ns } = c.params, W = c.W[0], N = c.N[0], E = c.E[0], S = c.S[0];
